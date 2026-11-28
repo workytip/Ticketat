@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\EventInvitationController;
 use App\Http\Controllers\Api\V1\EventRegistrationController;
+use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
 use App\Http\Controllers\Api\V1\PublicEventController;
@@ -45,6 +47,13 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::get('registrations/{reference}', [RegistrationController::class, 'show'])->name('registrations.show');
     Route::post('registrations/{reference}/cancel', [RegistrationController::class, 'cancel'])->name('registrations.cancel');
 
+    // Invitation link: the token is the credential (signing in is optional)
+    Route::middleware('throttle:registrations')->group(function () {
+        Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+        Route::post('invitations/{token}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+        Route::post('invitations/{token}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
+    });
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me/registrations', [RegistrationController::class, 'mine'])->name('me.registrations');
 
@@ -73,6 +82,11 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::get('events/{event}/registrations', [EventRegistrationController::class, 'index'])->name('events.registrations.index');
                 Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
                 Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
+
+                Route::get('events/{event}/invitations', [EventInvitationController::class, 'index'])->name('events.invitations.index');
+                Route::post('events/{event}/invitations', [EventInvitationController::class, 'store'])->name('events.invitations.store');
+                Route::post('events/{event}/invitations/{invitation}/resend', [EventInvitationController::class, 'resend'])->name('events.invitations.resend');
+                Route::post('events/{event}/invitations/{invitation}/revoke', [EventInvitationController::class, 'revoke'])->name('events.invitations.revoke');
             });
         });
     });

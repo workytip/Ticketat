@@ -18,4 +18,5 @@ enum OrganizationPermission: string
     case ManageEvents = 'events.manage';
     case ViewRegistrations = 'registrations.view';
     case ManageRegistrations = 'registrations.manage';
+    case ManageInvitations = 'invitations.manage';
 }

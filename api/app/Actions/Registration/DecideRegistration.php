@@ -42,7 +42,9 @@ final class DecideRegistration
 
     private function notify(Registration $registration): Registration
     {
-        Notification::route('mail', $registration->email)->notify(new RegistrationUpdated($registration));
+        if ($registration->email !== null) {
+            Notification::route('mail', $registration->email)->notify(new RegistrationUpdated($registration));
+        }
 
         return $registration;
     }

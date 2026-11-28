@@ -48,6 +48,13 @@ final class RegistrationResource extends JsonResource
             // awaiting_payment: pay before this time or the spot is released
             'expiresAt' => $this->expires_at?->toIso8601String(),
             'confirmedAt' => $this->confirmed_at?->toIso8601String(),
+            // Invitees: the guests registered with them
+            'guests' => $this->whenLoaded('guests', fn () => $this->guests->map(fn ($guest) => [
+                'reference' => $guest->reference,
+                'name' => $guest->name,
+                'email' => $guest->email,
+                'status' => $guest->status->value,
+            ])->all()),
             'manageToken' => $this->when($this->manageToken !== null, fn () => $this->manageToken),
             'createdAt' => $this->created_at?->toIso8601String(),
         ];

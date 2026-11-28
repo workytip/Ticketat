@@ -6,6 +6,7 @@ use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 /**
@@ -34,5 +35,23 @@ class Organization extends Model
     public function members(): MorphToMany
     {
         return $this->morphedByMany(User::class, 'model', 'model_has_roles', 'organization_id')->distinct();
+    }
+
+    /**
+     * @return HasMany<Venue, $this>
+     */
+    public function venues(): HasMany
+    {
+        return $this->hasMany(Venue::class);
+    }
+
+    /**
+     * Also used by scoped route bindings: /organizations/{organization}/events/{event}.
+     *
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Support\CurrentOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -26,6 +27,28 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureRateLimiting();
+        $this->configurePaginationShape();
+    }
+
+    /**
+     * Paginated API responses follow the camelCase convention (meta.perPage, not meta.per_page)
+     * and drop Laravel's HTML-oriented meta.links list. Applies to every ::collection($paginator).
+     */
+    private function configurePaginationShape(): void
+    {
+        JsonResource::macro('paginationInformation', function (Request $request, array $paginated, array $default): array {
+            return [
+                'links' => $default['links'],
+                'meta' => [
+                    'currentPage' => $paginated['current_page'],
+                    'lastPage' => $paginated['last_page'],
+                    'perPage' => $paginated['per_page'],
+                    'from' => $paginated['from'],
+                    'to' => $paginated['to'],
+                    'total' => $paginated['total'],
+                ],
+            ];
+        });
     }
 
     /**

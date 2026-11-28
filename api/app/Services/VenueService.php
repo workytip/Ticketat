@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\Venue\VenueInUseException;
 use App\Models\Venue;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -39,8 +40,15 @@ final class VenueService
         return $this->load($venue);
     }
 
+    /**
+     * @throws VenueInUseException when events use the venue (their tickets reference its seats)
+     */
     public function delete(Venue $venue): void
     {
+        if ($venue->events()->exists()) {
+            throw new VenueInUseException;
+        }
+
         $venue->delete();
     }
 }

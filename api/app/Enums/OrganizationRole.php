@@ -21,7 +21,7 @@ enum OrganizationRole: string
     {
         return match ($this) {
             self::Owner, self::Manager => OrganizationPermission::cases(),
-            self::Staff => [OrganizationPermission::ViewMembers, OrganizationPermission::ViewVenues],
+            self::Staff => [OrganizationPermission::ViewMembers, OrganizationPermission::ViewVenues, OrganizationPermission::ViewEvents],
         };
     }
 

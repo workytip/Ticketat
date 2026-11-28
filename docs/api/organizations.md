@@ -31,6 +31,7 @@ All endpoints need `Authorization: Bearer <token>`.
 | Create, update, publish, delete events and ticket types | ✓ | ✓ | ✗ |
 | View the attendee list | ✓ | ✓ | ✓ |
 | Approve or reject registrations | ✓ | ✓ | ✗ |
+| See and send invitations | ✓ | ✓ | ✗ |
 
 Rules:
 

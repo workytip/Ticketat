@@ -59,7 +59,7 @@ final class RegistrationController extends Controller
             Registration::withoutGlobalScope(OrganizationScope::class)
                 ->where('user_id', $request->user()->id)
                 ->with('event', 'ticketType')
-                ->latest()
+                ->latest('id')
                 ->get(),
         );
     }

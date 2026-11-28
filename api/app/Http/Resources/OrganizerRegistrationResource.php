@@ -29,6 +29,13 @@ final class OrganizerRegistrationResource extends JsonResource
             'jobTitle' => $this->job_title,
             'ticketType' => ['id' => $this->ticketType->id, 'name' => $this->ticketType->name],
             'hasAccount' => $this->user_id !== null,
+            // public | invitation | guest
+            'source' => match (true) {
+                $this->host_registration_id !== null => 'guest',
+                $this->invitation_id !== null => 'invitation',
+                default => 'public',
+            },
+            'guestOf' => $this->whenLoaded('host', fn () => $this->host?->reference),
             'expiresAt' => $this->expires_at?->toIso8601String(),
             'confirmedAt' => $this->confirmed_at?->toIso8601String(),
             'decidedAt' => $this->decided_at?->toIso8601String(),

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * One attendee's registration for an event.
@@ -61,6 +62,26 @@ class Registration extends Model
     public function ticketType(): BelongsTo
     {
         return $this->belongsTo(TicketType::class);
+    }
+
+    /**
+     * The invitee this guest came with (null for everyone else).
+     *
+     * @return BelongsTo<Registration, $this>
+     */
+    public function host(): BelongsTo
+    {
+        return $this->belongsTo(Registration::class, 'host_registration_id')->withoutGlobalScope(OrganizationScope::class);
+    }
+
+    /**
+     * Guests registered by this invitee.
+     *
+     * @return HasMany<Registration, $this>
+     */
+    public function guests(): HasMany
+    {
+        return $this->hasMany(Registration::class, 'host_registration_id')->withoutGlobalScope(OrganizationScope::class);
     }
 
     /**

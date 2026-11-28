@@ -53,11 +53,23 @@ Any other change (for example approving a cancelled registration) returns `422`:
 
 > **Run the scheduler** locally with `php artisan schedule:work`, and in production with a cron entry for `php artisan schedule:run`. **Emails are queued**: run `php artisan queue:work`.
 
+## Invitations and guests
+
+Registrations are also created by accepting an [invitation](invitations.md): one for the invitee and one per guest. Guests may have no email. The organizer's list shows where each registration came from:
+
+| `source` | Meaning |
+|---|---|
+| `public` | Registered through the public event page |
+| `invitation` | The invitee of an invitation |
+| `guest` | A guest; `guestOf` is the invitee's reference |
+
+Cancelling an invitee's registration also cancels their guests.
+
 ## Capacity and concurrency
 
 A ticket type never gets more active registrations than its `capacity`, even when many people register for the last spots at the same moment.
 
-While counting, the ticket type row is locked (`SELECT ... FOR UPDATE` inside a transaction), so concurrent registrations for the same ticket type are handled one at a time.
+While counting, the ticket type row is locked (`SELECT ... FOR UPDATE` inside a transaction), so concurrent registrations for the same ticket type are handled one at a time. When an invitation needs two ticket types (invitee and guests), both rows are locked **in id order**, so two requests can never wait for each other in opposite orders (deadlock).
 
 **Measured on MySQL 8.4**, 20 simultaneous registrations for a ticket type with capacity 5, 10 parallel PHP workers, 300 ms artificial delay between counting and saving (to simulate a slow server):
 
@@ -229,6 +241,8 @@ Every member (reception staff need it). Paginated, newest first.
       "jobTitle": "Journalist",
       "ticketType": { "id": 3, "name": "Press" },
       "hasAccount": false,
+      "source": "public",
+      "guestOf": null,
       "expiresAt": null,
       "confirmedAt": null,
       "decidedAt": null,
@@ -269,7 +283,8 @@ Every member (reception staff need it). Paginated, newest first.
 |---|---|
 | Routes | `api/routes/api.php` |
 | Statuses and allowed transitions | `app/Enums/RegistrationStatus.php`, `Registration::moveTo()` |
-| Register, capacity lock, first status | `app/Actions/Registration/RegisterForEvent.php` |
+| Register | `app/Actions/Registration/RegisterForEvent.php` |
+| Capacity lock, first status, references | `app/Services/RegistrationWriter.php` (shared with invitations) |
 | Approve / reject | `app/Actions/Registration/DecideRegistration.php` |
 | Cancel | `app/Actions/Registration/CancelRegistration.php` |
 | Expiry job | `app/Console/Commands/ExpireRegistrations.php`, scheduled in `routes/console.php` |

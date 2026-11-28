@@ -30,7 +30,9 @@ final class ExpireRegistrations extends Command
             ->chunkById(200, function ($registrations) use (&$expired): void {
                 foreach ($registrations as $registration) {
                     $registration->moveTo(RegistrationStatus::Expired);
-                    Notification::route('mail', $registration->email)->notify(new RegistrationUpdated($registration));
+                    if ($registration->email !== null) {
+                        Notification::route('mail', $registration->email)->notify(new RegistrationUpdated($registration));
+                    }
                     $expired++;
                 }
             });

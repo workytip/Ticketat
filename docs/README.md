@@ -10,6 +10,7 @@
 | [Venues](api/venues.md) | Venues, sections and generated seats |
 | [Events](api/events.md) | Events, access and seating modes, ticket types, publishing, public listing |
 | [Registrations](api/registrations.md) | Registering (account optional), statuses, capacity under load, approvals, emails |
+| [Invitations](api/invitations.md) | Bulk invitations, secret links, accepting with guests, resend and revoke |
 
 ## Decisions
 
@@ -26,6 +27,7 @@ The [`postman/`](postman/) folder has a collection with every endpoint and a loc
 1. In Postman: **Import** → select both files in `docs/postman/`.
 2. Select the **Ticketat Local** environment (top right).
 3. Run **Auth → Register** or **Auth → Login**. The token is saved automatically and used by every protected request.
-4. **Organizations → Create** saves `orgSlug`, **Members → Add** saves `memberId`, **Venues → Create** saves `venueId`, **Events → Create** saves `eventId`, **Ticket types → Create** saves `ticketTypeId`, and **Registrations → Register** saves `registrationReference`, `manageToken` and `registrationId`, for the requests that need them.
+4. **Organizations → Create** saves `orgSlug`, **Members → Add** saves `memberId`, **Venues → Create** saves `venueId`, **Events → Create** saves `eventId`, **Ticket types → Create** saves `ticketTypeId`, **Registrations → Register** saves `registrationReference`, `manageToken` and `registrationId`, and **Invitations → Send** saves `invitationId`, for the requests that need them.
+5. Invitation links are only in emails. Locally, set `MAIL_MAILER=log`, copy the token from the link in `storage/logs/laravel.log`, and paste it into the `invitationToken` variable.
 
 The collection is updated in the same pull request as the endpoints it describes.

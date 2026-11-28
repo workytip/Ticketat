@@ -4786,6 +4786,976 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Invitations",
+      "item": [
+        {
+          "name": "Organizer",
+          "description": "Owners and managers. Docs: docs/api/invitations.md",
+          "item": [
+            {
+              "name": "List",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "invitations"
+                  ]
+                },
+                "description": "Owner or manager. Filters: status (incl. expired), search, perPage. Includes a summary per status.\n\nDocs: docs/api/invitations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\",\n      \"status\": \"pending\",\n      \"ticketTypeId\": 1,\n      \"guestTicketTypeId\": 2,\n      \"guestAllowance\": 2,\n      \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n      \"sentAt\": \"2026-11-28T21:18:09+00:00\",\n      \"respondedAt\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"...?page=1\",\n    \"last\": \"...?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"currentPage\": 1,\n    \"lastPage\": 1,\n    \"perPage\": 25,\n    \"from\": 1,\n    \"to\": 1,\n    \"total\": 1\n  },\n  \"summary\": {\n    \"pending\": 1,\n    \"accepted\": 0,\n    \"declined\": 0,\n    \"revoked\": 0,\n    \"expired\": 0\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Send",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "invitations"
+                  ]
+                },
+                "description": "Up to 500 per request; duplicates are skipped and reported. Event must be published. Saves the first `invitationId`.\n\nDocs: docs/api/invitations.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"guestAllowance\": 2,\n  \"invitations\": [\n    {\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\"\n    },\n    {\n      \"email\": \"nour@example.com\",\n      \"guestAllowance\": 4\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"guestAllowance\": 2,\n  \"invitations\": [\n    {\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\"\n    },\n    {\n      \"email\": \"nour@example.com\",\n      \"guestAllowance\": 4\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\",\n      \"status\": \"pending\",\n      \"ticketTypeId\": 1,\n      \"guestTicketTypeId\": 2,\n      \"guestAllowance\": 2,\n      \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n      \"sentAt\": \"2026-11-28T21:18:09+00:00\",\n      \"respondedAt\": null\n    }\n  ],\n  \"skipped\": [\n    {\n      \"email\": \"nour@example.com\",\n      \"reason\": \"Already has a live invitation for this event.\"\n    }\n  ]\n}"
+                },
+                {
+                  "name": "422 Draft event",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"guestAllowance\": 2,\n  \"invitations\": [\n    {\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\"\n    },\n    {\n      \"email\": \"nour@example.com\",\n      \"guestAllowance\": 4\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Publish the event before sending invitations.\"\n}"
+                },
+                {
+                  "name": "403 Staff",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"guestAllowance\": 2,\n  \"invitations\": [\n    {\n      \"email\": \"ahmed@example.com\",\n      \"name\": \"Ahmed Ali\"\n    },\n    {\n      \"email\": \"nour@example.com\",\n      \"guestAllowance\": 4\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201 && pm.response.json().data.length) { pm.environment.set('invitationId', pm.response.json().data[0].id); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Resend",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations/{{invitationId}}/resend",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "invitations",
+                    "{{invitationId}}",
+                    "resend"
+                  ]
+                },
+                "description": "New link; the previous one stops working.\n\nDocs: docs/api/invitations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations/{{invitationId}}/resend",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations",
+                        "{{invitationId}}",
+                        "resend"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"email\": \"ahmed@example.com\",\n    \"name\": \"Ahmed Ali\",\n    \"status\": \"pending\",\n    \"ticketTypeId\": 1,\n    \"guestTicketTypeId\": 2,\n    \"guestAllowance\": 2,\n    \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n    \"sentAt\": \"2026-11-28T21:18:09+00:00\",\n    \"respondedAt\": null\n  },\n  \"message\": \"Invitation sent again. The previous link no longer works.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Revoke",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations/{{invitationId}}/revoke",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "invitations",
+                    "{{invitationId}}",
+                    "revoke"
+                  ]
+                },
+                "description": "Pending only; the link becomes a 404.\n\nDocs: docs/api/invitations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations/{{invitationId}}/revoke",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations",
+                        "{{invitationId}}",
+                        "revoke"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"email\": \"ahmed@example.com\",\n    \"name\": \"Ahmed Ali\",\n    \"status\": \"revoked\",\n    \"ticketTypeId\": 1,\n    \"guestTicketTypeId\": 2,\n    \"guestAllowance\": 2,\n    \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n    \"sentAt\": \"2026-11-28T21:18:09+00:00\",\n    \"respondedAt\": null\n  },\n  \"message\": \"Invitation revoked.\"\n}"
+                },
+                {
+                  "name": "422 Already answered",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/invitations/{{invitationId}}/revoke",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "invitations",
+                        "{{invitationId}}",
+                        "revoke"
+                      ]
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Only pending invitations can be revoked.\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Invitee",
+          "description": "Through the secret link; paste the token from the email into `invitationToken`. Docs: docs/api/invitations.md",
+          "item": [
+            {
+              "name": "View",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invitations/{{invitationToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invitations",
+                    "{{invitationToken}}"
+                  ]
+                },
+                "description": "The token is in the invitation email link.\n\nDocs: docs/api/invitations.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"status\": \"pending\",\n    \"name\": \"Ahmed Ali\",\n    \"email\": \"ahmed@example.com\",\n    \"guestAllowance\": 2,\n    \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n    \"event\": {\n      \"title\": \"Graduation 2026\",\n      \"description\": null,\n      \"seatingMode\": \"assigned\",\n      \"startsAt\": \"2026-12-28T16:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T19:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\",\n      \"organizer\": \"Cairo University\",\n      \"venue\": {\n        \"name\": \"Grand Hall\",\n        \"address\": null,\n        \"city\": \"Giza\"\n      }\n    },\n    \"ticketType\": {\n      \"name\": \"Graduate\",\n      \"price\": 0,\n      \"currency\": \"EGP\"\n    },\n    \"guestTicketType\": {\n      \"name\": \"Guest\"\n    },\n    \"registrationReference\": null\n  }\n}"
+                },
+                {
+                  "name": "404 Unknown or revoked",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}"
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Not found.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Accept",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invitations/{{invitationToken}}/accept",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invitations",
+                    "{{invitationToken}}",
+                    "accept"
+                  ]
+                },
+                "description": "Creates the invitee's registration and one per guest. Account optional. Saves `registrationReference` and `manageToken`.\n\nDocs: docs/api/invitations.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"company\": \"Faculty of Engineering\",\n  \"guests\": [\n    {\n      \"name\": \"Mona Ali\",\n      \"email\": \"mona@example.com\"\n    },\n    {\n      \"name\": \"Hassan Ali\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}/accept",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}",
+                        "accept"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"company\": \"Faculty of Engineering\",\n  \"guests\": [\n    {\n      \"name\": \"Mona Ali\",\n      \"email\": \"mona@example.com\"\n    },\n    {\n      \"name\": \"Hassan Ali\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-82SJX7RT\",\n    \"status\": \"confirmed\",\n    \"attendee\": {\n      \"name\": \"Ahmed Ali\",\n      \"email\": \"ahmed@example.com\",\n      \"phone\": null,\n      \"company\": \"Faculty of Engineering\",\n      \"jobTitle\": null\n    },\n    \"event\": {\n      \"title\": \"Graduation 2026\",\n      \"slug\": \"graduation-2026\",\n      \"startsAt\": \"2026-12-28T16:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T19:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\"\n    },\n    \"ticketType\": {\n      \"name\": \"Graduate\",\n      \"price\": 0,\n      \"currency\": \"EGP\"\n    },\n    \"expiresAt\": null,\n    \"confirmedAt\": \"2026-11-28T21:18:09+00:00\",\n    \"guests\": [\n      {\n        \"reference\": \"TK-Y625KY8N\",\n        \"name\": \"Mona Ali\",\n        \"email\": \"mona@example.com\",\n        \"status\": \"confirmed\"\n      },\n      {\n        \"reference\": \"TK-PJK3NB4R\",\n        \"name\": \"Hassan Ali\",\n        \"email\": null,\n        \"status\": \"confirmed\"\n      }\n    ],\n    \"manageToken\": \"CzYc1X34UC2IR5kyKWTrEwBLnFwcL0YMLPBEEXEb\",\n    \"createdAt\": \"2026-11-28T21:18:09+00:00\"\n  }\n}"
+                },
+                {
+                  "name": "422 Too many guests",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}/accept",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}",
+                        "accept"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"company\": \"Faculty of Engineering\",\n  \"guests\": [\n    {\n      \"name\": \"Mona Ali\",\n      \"email\": \"mona@example.com\"\n    },\n    {\n      \"name\": \"Hassan Ali\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This invitation allows up to 2 guest(s).\"\n}"
+                },
+                {
+                  "name": "422 Already answered",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}/accept",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}",
+                        "accept"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"company\": \"Faculty of Engineering\",\n  \"guests\": [\n    {\n      \"name\": \"Mona Ali\",\n      \"email\": \"mona@example.com\"\n    },\n    {\n      \"name\": \"Hassan Ali\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This invitation can no longer be answered.\"\n}"
+                },
+                {
+                  "name": "409 Not enough spots",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}/accept",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}",
+                        "accept"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"company\": \"Faculty of Engineering\",\n  \"guests\": [\n    {\n      \"name\": \"Mona Ali\",\n      \"email\": \"mona@example.com\"\n    },\n    {\n      \"name\": \"Hassan Ali\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"No spots are left for this ticket type.\"\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) { const d = pm.response.json().data; pm.environment.set('registrationReference', d.reference); pm.environment.set('manageToken', d.manageToken); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Decline",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/invitations/{{invitationToken}}/decline",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "invitations",
+                    "{{invitationToken}}",
+                    "decline"
+                  ]
+                },
+                "description": "Docs: docs/api/invitations.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/invitations/{{invitationToken}}/decline",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "invitations",
+                        "{{invitationToken}}",
+                        "decline"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"status\": \"declined\",\n    \"name\": \"Ahmed Ali\",\n    \"email\": \"ahmed@example.com\",\n    \"guestAllowance\": 2,\n    \"expiresAt\": \"2026-12-28T16:00:00+00:00\",\n    \"event\": {\n      \"title\": \"Graduation 2026\",\n      \"description\": null,\n      \"seatingMode\": \"assigned\",\n      \"startsAt\": \"2026-12-28T16:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T19:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\",\n      \"organizer\": \"Cairo University\",\n      \"venue\": {\n        \"name\": \"Grand Hall\",\n        \"address\": null,\n        \"city\": \"Giza\"\n      }\n    },\n    \"ticketType\": {\n      \"name\": \"Graduate\",\n      \"price\": 0,\n      \"currency\": \"EGP\"\n    },\n    \"guestTicketType\": {\n      \"name\": \"Guest\"\n    },\n    \"registrationReference\": null\n  },\n  \"message\": \"Invitation declined.\"\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

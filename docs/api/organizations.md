@@ -27,6 +27,8 @@ All endpoints need `Authorization: Bearer <token>`.
 | Add, change or remove **staff** | ✓ | ✓ | ✗ |
 | View venues | ✓ | ✓ | ✓ |
 | Create, update, delete venues | ✓ | ✓ | ✗ |
+| View events and ticket types | ✓ | ✓ | ✓ |
+| Create, update, publish, delete events and ticket types | ✓ | ✓ | ✗ |
 
 Rules:
 

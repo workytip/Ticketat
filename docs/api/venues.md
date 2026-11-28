@@ -163,7 +163,11 @@ Deletes the venue, its sections and seats.
 { "message": "Venue deleted." }
 ```
 
-> When events are added (next phase), a venue with events will not be deletable.
+**422** when events use the venue:
+
+```json
+{ "message": "The venue has events and cannot be deleted." }
+```
 
 ---
 

@@ -75,9 +75,28 @@ The version is part of the URL. A new version (`v2`) is created only for a **bre
 | `422` | Validation failed, or a business rule rejected the request |
 | `429` | Too many requests. See the `Retry-After` header (seconds). |
 
+## Money
+
+Amounts are **integers in minor units** of the event currency, never floats: `150000` means EGP 1,500.00 (1 EGP = 100 piasters). `0` means free. The currency is on the event (`currency`, default `EGP`).
+
+## Pagination
+
+Lists that can grow (for example public events) are paginated with `page` and `perPage`:
+
+```json
+{
+  "data": [ ... ],
+  "links": { "first": "...?page=1", "last": "...?page=3", "prev": null, "next": "...?page=2" },
+  "meta": { "currentPage": 1, "lastPage": 3, "perPage": 15, "from": 1, "to": 15, "total": 42 }
+}
+```
+
 ## Dates
 
-ISO 8601 with offset: `2026-11-27T13:09:21+00:00`. Clients convert to the user's timezone for display.
+ISO 8601 with offset: `2026-11-27T13:09:21+00:00`.
+
+- **Requests** must include the offset: `2026-12-28T19:00:00+02:00`. The API converts to UTC.
+- **Responses** are always in UTC. Events also return their `timezone` (`Africa/Cairo`) so clients can show local times.
 
 ## Localization
 

@@ -31,7 +31,9 @@ For roles:
 ## Consequences
 
 - Every query on tenant data must be scoped. Top-level tenant models (venues, events) use the `BelongsToOrganization` trait: `OrganizationScope` filters every query by the current organization and **throws** when there is none, instead of returning every organization's rows. New rows get the current `organization_id` automatically. Tests check that another organization's ids return `404`.
-- Child tables (sections, seats) have no `organization_id`: they are only reached through their scoped parent. If a child ever needs to be queried on its own, it gets the column and the trait.
+- Child tables (sections, seats, ticket types) have no `organization_id`: they are only reached through their scoped parent. If a child ever needs to be queried on its own, it gets the column and the trait.
+- **Child → parent relations skip the scope** (`Section::venue`, `TicketType::event`, `Registration::event`, `Event::venue`): the child was already reached through a scoped query, and public pages and jobs read them with no current organization.
+- Public and platform-wide code crosses tenants only through named, reviewed entry points: `Event::scopeListedPublicly()`, `Registration::scopeForAttendee()`, and the `registrations:expire` command.
 - `ResolveOrganization` runs **before** route model binding (middleware priority in `bootstrap/app.php`), so nested route models are loaded through the scope. The current organization lives in a scoped container binding (`CurrentOrganization`), reset for every request and job.
 - Code that runs outside a request (queued jobs, commands) must set the team explicitly, never rely on a previous one. `MembershipService::inOrganization()` does this and restores the previous team.
 - Roles and permissions must be seeded after every fresh database (`php artisan db:seed`).

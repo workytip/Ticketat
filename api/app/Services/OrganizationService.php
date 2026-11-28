@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Enums\OrganizationRole;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\UniqueSlug;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 final class OrganizationService
 {
@@ -43,7 +43,7 @@ final class OrganizationService
         return DB::transaction(function () use ($creator, $data): Organization {
             $organization = Organization::create([
                 'name' => $data['name'],
-                'slug' => $data['slug'] ?? $this->uniqueSlug($data['name']),
+                'slug' => $data['slug'] ?? UniqueSlug::for($data['name'], Organization::query(), 'organization'),
             ]);
 
             $this->memberships->inOrganization($organization, fn () => $creator->assignRole(OrganizationRole::Owner->value));
@@ -60,20 +60,5 @@ final class OrganizationService
         $organization->update($data);
 
         return $organization;
-    }
-
-    /**
-     * "Cairo Jazz" → cairo-jazz, then cairo-jazz-2, cairo-jazz-3... if taken.
-     */
-    private function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'organization';
-        $slug = $base;
-
-        for ($i = 2; Organization::where('slug', $slug)->exists(); $i++) {
-            $slug = "{$base}-{$i}";
-        }
-
-        return $slug;
     }
 }

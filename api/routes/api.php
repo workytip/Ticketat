@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
+use App\Http\Controllers\Api\V1\PublicEventController;
 use App\Http\Controllers\Api\V1\SocialAuthController;
+use App\Http\Controllers\Api\V1\TicketTypeController;
 use App\Http\Controllers\Api\V1\VenueController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +33,10 @@ Route::prefix('v1')->name('v1.')->group(function () {
         });
     });
 
+    // Public pages: no token needed
+    Route::get('events', [PublicEventController::class, 'index'])->name('public.events.index');
+    Route::get('events/{slug}', [PublicEventController::class, 'show'])->name('public.events.show');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
         Route::post('organizations', [OrganizationController::class, 'store'])->name('organizations.store');
@@ -44,6 +51,13 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::delete('members/{member}', [OrganizationMemberController::class, 'destroy'])->name('members.destroy');
 
             Route::apiResource('venues', VenueController::class);
+
+            Route::apiResource('events', EventController::class);
+            Route::post('events/{event}/publish', [EventController::class, 'publish'])->name('events.publish');
+            Route::apiResource('events.ticket-types', TicketTypeController::class)
+                ->except('show')
+                ->parameters(['ticket-types' => 'ticketType'])
+                ->scoped();
         });
     });
 });

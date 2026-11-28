@@ -30,6 +30,14 @@ class Venue extends Model
     }
 
     /**
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
+    /**
      * @return HasManyThrough<Seat, Section, $this>
      */
     public function seats(): HasManyThrough

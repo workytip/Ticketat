@@ -60,5 +60,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by(
             Str::lower((string) $request->input('email')).'|'.$request->ip(),
         ));
+
+        // Public registration: 10 per minute per IP, so a script cannot fill an event.
+        RateLimiter::for('registrations', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

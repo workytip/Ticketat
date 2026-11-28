@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\EventRegistrationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
 use App\Http\Controllers\Api\V1\PublicEventController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\TicketTypeController;
 use App\Http\Controllers\Api\V1\VenueController;
@@ -37,7 +39,15 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::get('events', [PublicEventController::class, 'index'])->name('public.events.index');
     Route::get('events/{slug}', [PublicEventController::class, 'show'])->name('public.events.show');
 
+    // Registration: signing in is optional (a Bearer token links it to the account)
+    Route::post('events/{slug}/registrations', [RegistrationController::class, 'store'])
+        ->middleware('throttle:registrations')->name('registrations.store');
+    Route::get('registrations/{reference}', [RegistrationController::class, 'show'])->name('registrations.show');
+    Route::post('registrations/{reference}/cancel', [RegistrationController::class, 'cancel'])->name('registrations.cancel');
+
     Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me/registrations', [RegistrationController::class, 'mine'])->name('me.registrations');
+
         Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
         Route::post('organizations', [OrganizationController::class, 'store'])->name('organizations.store');
 
@@ -58,6 +68,12 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 ->except('show')
                 ->parameters(['ticket-types' => 'ticketType'])
                 ->scoped();
+
+            Route::scopeBindings()->group(function () {
+                Route::get('events/{event}/registrations', [EventRegistrationController::class, 'index'])->name('events.registrations.index');
+                Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
+                Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
+            });
         });
     });
 });

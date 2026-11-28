@@ -63,6 +63,14 @@ class Event extends Model
         return $this->hasMany(TicketType::class)->orderBy('sort_order');
     }
 
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EventStatus::Published;

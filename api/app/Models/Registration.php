@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\RegistrationStatus;
+use App\Exceptions\Registration\InvalidRegistrationTransitionException;
+use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Scopes\OrganizationScope;
+use Database\Factories\RegistrationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * One attendee's registration for an event.
+ *
+ * Tenant-owned (organizers list and approve them). Attendees reach their own
+ * registration across tenants only through forAttendee(): by reference + token, or user id.
+ */
+#[Fillable(['event_id', 'ticket_type_id', 'user_id', 'reference', 'access_token', 'name', 'email', 'phone', 'company', 'job_title', 'status', 'expires_at'])]
+#[Hidden(['access_token'])]
+class Registration extends Model
+{
+    use BelongsToOrganization;
+
+    /** @use HasFactory<RegistrationFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => RegistrationStatus::class,
+            'access_token' => 'encrypted',
+            'expires_at' => 'immutable_datetime',
+            'confirmed_at' => 'immutable_datetime',
+            'decided_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
+        ];
+    }
+
+    /**
+     * Loaded without the tenant scope: the registration already belongs to the same organization,
+     * and attendees view their registration outside any organization context.
+     *
+     * @return BelongsTo<Event, $this>
+     */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class)->withoutGlobalScope(OrganizationScope::class);
+    }
+
+    /**
+     * @return BelongsTo<TicketType, $this>
+     */
+    public function ticketType(): BelongsTo
+    {
+        return $this->belongsTo(TicketType::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Change status through the state machine.
+     *
+     * @param  array<string, mixed>  $attributes  Extra columns to save in the same update.
+     *
+     * @throws InvalidRegistrationTransitionException
+     */
+    public function moveTo(RegistrationStatus $next, array $attributes = []): self
+    {
+        if (! $this->status->canMoveTo($next)) {
+            throw new InvalidRegistrationTransitionException($this->status, $next);
+        }
+
+        $this->forceFill(['status' => $next, ...$attributes])->save();
+
+        return $this;
+    }
+
+    public function tokenMatches(string $token): bool
+    {
+        return hash_equals($this->access_token, $token);
+    }
+
+    /**
+     * Registrations that hold a spot. An unpaid registration past its expiry no longer
+     * counts, even before the expiry command has marked it expired.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeHoldingSpot(Builder $query): void
+    {
+        $query->whereIn('status', RegistrationStatus::holdingSpot())
+            ->where(fn (Builder $q) => $q->where('status', '!=', RegistrationStatus::AwaitingPayment)
+                ->orWhere('expires_at', '>', now()));
+    }
+
+    /**
+     * Cross-tenant lookup for the attendee's own pages (no organization context).
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeForAttendee(Builder $query, string $reference): void
+    {
+        $query->withoutGlobalScope(OrganizationScope::class)->where('reference', $reference);
+    }
+}

@@ -3845,6 +3845,947 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Registrations",
+      "item": [
+        {
+          "name": "Attendee",
+          "description": "Public side: account optional, management token from the register response or email. Docs: docs/api/registrations.md",
+          "item": [
+            {
+              "name": "Register",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/events/{{eventSlug}}/registrations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "events",
+                    "{{eventSlug}}",
+                    "registrations"
+                  ]
+                },
+                "description": "Account optional (send the Bearer token to link it). Saves `registrationReference` and `manageToken`.\n\nFree → confirmed, paid → awaiting_payment (15 min), approval → pending_approval.\n\nDocs: docs/api/registrations.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"name\": \"Sara Ali\",\n  \"email\": \"sara@example.com\",\n  \"company\": \"Vodafone Egypt\",\n  \"jobTitle\": \"Backend Engineer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "201 Created (paid)",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/events/{{eventSlug}}/registrations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "events",
+                        "{{eventSlug}}",
+                        "registrations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"name\": \"Sara Ali\",\n  \"email\": \"sara@example.com\",\n  \"company\": \"Vodafone Egypt\",\n  \"jobTitle\": \"Backend Engineer\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"awaiting_payment\",\n    \"attendee\": {\n      \"name\": \"Sara Ali\",\n      \"email\": \"sara@example.com\",\n      \"phone\": null,\n      \"company\": \"Vodafone Egypt\",\n      \"jobTitle\": \"Backend Engineer\"\n    },\n    \"event\": {\n      \"title\": \"Cairo Tech Summit\",\n      \"slug\": \"cairo-tech-summit\",\n      \"startsAt\": \"2026-12-28T07:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T15:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\"\n    },\n    \"ticketType\": {\n      \"name\": \"VIP\",\n      \"price\": 500000,\n      \"currency\": \"EGP\"\n    },\n    \"expiresAt\": \"2026-11-28T21:20:00+00:00\",\n    \"confirmedAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\",\n    \"manageToken\": \"u8Lr0V3nQx...40 characters\"\n  }\n}"
+                },
+                {
+                  "name": "409 Sold out",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/events/{{eventSlug}}/registrations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "events",
+                        "{{eventSlug}}",
+                        "registrations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"name\": \"Sara Ali\",\n  \"email\": \"sara@example.com\",\n  \"company\": \"Vodafone Egypt\",\n  \"jobTitle\": \"Backend Engineer\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"No spots are left for this ticket type.\"\n}"
+                },
+                {
+                  "name": "422 Already registered",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/events/{{eventSlug}}/registrations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "events",
+                        "{{eventSlug}}",
+                        "registrations"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"ticketTypeId\": \"{{ticketTypeId}}\",\n  \"name\": \"Sara Ali\",\n  \"email\": \"sara@example.com\",\n  \"company\": \"Vodafone Egypt\",\n  \"jobTitle\": \"Backend Engineer\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This email already has an active registration for this event.\"\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) { const d = pm.response.json().data; pm.environment.set('registrationReference', d.reference); pm.environment.set('manageToken', d.manageToken); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "View",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "With the management token (or signed in as the account that registered). Anything else is 404.\n\nDocs: docs/api/registrations.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"awaiting_payment\",\n    \"attendee\": {\n      \"name\": \"Sara Ali\",\n      \"email\": \"sara@example.com\",\n      \"phone\": null,\n      \"company\": \"Vodafone Egypt\",\n      \"jobTitle\": \"Backend Engineer\"\n    },\n    \"event\": {\n      \"title\": \"Cairo Tech Summit\",\n      \"slug\": \"cairo-tech-summit\",\n      \"startsAt\": \"2026-12-28T07:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T15:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\"\n    },\n    \"ticketType\": {\n      \"name\": \"VIP\",\n      \"price\": 500000,\n      \"currency\": \"EGP\"\n    },\n    \"expiresAt\": \"2026-11-28T21:20:00+00:00\",\n    \"confirmedAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n  }\n}"
+                },
+                {
+                  "name": "404 Wrong token",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}?token=wrong",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "wrong"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Not found.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Cancel",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}",
+                    "cancel"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "Until the event starts. Releases the spot.\n\nDocs: docs/api/registrations.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "cancel"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\",\n    \"attendee\": {\n      \"name\": \"Sara Ali\",\n      \"email\": \"sara@example.com\",\n      \"phone\": null,\n      \"company\": \"Vodafone Egypt\",\n      \"jobTitle\": \"Backend Engineer\"\n    },\n    \"event\": {\n      \"title\": \"Cairo Tech Summit\",\n      \"slug\": \"cairo-tech-summit\",\n      \"startsAt\": \"2026-12-28T07:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T15:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\"\n    },\n    \"ticketType\": {\n      \"name\": \"VIP\",\n      \"price\": 500000,\n      \"currency\": \"EGP\"\n    },\n    \"expiresAt\": null,\n    \"confirmedAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n  },\n  \"message\": \"Registration cancelled.\"\n}"
+                },
+                {
+                  "name": "422 Already final",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "cancel"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"A cancelled registration cannot become cancelled.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "My registrations",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/registrations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "registrations"
+                  ]
+                },
+                "description": "Registrations made while signed in.\n\nDocs: docs/api/registrations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/me/registrations",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "me",
+                        "registrations"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"reference\": \"TK-7Q2M9XKA\",\n      \"status\": \"awaiting_payment\",\n      \"attendee\": {\n        \"name\": \"Sara Ali\",\n        \"email\": \"sara@example.com\",\n        \"phone\": null,\n        \"company\": \"Vodafone Egypt\",\n        \"jobTitle\": \"Backend Engineer\"\n      },\n      \"event\": {\n        \"title\": \"Cairo Tech Summit\",\n        \"slug\": \"cairo-tech-summit\",\n        \"startsAt\": \"2026-12-28T07:00:00+00:00\",\n        \"endsAt\": \"2026-12-28T15:00:00+00:00\",\n        \"timezone\": \"Africa/Cairo\"\n      },\n      \"ticketType\": {\n        \"name\": \"VIP\",\n        \"price\": 500000,\n        \"currency\": \"EGP\"\n      },\n      \"expiresAt\": \"2026-11-28T21:20:00+00:00\",\n      \"confirmedAt\": null,\n      \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n    }\n  ]\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Organizer",
+          "description": "Attendee list and approvals inside the organization. Docs: docs/api/registrations.md",
+          "item": [
+            {
+              "name": "Attendee list",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations?status=pending_approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "registrations"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "pending_approval"
+                    }
+                  ]
+                },
+                "description": "Every member. Filters: status, ticketTypeId, search, perPage. Saves the first `registrationId`.\n\nDocs: docs/api/registrations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations?status=pending_approval",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations"
+                      ],
+                      "query": [
+                        {
+                          "key": "status",
+                          "value": "pending_approval"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"id\": 12,\n      \"reference\": \"TK-7Q2M9XKA\",\n      \"status\": \"pending_approval\",\n      \"name\": \"Mona Kamal\",\n      \"email\": \"mona@example.com\",\n      \"phone\": null,\n      \"company\": \"Al-Ahram\",\n      \"jobTitle\": \"Journalist\",\n      \"ticketType\": {\n        \"id\": 3,\n        \"name\": \"Press\"\n      },\n      \"hasAccount\": false,\n      \"expiresAt\": null,\n      \"confirmedAt\": null,\n      \"decidedAt\": null,\n      \"rejectionReason\": null,\n      \"cancelledAt\": null,\n      \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"http://localhost:8000/api/v1/organizations/{{orgSlug}}/events/{{eventId}}/registrations?page=1\",\n    \"last\": \"http://localhost:8000/api/v1/organizations/{{orgSlug}}/events/{{eventId}}/registrations?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"currentPage\": 1,\n    \"lastPage\": 1,\n    \"perPage\": 25,\n    \"from\": 1,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const d = pm.response.json().data; if (d && d.length) { pm.environment.set('registrationId', d[0].id); }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Approve",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/approve",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "registrations",
+                    "{{registrationId}}",
+                    "approve"
+                  ]
+                },
+                "description": "Free → confirmed, paid → awaiting_payment (48 h). Owner or manager.\n\nDocs: docs/api/registrations.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/approve",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "approve"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 12,\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"confirmed\",\n    \"name\": \"Mona Kamal\",\n    \"email\": \"mona@example.com\",\n    \"phone\": null,\n    \"company\": \"Al-Ahram\",\n    \"jobTitle\": \"Journalist\",\n    \"ticketType\": {\n      \"id\": 3,\n      \"name\": \"Press\"\n    },\n    \"hasAccount\": false,\n    \"expiresAt\": null,\n    \"confirmedAt\": \"2026-11-28T21:30:00+00:00\",\n    \"decidedAt\": \"2026-11-28T21:30:00+00:00\",\n    \"rejectionReason\": null,\n    \"cancelledAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n  }\n}"
+                },
+                {
+                  "name": "422 Not pending",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/approve",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "approve"
+                      ]
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"A confirmed registration cannot become confirmed.\"\n}"
+                },
+                {
+                  "name": "403 Staff",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/approve",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "approve"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Reject",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/reject",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "registrations",
+                    "{{registrationId}}",
+                    "reject"
+                  ]
+                },
+                "description": "Optional reason, sent to the attendee.\n\nDocs: docs/api/registrations.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Press accreditation missing.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/reject",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "reject"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"reason\": \"Press accreditation missing.\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 12,\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"rejected\",\n    \"name\": \"Mona Kamal\",\n    \"email\": \"mona@example.com\",\n    \"phone\": null,\n    \"company\": \"Al-Ahram\",\n    \"jobTitle\": \"Journalist\",\n    \"ticketType\": {\n      \"id\": 3,\n      \"name\": \"Press\"\n    },\n    \"hasAccount\": false,\n    \"expiresAt\": null,\n    \"confirmedAt\": null,\n    \"decidedAt\": \"2026-11-28T21:30:00+00:00\",\n    \"rejectionReason\": \"Press accreditation missing.\",\n    \"cancelledAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n  }\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

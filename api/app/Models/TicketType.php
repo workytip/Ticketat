@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OrganizationScope;
 use Database\Factories\TicketTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,11 +35,14 @@ class TicketType extends Model
     }
 
     /**
+     * Without the tenant scope: a ticket type is only reached through its (scoped) event,
+     * and public pages and jobs read it with no current organization.
+     *
      * @return BelongsTo<Event, $this>
      */
     public function event(): BelongsTo
     {
-        return $this->belongsTo(Event::class);
+        return $this->belongsTo(Event::class)->withoutGlobalScope(OrganizationScope::class);
     }
 
     /**

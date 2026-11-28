@@ -72,6 +72,7 @@ The version is part of the URL. A new version (`v2`) is created only for a **bre
 | `401` | Missing or invalid token, or wrong credentials |
 | `403` | Authenticated but not allowed |
 | `404` | Not found, or exists but belongs to another organization (we do not reveal it) |
+| `409` | Conflict with the current state, for example a sold-out ticket type |
 | `422` | Validation failed, or a business rule rejected the request |
 | `429` | Too many requests. See the `Retry-After` header (seconds). |
 
@@ -113,3 +114,4 @@ Supported: `en` (default), `ar`. Translations live in `api/lang/{en,ar}`.
 | Endpoints | Limit | Key |
 |---|---|---|
 | Register, login, social callback | 5 per minute | email + IP |
+| Event registration | 10 per minute | IP |

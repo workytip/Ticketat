@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OrganizationScope;
 use Database\Factories\SectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,11 +20,14 @@ class Section extends Model
     use HasFactory;
 
     /**
+     * Without the tenant scope: child → parent relations never filter by organization,
+     * the child was already reached through its scoped parent.
+     *
      * @return BelongsTo<Venue, $this>
      */
     public function venue(): BelongsTo
     {
-        return $this->belongsTo(Venue::class);
+        return $this->belongsTo(Venue::class)->withoutGlobalScope(OrganizationScope::class);
     }
 
     /**

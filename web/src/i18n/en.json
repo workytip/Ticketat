@@ -35,7 +35,8 @@
     "by": "By {{organizer}}",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}} of {{pages}}"
+    "page": "Page {{page}} of {{pages}}",
+    "pagination": "Pages"
   },
   "seating": {
     "attendee_choice": "Choose your seat",
@@ -323,5 +324,140 @@
     "requiresApproval": "Each registration needs your approval (for example press or students)",
     "priceMin": "The price cannot be negative.",
     "capacityRange": "1 to 100,000."
+  },
+  "eventTabs": {
+    "label": "Event sections",
+    "setup": "Setup",
+    "attendees": "Attendees",
+    "invitations": "Invitations",
+    "seating": "Seating",
+    "payments": "Payments",
+    "pending_one": "{{count}} registration waiting for approval",
+    "pending_other": "{{count}} registrations waiting for approval"
+  },
+  "attendees": {
+    "search": "Name, email, company or reference",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "ticketType": "Ticket type",
+    "allTickets": "All tickets",
+    "empty": "No registrations match.",
+    "total_one": "{{count}} registration",
+    "total_other": "{{count}} registrations",
+    "source": {
+      "invitation": "Invited",
+      "guest": "Guest"
+    },
+    "guestOf": "Guest of {{reference}}",
+    "seat": "Seat {{seat}}",
+    "checkedIn": "Checked in {{time}}",
+    "reason": "Reason: {{reason}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "refund": "Refund",
+    "approveName": "Approve {{name}}",
+    "rejectName": "Reject {{name}}",
+    "refundName": "Refund {{name}}",
+    "confirm": {
+      "reject": "Reject the registration of {{name}}? They will be emailed.",
+      "refund": "Refund everything {{name}} paid (and their guests)? Their registration will be cancelled and seats released."
+    },
+    "reasonLabel": "Reason (optional, sent to the attendee)",
+    "reasonPlaceholder": "Reason (optional, sent to the attendee)",
+    "done": {
+      "approve": "{{name}} is approved.",
+      "reject": "{{name}} was rejected.",
+      "refund": "Refund started."
+    }
+  },
+  "invitationsAdmin": {
+    "sendTitle": "Send invitations",
+    "sendHelp": "One person per line: an email, and a name if you have it. You can paste two columns from a spreadsheet.",
+    "list": "People to invite",
+    "parsed_one": "{{count}} person",
+    "parsed_other": "{{count}} people",
+    "invalidLines_one": "{{count}} line has no valid email: “{{first}}”",
+    "invalidLines_other": "{{count}} lines have no valid email, for example “{{first}}”",
+    "tooMany": "at most {{max}} per sending",
+    "ticketType": "Their ticket",
+    "choose": "Choose",
+    "guestAllowance": "Guests each",
+    "guestTicketType": "Guests' ticket",
+    "sameTicket": "Same as the invitee",
+    "answerBy": "Answer by (optional)",
+    "answerByHelp": "In {{timezone}}. By default, until the event starts.",
+    "send_one": "Send {{count}} invitation",
+    "send_other": "Send {{count}} invitations",
+    "sentCount_one": "{{count}} invitation sent.",
+    "sentCount_other": "{{count}} invitations sent.",
+    "skipped_one": "{{count}} person was skipped:",
+    "skipped_other": "{{count}} people were skipped:",
+    "sent": "Invitations",
+    "filterByStatus": "Filter by status",
+    "all": "All",
+    "search": "Search by email or name",
+    "empty": "No invitations here yet.",
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests",
+    "sentAt": "sent {{date}}",
+    "resend": "Resend",
+    "revoke": "Withdraw",
+    "resendTo": "Resend the invitation to {{email}}",
+    "revokeFor": "Withdraw the invitation of {{email}}",
+    "confirmRevoke": "Withdraw the invitation of {{email}}? Their link will stop working.",
+    "done": {
+      "resend": "Invitation sent again to {{email}}.",
+      "revoke": "The invitation of {{email}} was withdrawn."
+    },
+    "status": {
+      "pending": "Waiting for an answer",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired",
+      "revoked": "Withdrawn"
+    }
+  },
+  "protocol": {
+    "selected": "Placing",
+    "pickSeat": "Choose a free seat on the map, or another person.",
+    "removeSeat": "Remove from seat",
+    "waiting_one": "{{count}} person without a seat",
+    "waiting_other": "{{count}} people without a seat",
+    "waitingList": "People without a seat",
+    "allSeated": "Everyone has a seat.",
+    "seated": "Seated",
+    "hint": "Pick a person, then a seat. Click a seated person to move them."
+  },
+  "paymentsAdmin": {
+    "collected": "Collected",
+    "refunded": "Refunded",
+    "net": "Net",
+    "count": "Payments",
+    "status": "Status",
+    "allStatuses": "All payments",
+    "empty": "No payments yet.",
+    "statuses": {
+      "succeeded": "Paid",
+      "pending": "In progress",
+      "failed": "Failed",
+      "partially_refunded": "Partly refunded",
+      "refunded": "Refunded"
+    },
+    "gateways": {
+      "fake": "Test gateway",
+      "stripe": "Stripe",
+      "paymob": "Paymob"
+    },
+    "refund": "Refund {{amount}} ({{reason}})",
+    "refundReasons": {
+      "late_payment": "paid after the spot was released",
+      "attendee_cancelled": "cancelled by the attendee",
+      "organizer": "by the organizer"
+    },
+    "refundStatuses": {
+      "pending": "in progress",
+      "succeeded": "done",
+      "failed": "failed, needs attention"
+    }
   }
 }

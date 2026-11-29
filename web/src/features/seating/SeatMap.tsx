@@ -79,13 +79,14 @@ export function SeatMap({ sections, stateOf, onSelect }: SeatMapProps) {
   )
 }
 
-export function SeatLegend() {
+/** `groupLabel`: what a seat held by "your" people means on this page (your group, or seated guests for organizers). */
+export function SeatLegend({ groupLabel }: { groupLabel?: string } = {}) {
   const { t } = useTranslation()
   const items: [string, string][] = [
     [styles.free, t('seats.state.free')],
     [styles.taken, t('seats.state.taken')],
     ['border-gold-500 bg-gold-500', t('seats.legendChoosing')],
-    [styles.group, t('seats.legendGroup')],
+    [styles.group, groupLabel ?? t('seats.legendGroup')],
     [styles.unavailable, t('seats.state.unavailable')],
   ]
 

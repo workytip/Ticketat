@@ -9,6 +9,10 @@ export const dashboardKeys = {
   venue: (slug: string, id: number | string) => ['organizations', slug, 'venues', String(id)] as const,
   events: (slug: string) => ['organizations', slug, 'events'] as const,
   event: (slug: string, id: number | string) => ['organizations', slug, 'events', String(id)] as const,
+  registrations: (slug: string, eventId: number | string) => ['organizations', slug, 'events', String(eventId), 'registrations'] as const,
+  invitations: (slug: string, eventId: number | string) => ['organizations', slug, 'events', String(eventId), 'invitations'] as const,
+  seatMap: (slug: string, eventId: number | string) => ['organizations', slug, 'events', String(eventId), 'seat-map'] as const,
+  payments: (slug: string, eventId: number | string) => ['organizations', slug, 'events', String(eventId), 'payments'] as const,
 }
 
 export const fetchVenues = async (slug: string, signal?: AbortSignal) => (await api<{ data: Venue[] }>(`/organizations/${slug}/venues`, { signal })).data

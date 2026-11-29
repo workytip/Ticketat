@@ -76,3 +76,12 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Amiri has tall ascenders and descenders: the line heights of text-2xl/3xl/4xl make
+ * Arabic heading lines overlap. Unlayered on purpose, so it wins over Tailwind utilities.
+ */
+:lang(ar) .font-serif {
+  line-height: 1.6;
+}
+

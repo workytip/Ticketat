@@ -14,7 +14,7 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-navy-900">
         Skip to content
       </a>
-      <header className="bg-navy-900 text-white">
+      <header className="bg-navy-900 text-white print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6">
           <Link to="/" className="flex items-center gap-2 font-serif text-2xl">
             <Ticket className="size-6 text-gold-400" aria-hidden />
@@ -46,7 +46,7 @@ export function AppLayout() {
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
         <Outlet />
       </main>
-      <footer className="border-t border-[var(--border)] py-6 text-center text-sm text-[var(--muted)]">
+      <footer className="border-t print:hidden border-[var(--border)] py-6 text-center text-sm text-[var(--muted)]">
         {t('app.name')} · {t('app.tagline')}
       </footer>
     </div>

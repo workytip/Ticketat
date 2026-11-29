@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { RequireAuth } from '@/features/dashboard/RequireAuth'
 import { EventsPage } from '@/features/events/EventsPage'
 
 /**
@@ -31,6 +32,27 @@ export const routes: RouteObject[] = [
           const { PaymentReturnPage } = await import('@/features/checkout/PaymentReturnPage')
           return { Component: () => <PaymentReturnPage outcome="cancelled" /> }
         },
+      },
+      {
+        // Organizer dashboard: signed-in users only, one organization at a time
+        path: 'dashboard',
+        element: <RequireAuth />,
+        children: [
+          { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/DashboardHome')).DashboardHome }) },
+          {
+            path: ':organization',
+            lazy: async () => ({ Component: (await import('@/features/dashboard/OrganizationLayout')).OrganizationLayout }),
+            children: [
+              { index: true, element: <Navigate to="events" replace /> },
+              { path: 'events', lazy: async () => ({ Component: (await import('@/features/dashboard/events/OrganizerEventsPage')).OrganizerEventsPage }) },
+              { path: 'events/new', lazy: async () => ({ Component: (await import('@/features/dashboard/events/NewEventPage')).NewEventPage }) },
+              { path: 'events/:eventId', lazy: async () => ({ Component: (await import('@/features/dashboard/events/ManageEventPage')).ManageEventPage }) },
+              { path: 'venues', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/VenuesPage')).VenuesPage }) },
+              { path: 'venues/new', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/NewVenuePage')).NewVenuePage }) },
+              { path: 'venues/:venueId', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/VenuePage')).VenuePage }) },
+            ],
+          },
+        ],
       },
       { path: 'login', lazy: async () => ({ Component: (await import('@/features/auth/LoginPage')).LoginPage }) },
       { path: 'register', lazy: async () => ({ Component: (await import('@/features/auth/RegisterPage')).RegisterPage }) },

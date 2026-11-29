@@ -75,11 +75,12 @@ The attendee, their guests, their current seats, and the map of the sections **t
 ```json
 {
   "data": {
+    "eventId": 42,
     "seatingMode": "attendee_choice",
     "canChoose": true,
     "people": [
-      { "reference": "TK-82SJX7RT", "name": "Ahmed Ali", "ticketType": "Graduate", "status": "confirmed", "seat": { "id": 1, "label": "A1", "section": "Graduates" } },
-      { "reference": "TK-Y625KY8N", "name": "Mona Ali", "ticketType": "Guest", "status": "confirmed", "seat": null }
+      { "reference": "TK-82SJX7RT", "name": "Ahmed Ali", "ticketType": "Graduate", "status": "confirmed", "sectionIds": [1], "seat": { "id": 1, "label": "A1", "section": "Graduates" } },
+      { "reference": "TK-Y625KY8N", "name": "Mona Ali", "ticketType": "Guest", "status": "confirmed", "sectionIds": [2], "seat": null }
     ],
     "sections": [
       {
@@ -94,7 +95,7 @@ The attendee, their guests, their current seats, and the map of the sections **t
 }
 ```
 
-`canChoose` is `false` for `assigned` events (the organizer will place them) and after the event starts.
+`sectionIds` lists the sections each person may sit in (so the map can disable the rest). `eventId` is the channel to listen on for live changes (`events.{eventId}.seats`). `canChoose` is `false` for `assigned` events (the organizer will place them) and after the event starts.
 
 ## Choose seats
 

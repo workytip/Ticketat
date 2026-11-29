@@ -40,6 +40,7 @@ final class RegistrationResource extends JsonResource
                 'endsAt' => $this->event->ends_at->toIso8601String(),
                 'refundDeadline' => $this->event->refund_deadline?->toIso8601String(),
                 'timezone' => $this->event->timezone,
+                'seatingMode' => $this->event->seating_mode->value,
             ],
             'ticketType' => [
                 'name' => $this->ticketType->name,

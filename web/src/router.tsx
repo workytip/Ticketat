@@ -46,7 +46,17 @@ export const routes: RouteObject[] = [
               { index: true, element: <Navigate to="events" replace /> },
               { path: 'events', lazy: async () => ({ Component: (await import('@/features/dashboard/events/OrganizerEventsPage')).OrganizerEventsPage }) },
               { path: 'events/new', lazy: async () => ({ Component: (await import('@/features/dashboard/events/NewEventPage')).NewEventPage }) },
-              { path: 'events/:eventId', lazy: async () => ({ Component: (await import('@/features/dashboard/events/ManageEventPage')).ManageEventPage }) },
+              {
+                path: 'events/:eventId',
+                lazy: async () => ({ Component: (await import('@/features/dashboard/events/EventLayout')).EventLayout }),
+                children: [
+                  { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard/events/EventSetupPage')).EventSetupPage }) },
+                  { path: 'attendees', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/AttendeesPage')).AttendeesPage }) },
+                  { path: 'invitations', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/InvitationsPage')).InvitationsPage }) },
+                  { path: 'seating', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/SeatingPage')).SeatingPage }) },
+                  { path: 'payments', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/PaymentsPage')).PaymentsPage }) },
+                ],
+              },
               { path: 'venues', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/VenuesPage')).VenuesPage }) },
               { path: 'venues/new', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/NewVenuePage')).NewVenuePage }) },
               { path: 'venues/:venueId', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/VenuePage')).VenuePage }) },

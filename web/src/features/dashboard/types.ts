@@ -1,4 +1,5 @@
 import type { SeatingMode } from '@/features/events/types'
+import type { RegistrationStatus } from '@/features/registration/types'
 
 export type Role = 'owner' | 'manager' | 'staff'
 
@@ -36,3 +37,68 @@ export type OrganizerEvent = {
 }
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'SAR', 'AED'] as const
+
+/** Attendee list row (docs/api/registrations.md#attendee-list). */
+export type OrganizerRegistration = {
+  id: number
+  reference: string
+  status: RegistrationStatus
+  name: string
+  email: string | null
+  phone: string | null
+  company: string | null
+  jobTitle: string | null
+  ticketType: { id: number; name: string }
+  hasAccount: boolean
+  source: 'public' | 'invitation' | 'guest'
+  guestOf: string | null
+  seat: string | null
+  checkedInAt: string | null
+  expiresAt: string | null
+  confirmedAt: string | null
+  decidedAt: string | null
+  rejectionReason: string | null
+  cancelledAt: string | null
+  createdAt: string
+}
+
+export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired'
+
+/** docs/api/invitations.md */
+export type Invitation = {
+  id: number
+  email: string
+  name: string | null
+  status: InvitationStatus
+  ticketTypeId: number
+  guestTicketTypeId: number
+  guestAllowance: number
+  registrationReference?: string | null
+  expiresAt: string
+  sentAt: string | null
+  respondedAt: string | null
+}
+
+/** Organizer seat map (docs/api/seating.md#organizer-seat-map). */
+export type Occupant = { registrationId: number; reference: string; name: string; ticketType: string }
+export type OrganizerSeatMap = {
+  seatingMode: SeatingMode
+  sections: { id: number; name: string; rows: { row: string; seats: { id: number; number: number; label: string; taken: boolean; occupant: Occupant | null }[] }[] }[]
+  unassigned: (Occupant & { status: RegistrationStatus })[]
+}
+
+/** docs/api/payments.md#organizer */
+export type OrganizerPayment = {
+  id: number
+  gateway: string
+  status: 'pending' | 'succeeded' | 'failed' | 'partially_refunded' | 'refunded'
+  amount: number
+  refundedAmount: number
+  currency: string
+  paidAt: string | null
+  failureReason: string | null
+  items: { reference: string; name: string; amount: number; refunded: boolean }[]
+  refunds: { amount: number; reason: 'late_payment' | 'attendee_cancelled' | 'organizer'; status: 'pending' | 'succeeded' | 'failed'; completedAt: string | null }[]
+  createdAt: string
+}
+export type MoneySummary = { currency: string; collected: number; refunded: number; net: number; payments: number }

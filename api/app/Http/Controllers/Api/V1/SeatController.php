@@ -77,11 +77,15 @@ final class SeatController extends Controller
     {
         $event = $registration->event;
         $people = $this->people($registration)->load('seatAssignment.seat.section', 'ticketType');
-        $sectionIds = $event->seating_mode->usesSeats()
-            ? DB::table('section_ticket_type')->whereIn('ticket_type_id', $people->pluck('ticket_type_id')->unique())->pluck('section_id')->unique()->values()->all()
-            : [];
+        // ticket type id => the sections its holders may sit in
+        $sectionsByTicketType = $event->seating_mode->usesSeats()
+            ? DB::table('section_ticket_type')->whereIn('ticket_type_id', $people->pluck('ticket_type_id')->unique())->get()
+                ->groupBy('ticket_type_id')->map(fn ($rows) => $rows->pluck('section_id')->map(fn ($id) => (int) $id)->values()->all())
+            : collect();
+        $sectionIds = $sectionsByTicketType->flatten()->unique()->values()->all();
 
         return [
+            'eventId' => $event->id, // live updates: events.{eventId}.seats
             'seatingMode' => $event->seating_mode->value,
             'canChoose' => $event->seating_mode === SeatingMode::AttendeeChoice && $event->starts_at->isFuture(),
             'people' => $people->map(fn (Registration $person) => [
@@ -89,6 +93,8 @@ final class SeatController extends Controller
                 'name' => $person->name,
                 'ticketType' => $person->ticketType->name,
                 'status' => $person->status->value,
+                // So the seat map can disable seats this person may not take
+                'sectionIds' => $sectionsByTicketType->get($person->ticket_type_id, []),
                 'seat' => $person->seatAssignment ? [
                     'id' => $person->seatAssignment->seat->id,
                     'label' => $person->seatAssignment->seat->label,

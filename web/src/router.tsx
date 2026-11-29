@@ -15,6 +15,8 @@ export const routes: RouteObject[] = [
       { path: 'events/:slug', lazy: async () => ({ Component: (await import('@/features/events/EventPage')).EventPage }) },
       { path: 'registrations/:reference', lazy: async () => ({ Component: (await import('@/features/registration/RegistrationPage')).RegistrationPage }) },
       { path: 'registrations/:reference/badges', lazy: async () => ({ Component: (await import('@/features/registration/BadgesPage')).BadgesPage }) },
+      { path: 'registrations/:reference/seats', lazy: async () => ({ Component: (await import('@/features/seating/SeatsPage')).SeatsPage }) },
+      { path: 'invitations/:token', lazy: async () => ({ Component: (await import('@/features/invitations/InvitationPage')).InvitationPage }) },
       { path: 'checkout/fake/:reference', lazy: async () => ({ Component: (await import('@/features/checkout/FakeCheckoutPage')).FakeCheckoutPage }) },
       {
         path: 'payments/success',

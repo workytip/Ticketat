@@ -40,9 +40,12 @@ function seat(Section $section, string $label): int
 it('shows the people and only the sections they may sit in', function () {
     $this->getJson($this->url)
         ->assertOk()
+        ->assertJsonPath('data.eventId', $this->event->id)
         ->assertJsonPath('data.canChoose', true)
         ->assertJsonCount(2, 'data.people')
         ->assertJsonPath('data.people.0.seat', null)
+        ->assertJsonPath('data.people.0.sectionIds', [$this->vip->id])
+        ->assertJsonPath('data.people.1.sectionIds', [$this->hall->id])
         ->assertJsonCount(2, 'data.sections')
         ->assertJsonPath('data.sections.0.rows.0.seats.0.label', 'A1')
         ->assertJsonPath('data.sections.0.rows.0.seats.0.taken', false);

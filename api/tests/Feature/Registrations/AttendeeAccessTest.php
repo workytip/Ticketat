@@ -18,6 +18,7 @@ it('shows the registration with the management token', function () {
     $this->getJson("{$this->url}?token=secret-token")
         ->assertOk()
         ->assertJsonPath('data.reference', $this->registration->reference)
+        ->assertJsonPath('data.event.seatingMode', $this->ticketType->event->seating_mode->value)
         ->assertJsonMissingPath('data.manageToken');
 });
 

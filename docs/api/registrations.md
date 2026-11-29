@@ -156,7 +156,8 @@ Public events only (drafts and invite-only events are `404`). Optional `Authoriz
       "slug": "cairo-tech-summit",
       "startsAt": "2026-12-28T07:00:00+00:00",
       "endsAt": "2026-12-28T15:00:00+00:00",
-      "timezone": "Africa/Cairo"
+      "timezone": "Africa/Cairo",
+      "seatingMode": "open"
     },
     "ticketType": { "name": "VIP", "price": 500000, "currency": "EGP" },
     "expiresAt": "2026-11-28T21:20:00+00:00",

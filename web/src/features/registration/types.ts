@@ -1,3 +1,5 @@
+import type { SeatingMode } from '@/features/events/types'
+
 export type RegistrationStatus = 'pending_approval' | 'awaiting_payment' | 'confirmed' | 'rejected' | 'expired' | 'cancelled'
 
 /** GET /registrations/{reference} (docs/api/registrations.md). Prices in minor units. */
@@ -5,7 +7,7 @@ export type Registration = {
   reference: string
   status: RegistrationStatus
   attendee: { name: string; email: string | null; phone: string | null; company: string | null; jobTitle: string | null }
-  event: { title: string; slug: string; startsAt: string; endsAt: string; refundDeadline: string | null; timezone: string }
+  event: { title: string; slug: string; startsAt: string; endsAt: string; refundDeadline: string | null; timezone: string; seatingMode: SeatingMode }
   ticketType: { name: string; price: number; currency: string }
   guests?: { reference: string; name: string; email: string | null; status: RegistrationStatus }[]
   expiresAt: string | null

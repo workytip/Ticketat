@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, CreditCard, IdCard, XCircle } from 'lucide-react'
+import { Armchair, CalendarDays, CreditCard, IdCard, XCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -143,6 +143,13 @@ export function RegistrationPage() {
             {r.status === 'confirmed' && (
               <Button asChild>
                 <Link to={`/registrations/${r.reference}/badges?token=${encodeURIComponent(token)}`}><IdCard className="size-4" aria-hidden />{t('registration.badges')}</Link>
+              </Button>
+            )}
+            {r.event.seatingMode !== 'open' && ['awaiting_payment', 'confirmed'].includes(r.status) && (
+              <Button asChild variant={r.status === 'confirmed' ? 'outline' : 'primary'}>
+                <Link to={`/registrations/${r.reference}/seats?token=${encodeURIComponent(token)}`}>
+                  <Armchair className="size-4" aria-hidden />{t(r.event.seatingMode === 'attendee_choice' ? 'registration.chooseSeats' : 'registration.viewSeats')}
+                </Link>
               </Button>
             )}
             {['pending_approval', 'awaiting_payment', 'confirmed'].includes(r.status) && !confirmingCancel && (

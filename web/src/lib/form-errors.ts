@@ -10,14 +10,18 @@ export function applyApiErrors<T extends FieldValues>(error: unknown, setError: 
   if (!(error instanceof ApiError)) return 'errors.generic'
   if (error.isNetworkError) return 'errors.network'
 
-  let unmatched = false
+  let matched = 0
+  let unmatched = 0
   for (const [field, messages] of Object.entries(error.errors)) {
     if ((fields as readonly string[]).includes(field)) {
       setError(field as Path<T>, { type: 'server', message: messages[0] })
+      matched++
     } else {
-      unmatched = true
+      unmatched++
     }
   }
 
-  return error.status === 422 && !unmatched ? null : error.message
+  // Every error is shown on its field: nothing to add above the form. A 422 without
+  // field errors (a business rule, for example "already registered") shows its message.
+  return matched > 0 && unmatched === 0 ? null : error.message
 }

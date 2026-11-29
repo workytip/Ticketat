@@ -48,13 +48,22 @@ src/
   components/ui/       Button, Input, Label, Card, Badge, Alert (shadcn/ui style)
   components/layout/   App shell (header, language switch, footer)
   features/auth/       Sign in, create account, auth context (Sanctum token)
-  features/events/     Public event list
+  features/events/     Public event list, event page, registration form
+  features/registration/  Registration page (status, countdown, pay, cancel), printable badges
+  features/checkout/   Fake gateway checkout page (development), return pages for real providers
   i18n/                en.json, ar.json, language switching
   lib/api.ts           fetch wrapper: base URL, token, language, ApiError
   lib/form-errors.ts   API validation errors → form fields
   lib/format.ts        money (minor units) and dates (event timezone)
   test/                test setup, renderRoute() and mockApi() helpers
 ```
+
+## Payments
+
+The registration page starts a checkout and follows `checkoutUrl`:
+
+- **Fake gateway** (local and demo): the URL points at the API's `/fake-gateway/{reference}`; the app shows its own test checkout page (`/checkout/fake/...`) that pays or declines through the API.
+- **Stripe / Paymob:** the browser goes to the provider's page. Their redirect (`/payments/success`) is not proof of payment: the registration page checks the status for about 30 seconds until the webhook has confirmed it.
 
 ## Auth token
 

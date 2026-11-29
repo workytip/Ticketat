@@ -1,6 +1,15 @@
 {
-  "app": { "name": "Ticketat", "tagline": "Formal events, done properly." },
-  "nav": { "events": "Events", "login": "Sign in", "register": "Create account", "logout": "Sign out", "language": "العربية" },
+  "app": {
+    "name": "Ticketat",
+    "tagline": "Formal events, done properly."
+  },
+  "nav": {
+    "events": "Events",
+    "login": "Sign in",
+    "register": "Create account",
+    "logout": "Sign out",
+    "language": "العربية"
+  },
   "auth": {
     "loginTitle": "Sign in",
     "registerTitle": "Create an account",
@@ -27,7 +36,11 @@
     "next": "Next",
     "page": "Page {{page}} of {{pages}}"
   },
-  "seating": { "attendee_choice": "Choose your seat", "assigned": "Assigned seating", "open": "Open seating" },
+  "seating": {
+    "attendee_choice": "Choose your seat",
+    "assigned": "Assigned seating",
+    "open": "Open seating"
+  },
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "Cannot reach the server. Check your connection.",
@@ -35,5 +48,77 @@
     "email": "Enter a valid email address.",
     "passwordMin": "At least 8 characters.",
     "passwordMatch": "Passwords do not match."
+  },
+  "event": {
+    "back": "All events",
+    "about": "About this event",
+    "when": "When",
+    "where": "Where",
+    "organizer": "Organizer",
+    "tickets": "Tickets",
+    "register": "Register",
+    "needsApproval": "Needs approval",
+    "free": "Free",
+    "refundUntil": "Free cancellation until {{date}}",
+    "noRefund": "Cancellations are not refunded",
+    "chooseTicket": "Choose a ticket",
+    "yourDetails": "Your details",
+    "phone": "Phone (optional)",
+    "company": "Organization (optional)",
+    "jobTitle": "Job title (optional)",
+    "submit": "Register",
+    "notFound": "This event does not exist or is not public."
+  },
+  "registration": {
+    "title": "Your registration",
+    "reference": "Reference",
+    "ticket": "Ticket",
+    "status": {
+      "pending_approval": "Waiting for approval",
+      "awaiting_payment": "Waiting for payment",
+      "confirmed": "Confirmed",
+      "rejected": "Not accepted",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "statusHelp": {
+      "pending_approval": "The organizer will review your registration. We will email you.",
+      "awaiting_payment": "Your spot is reserved. Pay before the time runs out to confirm it.",
+      "confirmed": "You are registered. Show your badge at the entrance.",
+      "rejected": "The organizer could not accept this registration.",
+      "expired": "The payment was not completed in time, so the spot was released.",
+      "cancelled": "This registration was cancelled."
+    },
+    "timeLeft": "Time left to pay",
+    "pay": "Pay {{amount}}",
+    "badges": "Badges",
+    "cancel": "Cancel registration",
+    "confirmCancel": "Cancel this registration? Your guests will be cancelled too.",
+    "keep": "Keep it",
+    "notFound": "This registration link is not valid. Use the link from your email.",
+    "guests": "Guests",
+    "checkingPayment": "Confirming your payment…",
+    "saveLink": "Keep this page's link: it is your access to this registration."
+  },
+  "checkout": {
+    "title": "Test payment",
+    "subtitle": "Development gateway: no real card is charged.",
+    "amount": "Amount",
+    "pay": "Pay",
+    "fail": "Decline payment",
+    "testCard": "Card",
+    "done": "Payment sent",
+    "back": "Back to registration"
+  },
+  "payment": {
+    "returned": "Thank you. We are confirming your payment.",
+    "cancelled": "Payment cancelled. Your spot stays reserved until it expires."
+  },
+  "badges": {
+    "title": "Badges",
+    "print": "Print badges",
+    "seat": "Seat",
+    "guestOf": "Guest of {{name}}",
+    "none": "Badges appear once the registration is confirmed."
   }
 }

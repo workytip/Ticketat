@@ -55,12 +55,14 @@ src/
   features/seating/    Live seat map: choose seats for yourself and your guests
   features/invitations/  Invitation link page: accept with guests, or decline
   features/dashboard/  Organizer dashboard: organizations, venues, events, ticket types
+  features/dashboard/operations/  Event tabs: attendees, invitations, protocol seating, payments
   i18n/                en.json, ar.json, language switching
   lib/api.ts           fetch wrapper: base URL, token, language, ApiError
   lib/form-errors.ts   API validation errors → form fields
   lib/format.ts        money (minor units) and dates (event timezone)
   lib/echo.ts          WebSocket client (created on first use) and connection status
   lib/timezone.ts      wall time in the event's timezone ⇄ UTC
+  lib/use-url-filters.ts  list filters and page kept in the URL
   test/                test setup, renderRoute() and mockApi() helpers
 ```
 
@@ -99,6 +101,21 @@ Details worth knowing:
 - A non-member opening an organization URL gets the same "does not exist" message as for a missing one (the API answers `404` in both cases).
 
 ![New event](../docs/screenshots/dashboard-event-new-en.png)
+
+### Running a published event
+
+A published event has tabs. They follow the role, like the API: staff see Attendees and Seating; owners and managers also Invitations and Payments.
+
+| Tab | What it does |
+|---|---|
+| Attendees | Filters in the URL (status, ticket type, search). Approve, reject with a reason (emailed), refund in full. The tab shows how many wait for approval. |
+| Invitations | Paste a list, one person per line (`email, name`, `Name <email>`, or two spreadsheet columns). Lines without an email are pointed out before sending; people already invited are skipped by the API with the reason. Resend (new link) and withdraw. |
+| Seating | Protocol seating: pick a person, then a seat; the next person without a seat is picked automatically, so a list is seated click after click. Moves and swaps are saved in one request. Updates when attendees choose seats at the same time. |
+| Payments | Collected, refunded and net, then each payment with its refunds and their state (a failed refund is marked for follow-up). |
+
+**Verified against the real API** in a browser: approved two pending graduates, rejected one with a reason, refunded a paid guest (refund done, registration cancelled), sent 3 invitations from a pasted list (a repeated email skipped, an invalid line flagged), withdrew one, seated two people in a row, and the money summary showed EGP 150 collected, 150 refunded, 0 net.
+
+![Protocol seating](../docs/screenshots/dashboard-seating-en.png)
 
 ## Payments
 

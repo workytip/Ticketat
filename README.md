@@ -14,11 +14,13 @@ Open-source live event ticketing platform with a real-time seat map.
 
 ```bash
 docker-compose up -d --build
-docker-compose exec api php artisan migrate
+docker-compose exec api php artisan migrate --seed
 ```
 
 - API: http://localhost:8000
 - Web: http://localhost:5173
+- WebSocket (Reverb): ws://localhost:8080
+- Also started: queue worker (emails, broadcasts) and scheduler (expires unpaid registrations)
 
 ## Run locally (without Docker)
 
@@ -30,8 +32,13 @@ cd api
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 php artisan serve
+
+# In other terminals
+php artisan queue:work        # emails and broadcasts
+php artisan reverb:start      # WebSocket server, live seat map
+php artisan schedule:work     # expires unpaid registrations
 
 # Web (another terminal)
 cd web

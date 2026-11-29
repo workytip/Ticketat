@@ -20,7 +20,9 @@ class TicketTypeFactory extends Factory
     {
         return [
             'event_id' => Event::factory(),
-            'name' => fake()->unique()->randomElement(['Attendee', 'VIP', 'Student', 'Press', 'Speaker', 'Partner']),
+            // Unique per event in the database; a number keeps it unique for any number of rows
+            // (a unique pick among 6 names ran out after 6 ticket types).
+            'name' => fake()->randomElement(['Attendee', 'VIP', 'Student', 'Press', 'Speaker', 'Partner']).' '.fake()->unique()->numberBetween(1, 1_000_000),
             'price' => 150000,
             'capacity' => 100,
             'requires_approval' => false,

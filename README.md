@@ -7,7 +7,7 @@ Open-source live event ticketing platform with a real-time seat map.
 ## Stack
 
 - **api/**: Laravel 13 (API only), Pest
-- **web/**: React 19, TypeScript, Vite
+- **web/**: React 19, TypeScript, Vite, TanStack Query, Tailwind, Arabic + English (RTL). See [web/README.md](web/README.md)
 - MySQL 8.4, Redis 7
 
 ## Run with Docker
@@ -46,6 +46,7 @@ php artisan schedule:work     # expires unpaid registrations
 
 # Web (another terminal)
 cd web
+cp .env.example .env
 npm install
 npm run dev
 ```
@@ -54,7 +55,7 @@ npm run dev
 
 ```bash
 cd api && vendor/bin/pest
-cd web && npm run lint && npm run build
+cd web && npm test && npm run lint && npm run build
 ```
 
 ## License

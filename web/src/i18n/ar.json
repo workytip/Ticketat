@@ -1,0 +1,39 @@
+{
+  "app": { "name": "تذكرات", "tagline": "الفعاليات الرسمية كما يجب أن تكون." },
+  "nav": { "events": "الفعاليات", "login": "تسجيل الدخول", "register": "إنشاء حساب", "logout": "تسجيل الخروج", "language": "English" },
+  "auth": {
+    "loginTitle": "تسجيل الدخول",
+    "registerTitle": "إنشاء حساب",
+    "name": "الاسم بالكامل",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "passwordConfirmation": "تأكيد كلمة المرور",
+    "submitLogin": "دخول",
+    "submitRegister": "إنشاء الحساب",
+    "noAccount": "ليس لديك حساب؟",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "welcome": "أهلًا، {{name}}"
+  },
+  "events": {
+    "title": "الفعاليات القادمة",
+    "subtitle": "مؤتمرات، احتفالات رسمية، حفلات تخرج وورش عمل",
+    "search": "ابحث عن فعالية",
+    "city": "المدينة",
+    "empty": "لا توجد فعاليات تطابق بحثك.",
+    "from": "يبدأ من {{price}}",
+    "free": "مجاني",
+    "by": "تنظيم {{organizer}}",
+    "previous": "السابق",
+    "next": "التالي",
+    "page": "صفحة {{page}} من {{pages}}"
+  },
+  "seating": { "attendee_choice": "اختر مقعدك", "assigned": "مقاعد محددة", "open": "جلوس حر" },
+  "errors": {
+    "generic": "حدث خطأ ما. حاول مرة أخرى.",
+    "network": "تعذر الاتصال بالخادم. تحقق من اتصالك.",
+    "required": "هذا الحقل مطلوب.",
+    "email": "أدخل بريدًا إلكترونيًا صحيحًا.",
+    "passwordMin": "8 أحرف على الأقل.",
+    "passwordMatch": "كلمتا المرور غير متطابقتين."
+  }
+}

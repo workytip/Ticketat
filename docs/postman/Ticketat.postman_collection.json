@@ -2574,7 +2574,7 @@
             "description": "Create a draft. Times need an offset and come back in UTC. Saves `eventId` and `eventSlug` to the environment.\n\nDocs: docs/api/events.md",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"venueId\": \"{{venueId}}\",\n  \"title\": \"Partners Award Ceremony\",\n  \"description\": \"Annual partners ceremony.\",\n  \"accessMode\": \"public\",\n  \"seatingMode\": \"assigned\",\n  \"startsAt\": \"2026-12-28T19:00:00+02:00\",\n  \"endsAt\": \"2026-12-28T23:00:00+02:00\"\n}",
+              "raw": "{\n  \"venueId\": \"{{venueId}}\",\n  \"title\": \"Partners Award Ceremony\",\n  \"description\": \"Annual partners ceremony.\",\n  \"accessMode\": \"public\",\n  \"seatingMode\": \"assigned\",\n  \"startsAt\": \"2026-12-28T19:00:00+02:00\",\n  \"endsAt\": \"2026-12-28T23:00:00+02:00\",\n  \"refundDeadline\": \"2026-12-21T23:59:00+02:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4226,59 +4226,12 @@
                     }
                   ]
                 },
-                "description": "Until the event starts. Releases the spot.\n\nDocs: docs/api/registrations.md",
+                "description": "Until the event starts. Paid registrations are refunded automatically before the event's refundDeadline.\n\nDocs: docs/api/registrations.md",
                 "auth": {
                   "type": "noauth"
                 }
               },
               "response": [
-                {
-                  "name": "200 OK",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "registrations",
-                        "{{registrationReference}}",
-                        "cancel"
-                      ],
-                      "query": [
-                        {
-                          "key": "token",
-                          "value": "{{manageToken}}"
-                        }
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\",\n    \"attendee\": {\n      \"name\": \"Sara Ali\",\n      \"email\": \"sara@example.com\",\n      \"phone\": null,\n      \"company\": \"Vodafone Egypt\",\n      \"jobTitle\": \"Backend Engineer\"\n    },\n    \"event\": {\n      \"title\": \"Cairo Tech Summit\",\n      \"slug\": \"cairo-tech-summit\",\n      \"startsAt\": \"2026-12-28T07:00:00+00:00\",\n      \"endsAt\": \"2026-12-28T15:00:00+00:00\",\n      \"timezone\": \"Africa/Cairo\"\n    },\n    \"ticketType\": {\n      \"name\": \"VIP\",\n      \"price\": 500000,\n      \"currency\": \"EGP\"\n    },\n    \"expiresAt\": null,\n    \"confirmedAt\": null,\n    \"createdAt\": \"2026-11-28T21:05:00+00:00\"\n  },\n  \"message\": \"Registration cancelled.\"\n}"
-                },
                 {
                   "name": "422 Already final",
                   "originalRequest": {
@@ -4325,6 +4278,147 @@
                     }
                   ],
                   "body": "{\n  \"message\": \"A cancelled registration cannot become cancelled.\"\n}"
+                },
+                {
+                  "name": "200 Refunded (before deadline)",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "cancel"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\"\n  },\n  \"message\": \"Registration cancelled. A refund of 5,000.00 EGP is on its way.\",\n  \"refund\": {\n    \"amount\": 500000,\n    \"currency\": \"EGP\"\n  }\n}"
+                },
+                {
+                  "name": "200 Not refunded (after deadline)",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "cancel"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\"\n  },\n  \"message\": \"Registration cancelled. The refund deadline has passed, so the payment is not refunded.\",\n  \"refund\": {\n    \"amount\": 0,\n    \"currency\": \"EGP\"\n  }\n}"
+                },
+                {
+                  "name": "200 Free registration",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/cancel?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "cancel"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\"\n  },\n  \"message\": \"Registration cancelled.\",\n  \"refund\": {\n    \"amount\": 0,\n    \"currency\": \"EGP\"\n  }\n}"
                 }
               ]
             },
@@ -6508,7 +6602,7 @@
                     }
                   ]
                 },
-                "description": "Amount computed on the server. Returns the same checkout while it is open. Saves `paymentReference` (fake gateway).\n\nDocs: docs/api/payments.md",
+                "description": "Amount computed on the server. Returns the same checkout while it is open. Gateways: fake, stripe, paymob. Saves `paymentReference` (fake gateway).\n\nDocs: docs/api/payments.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"gateway\": \"fake\"\n}",
@@ -7183,6 +7277,179 @@
                         "events",
                         "{{eventId}}",
                         "payments"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Refund registration",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/refund",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "registrations",
+                    "{{registrationId}}",
+                    "refund"
+                  ]
+                },
+                "description": "Owner or manager. Full refund whatever the deadline; cancels the registration and its guests if still active.\n\nDocs: docs/api/payments.md#refunds"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/refund",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "refund"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 12,\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\",\n    \"name\": \"Sara Ali\",\n    \"email\": \"sara@example.com\"\n  },\n  \"message\": \"Refund started.\",\n  \"refund\": {\n    \"amount\": 1000000,\n    \"currency\": \"EGP\"\n  }\n}"
+                },
+                {
+                  "name": "422 Nothing to refund",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/refund",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "refund"
+                      ]
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Nothing to refund for this registration.\"\n}"
+                },
+                {
+                  "name": "403 Staff",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/registrations/{{registrationId}}/refund",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "registrations",
+                        "{{registrationId}}",
+                        "refund"
                       ]
                     }
                   },

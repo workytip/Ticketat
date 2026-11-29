@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Scoped: a fresh instance for every request and queued job, so a tenant never leaks into the next one.
         $this->app->scoped(CurrentOrganization::class);
+
+        // Only the token endpoint is exposed (routes/api.php): no authorization-code or
+        // device-code screens until a feature needs them.
+        Passport::ignoreRoutes();
     }
 
     /**
@@ -28,6 +33,21 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
         $this->configurePaginationShape();
+        $this->configurePassport();
+    }
+
+    /**
+     * OAuth2 server for third-party clients. Sanctum stays for our own apps.
+     * Scanner devices use the client credentials grant with the badges:scan scope.
+     */
+    private function configurePassport(): void
+    {
+        Passport::tokensCan([
+            'badges:scan' => 'Check attendees in at the door',
+        ]);
+
+        // A scanner works one event day; it asks for a new token after that.
+        Passport::tokensExpireIn(now()->addHours(12));
     }
 
     /**
@@ -60,6 +80,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(5)->by(
             Str::lower((string) $request->input('email')).'|'.$request->ip(),
         ));
+
+        // OAuth token requests: per client, so many devices behind one venue IP still work.
+        RateLimiter::for('oauth', fn (Request $request) => Limit::perMinute(10)->by((string) $request->input('client_id').'|'.$request->ip()));
+
+        // Scanner devices: one gate scans fast, but not more than 2 badges per second.
+        RateLimiter::for('devices', fn (Request $request) => Limit::perMinute(120)->by((string) $request->attributes->get('scannerDevice')?->getKey() ?: $request->ip()));
 
         // Public registration: 10 per minute per IP, so a script cannot fill an event.
         RateLimiter::for('registrations', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));

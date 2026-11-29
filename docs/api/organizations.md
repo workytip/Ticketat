@@ -37,6 +37,7 @@ All endpoints need `Authorization: Bearer <token>`.
 | See payments and the money summary | ✓ | ✓ | ✗ |
 | Refund a registration | ✓ | ✓ | ✗ |
 | Check people in, see the check-in dashboard | ✓ | ✓ | ✓ |
+| Register and revoke scanner devices | ✓ | ✓ | ✗ |
 
 Rules:
 

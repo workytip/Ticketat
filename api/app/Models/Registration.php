@@ -89,6 +89,14 @@ class Registration extends Model
     }
 
     /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->withoutGlobalScope(OrganizationScope::class);
+    }
+
+    /**
      * @return HasOne<SeatAssignment, $this>
      */
     public function seatAssignment(): HasOne

@@ -87,6 +87,14 @@ class Event extends Model
         return $this->hasMany(SeatAssignment::class);
     }
 
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EventStatus::Published;

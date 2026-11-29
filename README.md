@@ -15,6 +15,7 @@ Open-source live event ticketing platform with a real-time seat map.
 ```bash
 docker-compose up -d --build
 docker-compose exec api php artisan migrate --seed
+docker-compose exec api php artisan badges:keys   # paste the two lines into api/.env
 ```
 
 - API: http://localhost:8000
@@ -33,6 +34,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
+php artisan badges:keys       # paste the two lines into .env (badge QR signing)
 php artisan serve
 
 # In other terminals

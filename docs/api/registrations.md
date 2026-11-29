@@ -258,6 +258,7 @@ Every member (reception staff need it). Paginated, newest first.
       "source": "public",
       "guestOf": null,
       "seat": "VIP · A1",
+      "checkedInAt": null,
       "expiresAt": null,
       "confirmedAt": null,
       "decidedAt": null,

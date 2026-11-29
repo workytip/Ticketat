@@ -21,7 +21,7 @@ See [conventions](conventions.md) for headers, money and pagination, and [events
 register ────────┤                            │ reject ▶ rejected   │
                  ├─ free ───────────────────────────────────────────┼─▶ confirmed
                  └─ paid ─▶ awaiting_payment ◀── approve (paid) ────┘       ▲
-                                │   └──────── paid (payments phase) ────────┘
+                                │   └──────── paid (webhook) ───────────────┘
                                 └─ window passed ▶ expired
 
 pending_approval / awaiting_payment / confirmed ── cancel ▶ cancelled
@@ -30,7 +30,7 @@ pending_approval / awaiting_payment / confirmed ── cancel ▶ cancelled
 | Status | Holds a spot | Meaning |
 |---|:---:|---|
 | `pending_approval` | ✓ | Waiting for the organizer |
-| `awaiting_payment` | ✓ until `expiresAt` | Spot reserved while the attendee pays |
+| `awaiting_payment` | ✓ until `expiresAt` | Spot reserved while the attendee pays ([payments](payments.md)) |
 | `confirmed` | ✓ | Attending |
 | `rejected` | ✗ | Refused by the organizer (final) |
 | `expired` | ✗ | Not paid in time (final) |

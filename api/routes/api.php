@@ -3,11 +3,14 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\EventInvitationController;
+use App\Http\Controllers\Api\V1\EventPaymentController;
 use App\Http\Controllers\Api\V1\EventRegistrationController;
 use App\Http\Controllers\Api\V1\EventSeatController;
+use App\Http\Controllers\Api\V1\FakeGatewayController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PublicEventController;
 use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\SeatController;
@@ -48,9 +51,24 @@ Route::prefix('v1')->name('v1.')->group(function () {
         ->middleware('throttle:registrations')->name('registrations.store');
     Route::get('registrations/{reference}', [RegistrationController::class, 'show'])->name('registrations.show');
     Route::post('registrations/{reference}/cancel', [RegistrationController::class, 'cancel'])->name('registrations.cancel');
+    Route::post('registrations/{reference}/checkout', [PaymentController::class, 'checkout'])
+        ->middleware('throttle:registrations')->name('registrations.checkout');
+    Route::get('registrations/{reference}/payments', [PaymentController::class, 'index'])->name('registrations.payments');
     Route::get('registrations/{reference}/seats', [SeatController::class, 'show'])->name('registrations.seats.show');
     Route::put('registrations/{reference}/seats', [SeatController::class, 'update'])
         ->middleware('throttle:registrations')->name('registrations.seats.update');
+
+    // Payment providers call this; authenticity comes from the signature, not a token
+    Route::post('webhooks/{gateway}', [PaymentController::class, 'webhook'])->name('webhooks.payments');
+
+    // Fake payment provider (local development and tests only)
+    if (config('payments.gateways.fake.enabled')) {
+        Route::prefix('fake-gateway/{reference}')->name('fake-gateway.')->group(function () {
+            Route::get('/', [FakeGatewayController::class, 'show'])->name('show');
+            Route::post('pay', [FakeGatewayController::class, 'pay'])->name('pay');
+            Route::post('fail', [FakeGatewayController::class, 'fail'])->name('fail');
+        });
+    }
 
     // Invitation link: the token is the credential (signing in is optional)
     Route::middleware('throttle:registrations')->group(function () {
@@ -87,6 +105,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::get('events/{event}/registrations', [EventRegistrationController::class, 'index'])->name('events.registrations.index');
                 Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
                 Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
+
+                Route::get('events/{event}/payments', [EventPaymentController::class, 'index'])->name('events.payments');
 
                 Route::get('events/{event}/seat-map', [EventSeatController::class, 'show'])->name('events.seat-map');
                 Route::put('events/{event}/seat-assignments', [EventSeatController::class, 'update'])->name('events.seat-assignments');

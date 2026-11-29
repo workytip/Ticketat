@@ -12,6 +12,7 @@
 | [Registrations](api/registrations.md) | Registering (account optional), statuses, capacity under load, approvals, emails |
 | [Invitations](api/invitations.md) | Bulk invitations, secret links, accepting with guests, resend and revoke |
 | [Seating](api/seating.md) | Seat maps, attendees choosing seats, protocol seating, live WebSocket updates |
+| [Payments](api/payments.md) | Checkout, Stripe and fake gateways, webhooks, idempotency, late payments, organizer summary |
 
 ## Decisions
 
@@ -21,6 +22,7 @@ Architecture Decision Records: why things are built the way they are.
 |---|---|
 | [0001](decisions/0001-row-level-tenancy-with-spatie-teams.md) | Row-level tenancy with spatie/laravel-permission teams |
 | [0002](decisions/0002-seat-uniqueness-in-the-database.md) | Seat uniqueness enforced by the database, not Redis locks |
+| [0003](decisions/0003-payments-through-a-gateway-interface.md) | Payments through a gateway interface, confirmed only by webhooks |
 
 ## Postman
 

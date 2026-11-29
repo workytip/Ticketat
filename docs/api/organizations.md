@@ -34,6 +34,7 @@ All endpoints need `Authorization: Bearer <token>`.
 | See and send invitations | ✓ | ✓ | ✗ |
 | See the seat map | ✓ | ✓ | ✓ |
 | Assign seats | ✓ | ✓ | ✗ |
+| See payments and the money summary | ✓ | ✓ | ✗ |
 
 Rules:
 

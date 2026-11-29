@@ -6465,6 +6465,743 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Payments",
+      "description": "Webhooks (POST /webhooks/{gateway}) are called by the provider and signed, so they are not in this collection. Docs: docs/api/payments.md",
+      "item": [
+        {
+          "name": "Attendee",
+          "item": [
+            {
+              "name": "Start checkout",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}/checkout?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}",
+                    "checkout"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "Amount computed on the server. Returns the same checkout while it is open. Saves `paymentReference` (fake gateway).\n\nDocs: docs/api/payments.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gateway\": \"fake\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "201 Created",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/checkout?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "checkout"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"gateway\": \"fake\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Created",
+                  "code": 201,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"gateway\": \"fake\",\n    \"status\": \"pending\",\n    \"amount\": 500000,\n    \"refundedAmount\": 0,\n    \"currency\": \"EGP\",\n    \"checkoutUrl\": \"http://localhost:8000/api/v1/fake-gateway/fake_tLIfUQ0j2vgmgmlWVQEHwgV4\",\n    \"checkoutExpiresAt\": \"2026-11-29T19:07:41+00:00\",\n    \"paidAt\": null,\n    \"failureReason\": null,\n    \"items\": [\n      {\n        \"reference\": \"TK-MB47MQRT\",\n        \"name\": \"Sara Ali\",\n        \"amount\": 500000,\n        \"refunded\": false\n      }\n    ],\n    \"createdAt\": \"2026-11-29T18:37:41+00:00\"\n  }\n}"
+                },
+                {
+                  "name": "422 Nothing to pay",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/checkout?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "checkout"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Nothing is waiting for payment on this registration.\"\n}"
+                },
+                {
+                  "name": "422 Gateway not configured",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/checkout?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "checkout"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"gateway\": \"stripe\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This payment method is not available.\",\n  \"errors\": {\n    \"gateway\": [\n      \"This payment method is not available.\"\n    ]\n  }\n}"
+                }
+              ],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) { const url = pm.response.json().data.checkoutUrl; if (url) { pm.environment.set('paymentReference', url.split('/').pop()); } }"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Payment history",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}/payments?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "Docs: docs/api/payments.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/payments?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "payments"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"gateway\": \"fake\",\n      \"status\": \"succeeded\",\n      \"amount\": 500000,\n      \"refundedAmount\": 0,\n      \"currency\": \"EGP\",\n      \"checkoutExpiresAt\": \"2026-11-29T19:07:41+00:00\",\n      \"paidAt\": \"2026-11-29T18:38:02+00:00\",\n      \"failureReason\": null,\n      \"items\": [\n        {\n          \"reference\": \"TK-MB47MQRT\",\n          \"name\": \"Sara Ali\",\n          \"amount\": 500000,\n          \"refunded\": false\n        }\n      ],\n      \"createdAt\": \"2026-11-29T18:37:41+00:00\"\n    }\n  ]\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Fake gateway (local)",
+          "item": [
+            {
+              "name": "Checkout page",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "fake-gateway",
+                    "{{paymentReference}}"
+                  ]
+                },
+                "description": "Local only. Shows the amount and the pay/fail URLs.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "fake-gateway",
+                        "{{paymentReference}}"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"reference\": \"fake_tLIfUQ0j2vgmgmlWVQEHwgV4\",\n    \"amount\": 500000,\n    \"currency\": \"EGP\",\n    \"status\": \"pending\",\n    \"payUrl\": \"http://localhost:8000/api/v1/fake-gateway/fake_tLIfUQ0j2vgmgmlWVQEHwgV4/pay\",\n    \"failUrl\": \"http://localhost:8000/api/v1/fake-gateway/fake_tLIfUQ0j2vgmgmlWVQEHwgV4/fail\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Pay",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}/pay",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "fake-gateway",
+                    "{{paymentReference}}",
+                    "pay"
+                  ]
+                },
+                "description": "Sends a signed payment.succeeded webhook through the real pipeline. Registrations become confirmed.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}/pay",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "fake-gateway",
+                        "{{paymentReference}}",
+                        "pay"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"result\": \"processed\",\n    \"payment\": \"succeeded\"\n  }\n}"
+                },
+                {
+                  "name": "200 Already paid",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}/pay",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "fake-gateway",
+                        "{{paymentReference}}",
+                        "pay"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"result\": \"ignored\",\n    \"payment\": \"succeeded\"\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Fail",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}/fail",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "fake-gateway",
+                    "{{paymentReference}}",
+                    "fail"
+                  ]
+                },
+                "description": "Sends a signed payment.failed webhook. The hold stays; the attendee can retry.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/fake-gateway/{{paymentReference}}/fail",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "fake-gateway",
+                        "{{paymentReference}}",
+                        "fail"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"result\": \"processed\",\n    \"payment\": \"failed\"\n  }\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Organizer",
+          "item": [
+            {
+              "name": "Event payments",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/payments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "payments"
+                  ]
+                },
+                "description": "Owner or manager. Paginated, with a money summary (minor units).\n\nDocs: docs/api/payments.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/payments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "payments"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"gateway\": \"fake\",\n      \"status\": \"succeeded\",\n      \"amount\": 500000,\n      \"refundedAmount\": 0,\n      \"currency\": \"EGP\",\n      \"checkoutExpiresAt\": \"2026-11-29T19:07:41+00:00\",\n      \"paidAt\": \"2026-11-29T18:38:02+00:00\",\n      \"failureReason\": null,\n      \"items\": [\n        {\n          \"reference\": \"TK-MB47MQRT\",\n          \"name\": \"Sara Ali\",\n          \"amount\": 500000,\n          \"refunded\": false\n        }\n      ],\n      \"createdAt\": \"2026-11-29T18:37:41+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"...?page=1\",\n    \"last\": \"...?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"currentPage\": 1,\n    \"lastPage\": 1,\n    \"perPage\": 25,\n    \"from\": 1,\n    \"to\": 1,\n    \"total\": 1\n  },\n  \"summary\": {\n    \"currency\": \"EGP\",\n    \"collected\": 500000,\n    \"refunded\": 0,\n    \"net\": 500000,\n    \"payments\": 1\n  }\n}"
+                },
+                {
+                  "name": "403 Staff",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/payments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "payments"
+                      ]
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

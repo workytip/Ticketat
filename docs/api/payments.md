@@ -8,6 +8,7 @@ Paid registrations (`awaiting_payment`) are paid on the **provider's hosted chec
 | GET | [`/registrations/{reference}/payments`](#payment-history) | The attendee |
 | POST | [`/webhooks/{gateway}`](#webhooks) | The payment provider (signed) |
 | GET | [`/organizations/{slug}/events/{id}/payments`](#organizer) | Owner, manager |
+| POST | [`/organizations/{slug}/events/{id}/registrations/{registrationId}/refund`](#organizer-refund) | Owner, manager |
 | GET/POST | [`/fake-gateway/{reference}` `/pay` `/fail`](#fake-gateway) | Local development only |
 
 ## Gateways
@@ -16,9 +17,9 @@ Paid registrations (`awaiting_payment`) are paid on the **provider's hosted chec
 |---|---|---|
 | `fake` | Local development and tests (default) | Nothing |
 | `stripe` | Real card payments (test mode while developing) | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` |
-| `paymob` | Next pull request | |
+| `paymob` | Card and wallet payments in Egypt | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_IDS` |
 
-Every gateway implements the same `PaymentGateway` interface (Strategy pattern), and `PaymentManager` picks one by name. Checkout and webhook code never mention a specific provider, so adding Paymob is one new class. See [ADR 0003](../decisions/0003-payments-through-a-gateway-interface.md).
+Every gateway implements the same `PaymentGateway` interface (Strategy pattern), and `PaymentManager` picks one by name. Checkout, webhook and refund code never mention a specific provider: Paymob was added as one new class. See [ADR 0003](../decisions/0003-payments-through-a-gateway-interface.md).
 
 ## Flow
 
@@ -79,6 +80,16 @@ The payment becomes `partially_refunded` or `refunded` accordingly.
 | `checkout.session.async_payment_failed` | Failed |
 | `checkout.session.expired` | Failed (`expired`) |
 
+### Paymob callbacks
+
+Paymob calls `POST /api/v1/webhooks/paymob?hmac=...` (set this URL as the transaction processed callback, or it is sent per checkout as `notification_url`).
+
+- **HMAC:** SHA-512 with the account **HMAC secret** over these fields of `obj`, concatenated in this exact order (Paymob docs, *HMAC Transaction Callback*, checked 2026-11-29): `amount_cents, created_at, currency, error_occured, has_parent_transaction, id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success`. Booleans are `true`/`false`. A test checks the concatenation against the documentation's own sample.
+- `success: true` and not pending → succeeded; `success: false` → failed; pending, refund and void notifications → ignored.
+- Paymob sends no event id, so the idempotency key is the transaction id plus its state.
+
+> **Verify in the Paymob sandbox before going live.** The intention endpoint (`POST /v1/intention/`), the unified checkout URL and the refund endpoint (`POST /api/acceptance/void_refund/refund`) could not be checked against the official reference (the pages did not load); they follow Paymob's published examples. `PAYMOB_BASE_URL` is configurable. Paymob refunds have no idempotency key: `ProcessRefund` only calls the provider for a `pending` refund and marks it done right after.
+
 ### Testing with real Stripe (test mode, free)
 
 1. Create a Stripe account and copy the **test** secret key (`sk_test_...`) into `STRIPE_SECRET`.
@@ -91,13 +102,59 @@ The payment becomes `partially_refunded` or `refunded` accordingly.
 
 ---
 
+## Refunds
+
+| Trigger | When | Amount |
+|---|---|---|
+| Attendee cancels | Before the event's `refundDeadline` | Everything paid for them and their guests |
+| Attendee cancels | After the deadline, or no deadline set | Nothing (the message says so) |
+| Organizer refunds | Any time | Everything paid for the registration and its guests |
+| Late payment | The spot was lost before the payment arrived | That part |
+
+How it works:
+
+1. The paid items are linked to a new **refund** (`pending`) in the same transaction, so the same money can never be refunded twice.
+2. The **`ProcessRefund` job** (queue) asks the provider, with the idempotency key `refund-{id}`. Cancelling never waits on the provider.
+3. On success the refund becomes `succeeded`, the items `refunded`, and the payment `partially_refunded` or `refunded`.
+4. If the provider fails, the job retries after 1 minute, 5 minutes, 15 minutes and 1 hour. After 5 attempts the refund is `failed` with `lastError`, for a person to handle; the items stay reserved.
+
+Refunds appear on payments:
+
+```json
+"refunds": [
+  { "amount": 500000, "reason": "attendee_cancelled", "status": "succeeded", "completedAt": "2026-11-29T19:13:59+00:00" }
+]
+```
+
+`reason`: `late_payment`, `attendee_cancelled`, `organizer`. `status`: `pending`, `succeeded`, `failed`.
+
+### Organizer refund
+
+`POST /api/v1/organizations/{slug}/events/{id}/registrations/{registrationId}/refund`
+
+Owners and managers. Refunds in full, whatever the deadline, and cancels the registration and its guests if they still hold a spot (seats are released).
+
+**200 OK**
+
+```json
+{
+  "data": { "id": 12, "reference": "TK-7Q2M9XKA", "status": "cancelled", "...": "..." },
+  "message": "Refund started.",
+  "refund": { "amount": 1000000, "currency": "EGP" }
+}
+```
+
+**422** `{ "message": "Nothing to refund for this registration." }` when nothing was paid or it was already refunded. **403** for staff.
+
+---
+
 ## Start a checkout
 
 `POST /api/v1/registrations/{reference}/checkout?token={manageToken}`
 
 | Field | Type | Rules |
 |---|---|---|
-| `gateway` | string | optional, a configured gateway (`fake`, `stripe`). Default: `PAYMENT_GATEWAY`. |
+| `gateway` | string | optional, a configured gateway (`fake`, `stripe`, `paymob`). Default: `PAYMENT_GATEWAY`. |
 
 **201 Created**
 
@@ -181,8 +238,9 @@ The frontend can use it to build and demo the whole flow without any provider ac
 |---|---|
 | Gateway interface and DTOs | `app/Services/Payments/PaymentGateway.php`, `CheckoutLine.php`, `CheckoutSession.php`, `WebhookEvent.php` |
 | Choosing a gateway | `app/Services/Payments/PaymentManager.php`, `config/payments.php` |
-| Providers | `app/Services/Payments/Gateways/StripeGateway.php`, `FakeGateway.php` |
+| Providers | `app/Services/Payments/Gateways/StripeGateway.php`, `PaymobGateway.php`, `FakeGateway.php` |
+| Refunds | `app/Services/RefundService.php`, `app/Jobs/ProcessRefund.php`, `app/Actions/Payment/RefundRegistration.php` |
 | Start a checkout | `app/Actions/Payment/StartCheckout.php` |
 | Webhooks: dedupe, confirm, late payments, refunds | `app/Actions/Payment/HandlePaymentWebhook.php` |
 | Controllers | `app/Http/Controllers/Api/V1/PaymentController.php`, `EventPaymentController.php`, `FakeGatewayController.php` |
-| Tests | `tests/Feature/Payments/*` (Stripe calls recorded, no network) |
+| Tests | `tests/Feature/Payments/*` (Stripe and Paymob calls faked, no network) |

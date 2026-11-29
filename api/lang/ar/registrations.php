@@ -6,4 +6,8 @@ return [
     'closed' => 'بدأت الفعالية، لذلك أُغلق التسجيل والإلغاء.',
     'invalid_transition' => 'لا يمكن تحويل تسجيل بحالة :from إلى :to.',
     'cancelled' => 'تم إلغاء التسجيل.',
+    'cancelled_refunded' => 'تم إلغاء التسجيل. جارٍ رد مبلغ :amount :currency.',
+    'cancelled_not_refunded' => 'تم إلغاء التسجيل. انتهى موعد الاسترداد، لذلك لن يُرد المبلغ.',
+    'nothing_to_refund' => 'لا يوجد مبلغ لرده في هذا التسجيل.',
+    'refunded' => 'بدأ رد المبلغ.',
 ];

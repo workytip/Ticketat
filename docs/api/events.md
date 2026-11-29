@@ -72,6 +72,7 @@ All events of the organization (drafts included), sorted by start time.
       "currency": "EGP",
       "startsAt": "2026-12-28T17:00:00+00:00",
       "endsAt": "2026-12-28T21:00:00+00:00",
+      "refundDeadline": null,
       "timezone": "Africa/Cairo",
       "publishedAt": null,
       "venue": { "id": 1, "name": "Cairo Opera House", "city": "Cairo" },
@@ -101,6 +102,7 @@ Creates a **draft**.
 | `startsAt` | string | required, ISO 8601 **with offset**, in the future |
 | `endsAt` | string | required, after `startsAt` |
 | `timezone` | string | optional, default `Africa/Cairo`. IANA name, used by clients to display local times |
+| `refundDeadline` | string | optional, ISO 8601, in the future and not after `startsAt`. Attendees who cancel a paid registration before it are refunded automatically; without it, cancellations are not refunded (see [payments](payments.md#refunds)). |
 
 ```json
 {

@@ -89,12 +89,11 @@ final class StripeGateway implements PaymentGateway
         );
     }
 
-    public function refund(Payment $payment, int $amount): void
+    public function refund(Payment $payment, int $amount, string $idempotencyKey): void
     {
         $this->stripe->refunds->create(
             ['payment_intent' => $payment->gateway_payment_id, 'amount' => $amount],
-            // Same payment + same running total = same refund, even if retried
-            ['idempotency_key' => 'refund-'.$payment->id.'-'.(int) $payment->refunded_amount.'-'.$amount],
+            ['idempotency_key' => $idempotencyKey],
         );
     }
 }

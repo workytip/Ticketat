@@ -39,7 +39,7 @@ final class PaymentController extends Controller
     {
         $registration = $this->access->findOwned($request, $reference);
 
-        return PaymentResource::collection($registration->payments()->with('items.registration')->latest('id')->get());
+        return PaymentResource::collection($registration->payments()->with('items.registration', 'refunds')->latest('id')->get());
     }
 
     /**

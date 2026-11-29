@@ -10,4 +10,5 @@ return [
     'ticket_type_deleted' => 'Ticket type deleted.',
     'capacity_exceeds_seats' => 'The capacity (:capacity) is more than the seats in the selected sections (:seats).',
     'ends_before_start' => 'The end time must be after the start time.',
+    'refund_deadline_after_start' => 'The refund deadline must be before the event starts.',
 ];

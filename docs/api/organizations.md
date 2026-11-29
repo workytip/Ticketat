@@ -35,6 +35,7 @@ All endpoints need `Authorization: Bearer <token>`.
 | See the seat map | ✓ | ✓ | ✓ |
 | Assign seats | ✓ | ✓ | ✗ |
 | See payments and the money summary | ✓ | ✓ | ✗ |
+| Refund a registration | ✓ | ✓ | ✗ |
 
 Rules:
 

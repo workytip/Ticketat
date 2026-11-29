@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Payment\RefundRegistration;
 use App\Actions\Registration\DecideRegistration;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registration\RegistrationIndexRequest;
@@ -10,6 +11,7 @@ use App\Http\Resources\OrganizerRegistrationResource;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\Registration;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
@@ -48,6 +50,20 @@ final class EventRegistrationController extends Controller
         Gate::authorize('decide', $registration);
 
         return new OrganizerRegistrationResource($action->approve($registration->load('ticketType', 'event'), $request->user()));
+    }
+
+    /**
+     * Full refund of the registration and its guests, cancelling them if still active.
+     */
+    public function refund(Request $request, Organization $organization, Event $event, Registration $registration, RefundRegistration $action): JsonResponse
+    {
+        Gate::authorize('decide', $registration);
+
+        $amount = $action->handle($registration, $request->user());
+
+        return (new OrganizerRegistrationResource($registration->fresh(['ticketType', 'host', 'seatAssignment.seat.section'])))
+            ->additional(['message' => __('registrations.refunded'), 'refund' => ['amount' => $amount, 'currency' => $event->currency]])
+            ->response();
     }
 
     public function reject(RejectRegistrationRequest $request, Organization $organization, Event $event, Registration $registration, DecideRegistration $action): OrganizerRegistrationResource

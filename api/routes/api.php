@@ -105,6 +105,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::get('events/{event}/registrations', [EventRegistrationController::class, 'index'])->name('events.registrations.index');
                 Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
                 Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
+                Route::post('events/{event}/registrations/{registration}/refund', [EventRegistrationController::class, 'refund'])->name('events.registrations.refund');
 
                 Route::get('events/{event}/payments', [EventPaymentController::class, 'index'])->name('events.payments');
 

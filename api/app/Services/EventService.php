@@ -36,7 +36,7 @@ final class EventService
      */
     public function update(Event $event, array $data): Event
     {
-        foreach (['starts_at', 'ends_at'] as $field) {
+        foreach (['starts_at', 'ends_at', 'refund_deadline'] as $field) {
             if (isset($data[$field])) {
                 $data[$field] = CreateEvent::toUtc($data[$field]);
             }

@@ -24,6 +24,7 @@ final class CreateEvent
             'timezone' => $data['timezone'] ?? 'Africa/Cairo',
             'starts_at' => self::toUtc($data['starts_at']),
             'ends_at' => self::toUtc($data['ends_at']),
+            'refund_deadline' => isset($data['refund_deadline']) ? self::toUtc($data['refund_deadline']) : null,
             'status' => EventStatus::Draft,
         ]);
     }

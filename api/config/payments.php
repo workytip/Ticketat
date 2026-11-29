@@ -3,7 +3,7 @@
 return [
 
     /*
-    | Gateway used when the client does not choose one: fake | stripe
+    | Gateway used when the client does not choose one: fake | stripe | paymob
     | "fake" needs no account and is only available when fake.enabled is true.
     */
     'default' => env('PAYMENT_GATEWAY', 'fake'),
@@ -24,6 +24,18 @@ return [
         'stripe' => [
             'secret' => env('STRIPE_SECRET'),
             'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        ],
+
+        /*
+        | Paymob (Egypt). From the Paymob dashboard: secret key, public key, HMAC secret,
+        | and the integration ids (comma separated) of the payment methods to offer.
+        */
+        'paymob' => [
+            'secret_key' => env('PAYMOB_SECRET_KEY'),
+            'public_key' => env('PAYMOB_PUBLIC_KEY'),
+            'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+            'integration_ids' => env('PAYMOB_INTEGRATION_IDS', ''),
+            'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
         ],
 
         /*

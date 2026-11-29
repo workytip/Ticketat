@@ -10,4 +10,5 @@ return [
     'ticket_type_deleted' => 'تم حذف نوع التذكرة.',
     'capacity_exceeds_seats' => 'السعة (:capacity) أكبر من عدد المقاعد في الأقسام المختارة (:seats).',
     'ends_before_start' => 'يجب أن يكون موعد النهاية بعد موعد البداية.',
+    'refund_deadline_after_start' => 'يجب أن يكون آخر موعد للاسترداد قبل بداية الفعالية.',
 ];

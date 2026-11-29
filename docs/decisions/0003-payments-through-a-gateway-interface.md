@@ -22,3 +22,10 @@ Ticketat needs card payments in Egypt (Paymob) and internationally (Stripe), and
 - Tests run without network: the Fake gateway covers the flow, and Stripe's HTTP client is replaced by a recorder to check the exact requests.
 - Webhooks can arrive late or out of order. The rules for late payments (confirm if the spot is still free, otherwise refund that part) live in one action.
 - A failed or slow provider call during checkout leaves a `failed` payment row; the attendee can retry.
+
+## Update (2026-11-29): Paymob and refunds
+
+- Paymob was added as one new class, `PaymobGateway`; checkout, webhook and refund code did not change, as intended.
+- The `refund()` operation now receives an idempotency key (`refund-{refundId}`). Refunds go through a `refunds` table and a queued `ProcessRefund` job with retries, so cancelling never waits on a provider and the same items can never be refunded twice.
+- Paymob's webhook HMAC follows its official documentation and is tested against the documentation's sample. Its intention, checkout URL and refund endpoints could not be checked against the official reference and must be verified in the sandbox.
+

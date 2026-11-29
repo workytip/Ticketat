@@ -39,6 +39,7 @@ final class UpdateEventRequest extends ApiRequest
             'currency' => ['sometimes', $locked, 'string', Rule::in(StoreEventRequest::CURRENCIES)],
             'startsAt' => ['sometimes', 'date', 'after:now'],
             'endsAt' => ['sometimes', 'date'],
+            'refundDeadline' => ['sometimes', 'nullable', 'date', 'after:now'],
             'timezone' => ['sometimes', 'timezone:all'],
         ];
     }
@@ -60,6 +61,11 @@ final class UpdateEventRequest extends ApiRequest
 
             if ($endsAt->lessThanOrEqualTo($startsAt)) {
                 $validator->errors()->add('endsAt', __('events.ends_before_start'));
+            }
+
+            $deadline = $this->has('refundDeadline') ? $this->input('refundDeadline') : $this->event()->refund_deadline;
+            if ($deadline !== null && ! $validator->errors()->has('refundDeadline') && CarbonImmutable::parse($deadline)->greaterThan($startsAt)) {
+                $validator->errors()->add('refundDeadline', __('events.refund_deadline_after_start'));
             }
         }];
     }

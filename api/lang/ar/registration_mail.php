@@ -3,6 +3,7 @@
 return [
     'greeting' => 'مرحبًا :name،',
     'reference' => 'رقم تسجيلك: :reference',
+    'refund' => 'جارٍ رد مبلغ :amount :currency. تستغرق البنوك عادةً من 5 إلى 10 أيام عمل.',
     'action' => 'عرض التسجيل',
     'subject' => [
         'pending_approval' => 'استلمنا تسجيلك في :event',

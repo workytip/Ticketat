@@ -24,7 +24,7 @@ final class EventPaymentController extends Controller
         Gate::authorize('viewAny', Payment::class);
 
         $payments = $event->payments()
-            ->with('items.registration')
+            ->with('items.registration', 'refunds')
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
             ->latest('id')
             ->paginate(min((int) $request->query('perPage', 25), 100))

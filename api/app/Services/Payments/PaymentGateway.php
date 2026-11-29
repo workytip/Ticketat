@@ -34,6 +34,7 @@ interface PaymentGateway
 
     /**
      * Refund part or all of a succeeded payment (minor units).
+     * The same key must never refund twice, even when the call is retried.
      */
-    public function refund(Payment $payment, int $amount): void;
+    public function refund(Payment $payment, int $amount, string $idempotencyKey): void;
 }

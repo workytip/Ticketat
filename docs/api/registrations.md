@@ -194,12 +194,24 @@ Or without `token`, signed in as the account that registered.
 
 `POST /api/v1/registrations/{reference}/cancel?token={manageToken}`
 
-Allowed until the event starts. The spot is released immediately. Refunds for paid registrations come with the payments phase.
+Allowed until the event starts. The spot (and seat) is released immediately, and the attendee's guests are cancelled too.
+
+Paid registrations are **refunded automatically before the event's `refundDeadline`** ([refunds](payments.md#refunds)). The message tells the attendee what happens to the money:
+
+| Situation | `message` |
+|---|---|
+| Nothing was paid | `Registration cancelled.` |
+| Paid, before the deadline | `Registration cancelled. A refund of 5,000.00 EGP is on its way.` |
+| Paid, after the deadline or no deadline | `Registration cancelled. The refund deadline has passed, so the payment is not refunded.` |
 
 **200 OK**
 
 ```json
-{ "data": { "reference": "TK-7Q2M9XKA", "status": "cancelled", "...": "..." }, "message": "Registration cancelled." }
+{
+  "data": { "reference": "TK-7Q2M9XKA", "status": "cancelled", "...": "..." },
+  "message": "Registration cancelled. A refund of 5,000.00 EGP is on its way.",
+  "refund": { "amount": 500000, "currency": "EGP" }
+}
 ```
 
 **422** if the event has started, or the registration is already final (`rejected`, `expired`, `cancelled`).

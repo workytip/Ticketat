@@ -32,6 +32,8 @@ All endpoints need `Authorization: Bearer <token>`.
 | View the attendee list | ✓ | ✓ | ✓ |
 | Approve or reject registrations | ✓ | ✓ | ✗ |
 | See and send invitations | ✓ | ✓ | ✗ |
+| See the seat map | ✓ | ✓ | ✓ |
+| Assign seats | ✓ | ✓ | ✗ |
 
 Rules:
 

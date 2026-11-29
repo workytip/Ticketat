@@ -5756,6 +5756,715 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Seating",
+      "description": "Live updates: subscribe to the public channel events.{eventId}.seats (event seats.changed, payload {taken, released}) with Laravel Echo / Pusher protocol on ws://localhost:8080. Docs: docs/api/seating.md",
+      "item": [
+        {
+          "name": "Attendee",
+          "item": [
+            {
+              "name": "My seat map",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}",
+                    "seats"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "The attendee, their guests, current seats and the sections they may use.\n\nDocs: docs/api/seating.md",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"seatingMode\": \"attendee_choice\",\n    \"canChoose\": true,\n    \"people\": [\n      {\n        \"reference\": \"TK-82SJX7RT\",\n        \"name\": \"Ahmed Ali\",\n        \"ticketType\": \"Graduate\",\n        \"status\": \"confirmed\",\n        \"seat\": {\n          \"id\": 1,\n          \"label\": \"A1\",\n          \"section\": \"Graduates\"\n        }\n      },\n      {\n        \"reference\": \"TK-Y625KY8N\",\n        \"name\": \"Mona Ali\",\n        \"ticketType\": \"Guest\",\n        \"status\": \"confirmed\",\n        \"seat\": null\n      }\n    ],\n    \"sections\": [\n      {\n        \"id\": 1,\n        \"name\": \"Graduates\",\n        \"rows\": [\n          {\n            \"row\": \"A\",\n            \"seats\": [\n              {\n                \"id\": 1,\n                \"number\": 1,\n                \"label\": \"A1\",\n                \"taken\": true\n              },\n              {\n                \"id\": 2,\n                \"number\": 2,\n                \"label\": \"A2\",\n                \"taken\": false\n              }\n            ]\n          }\n        ]\n      }\n    ]\n  }\n}"
+                },
+                {
+                  "name": "404 Wrong token",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Not found.\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "Choose seats",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations",
+                    "{{registrationReference}}",
+                    "seats"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "{{manageToken}}"
+                    }
+                  ]
+                },
+                "description": "attendee_choice events only. All or nothing; seatId null removes a seat. Live update on events.{eventId}.seats.\n\nDocs: docs/api/seating.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assignments\": [\n    {\n      \"reference\": \"{{registrationReference}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"reference\": \"{{registrationReference}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"seatingMode\": \"attendee_choice\",\n    \"canChoose\": true,\n    \"people\": [\n      {\n        \"reference\": \"TK-82SJX7RT\",\n        \"name\": \"Ahmed Ali\",\n        \"ticketType\": \"Graduate\",\n        \"status\": \"confirmed\",\n        \"seat\": {\n          \"id\": 1,\n          \"label\": \"A1\",\n          \"section\": \"Graduates\"\n        }\n      },\n      {\n        \"reference\": \"TK-Y625KY8N\",\n        \"name\": \"Mona Ali\",\n        \"ticketType\": \"Guest\",\n        \"status\": \"confirmed\",\n        \"seat\": null\n      }\n    ],\n    \"sections\": [\n      {\n        \"id\": 1,\n        \"name\": \"Graduates\",\n        \"rows\": [\n          {\n            \"row\": \"A\",\n            \"seats\": [\n              {\n                \"id\": 1,\n                \"number\": 1,\n                \"label\": \"A1\",\n                \"taken\": true\n              },\n              {\n                \"id\": 2,\n                \"number\": 2,\n                \"label\": \"A2\",\n                \"taken\": false\n              }\n            ]\n          }\n        ]\n      }\n    ]\n  }\n}"
+                },
+                {
+                  "name": "409 Seat taken",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"reference\": \"{{registrationReference}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"One of the seats was just taken by someone else. Refresh the map and choose again.\"\n}"
+                },
+                {
+                  "name": "422 Wrong section",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"reference\": \"{{registrationReference}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Seat A1 is not in a section allowed for this ticket type.\",\n  \"errors\": {\n    \"assignments.0.seatId\": [\n      \"Seat A1 is not in a section allowed for this ticket type.\"\n    ]\n  }\n}"
+                },
+                {
+                  "name": "422 Organizer assigns seats",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/registrations/{{registrationReference}}/seats?token={{manageToken}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "registrations",
+                        "{{registrationReference}}",
+                        "seats"
+                      ],
+                      "query": [
+                        {
+                          "key": "token",
+                          "value": "{{manageToken}}"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"reference\": \"{{registrationReference}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Unprocessable Content",
+                  "code": 422,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Seats for this event are not chosen this way.\"\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Organizer",
+          "item": [
+            {
+              "name": "Seat map",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-map",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "seat-map"
+                  ]
+                },
+                "description": "Every seat with its occupant, plus people holding a spot without a seat.\n\nDocs: docs/api/seating.md"
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-map",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "seat-map"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"seatingMode\": \"assigned\",\n    \"sections\": [\n      {\n        \"id\": 1,\n        \"name\": \"VIP\",\n        \"rows\": [\n          {\n            \"row\": \"A\",\n            \"seats\": [\n              {\n                \"id\": 1,\n                \"number\": 1,\n                \"label\": \"A1\",\n                \"taken\": true,\n                \"occupant\": {\n                  \"registrationId\": 7,\n                  \"reference\": \"TK-3MBC9QXA\",\n                  \"name\": \"Dr. Ahmed Sami\",\n                  \"ticketType\": \"VIP Guest\"\n                }\n              },\n              {\n                \"id\": 2,\n                \"number\": 2,\n                \"label\": \"A2\",\n                \"taken\": false,\n                \"occupant\": null\n              }\n            ]\n          }\n        ]\n      }\n    ],\n    \"unassigned\": [\n      {\n        \"registrationId\": 8,\n        \"reference\": \"TK-9QW2RZ4M\",\n        \"name\": \"Eng. Hoda Fouad\",\n        \"ticketType\": \"VIP Guest\",\n        \"status\": \"confirmed\"\n      }\n    ]\n  }\n}"
+                }
+              ]
+            },
+            {
+              "name": "Assign seats",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-assignments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "{{orgSlug}}",
+                    "events",
+                    "{{eventId}}",
+                    "seat-assignments"
+                  ]
+                },
+                "description": "Owner or manager. Protocol seating, or moving people in any seated event. seatId null removes a seat.\n\nDocs: docs/api/seating.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assignments\": [\n    {\n      \"registrationId\": \"{{registrationId}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-assignments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "seat-assignments"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"registrationId\": \"{{registrationId}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"seatingMode\": \"assigned\",\n    \"sections\": [\n      {\n        \"id\": 1,\n        \"name\": \"VIP\",\n        \"rows\": [\n          {\n            \"row\": \"A\",\n            \"seats\": [\n              {\n                \"id\": 1,\n                \"number\": 1,\n                \"label\": \"A1\",\n                \"taken\": true,\n                \"occupant\": {\n                  \"registrationId\": 7,\n                  \"reference\": \"TK-3MBC9QXA\",\n                  \"name\": \"Dr. Ahmed Sami\",\n                  \"ticketType\": \"VIP Guest\"\n                }\n              },\n              {\n                \"id\": 2,\n                \"number\": 2,\n                \"label\": \"A2\",\n                \"taken\": false,\n                \"occupant\": null\n              }\n            ]\n          }\n        ]\n      }\n    ],\n    \"unassigned\": [\n      {\n        \"registrationId\": 8,\n        \"reference\": \"TK-9QW2RZ4M\",\n        \"name\": \"Eng. Hoda Fouad\",\n        \"ticketType\": \"VIP Guest\",\n        \"status\": \"confirmed\"\n      }\n    ]\n  }\n}"
+                },
+                {
+                  "name": "409 Seat taken",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-assignments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "seat-assignments"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"registrationId\": \"{{registrationId}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Conflict",
+                  "code": 409,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"One of the seats was just taken by someone else. Refresh the map and choose again.\"\n}"
+                },
+                {
+                  "name": "403 Staff",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/seat-assignments",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "organizations",
+                        "{{orgSlug}}",
+                        "events",
+                        "{{eventId}}",
+                        "seat-assignments"
+                      ]
+                    },
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"assignments\": [\n    {\n      \"registrationId\": \"{{registrationId}}\",\n      \"seatId\": 1\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Forbidden",
+                  "code": 403,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

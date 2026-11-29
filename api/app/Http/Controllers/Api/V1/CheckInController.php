@@ -60,7 +60,7 @@ final class CheckInController extends Controller
             ->all();
 
         $recent = $event->checkIns()
-            ->with('registration.ticketType', 'scannedBy')
+            ->with('registration.ticketType', 'scannedBy', 'scannerDevice')
             ->latest('id')
             ->limit(20)
             ->get()
@@ -70,7 +70,7 @@ final class CheckInController extends Controller
                 'ticketType' => $checkIn->registration->ticketType->name,
                 'gate' => $checkIn->gate,
                 'method' => $checkIn->method,
-                'scannedBy' => $checkIn->scannedBy?->name,
+                'scannedBy' => $checkIn->scannerName(),
                 'checkedInAt' => $checkIn->created_at->toIso8601String(),
             ])
             ->all();

@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\BadgeSigner;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Laravel\Passport\Client;
 
 /**
  * Lets one attendee in, from a scanned QR (signature verified) or a typed reference
@@ -27,7 +28,10 @@ final class CheckInAttendee
 {
     public function __construct(private readonly BadgeSigner $signer) {}
 
-    public function handle(Event $event, ?string $qr, ?string $reference, ?string $gate, User $scannedBy): CheckIn
+    /**
+     * @param  User|Client  $scanner  A gate member, or a scanner device (Passport client)
+     */
+    public function handle(Event $event, ?string $qr, ?string $reference, ?string $gate, User|Client $scanner): CheckIn
     {
         if ($qr !== null) {
             $badge = $this->signer->verify($qr);
@@ -59,7 +63,8 @@ final class CheckInAttendee
             $checkIn = CheckIn::create([
                 'event_id' => $event->id,
                 'registration_id' => $registration->id,
-                'checked_in_by' => $scannedBy->id,
+                'checked_in_by' => $scanner instanceof User ? $scanner->id : null,
+                'scanner_client_id' => $scanner instanceof Client ? $scanner->getKey() : null,
                 'gate' => $gate,
                 'method' => $qr !== null ? 'scan' : 'manual',
                 'created_at' => now(),

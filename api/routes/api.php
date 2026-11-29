@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BadgeController;
 use App\Http\Controllers\Api\V1\CheckInController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\EventInvitationController;
 use App\Http\Controllers\Api\V1\EventPaymentController;
@@ -15,11 +16,14 @@ use App\Http\Controllers\Api\V1\OrganizationMemberController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PublicEventController;
 use App\Http\Controllers\Api\V1\RegistrationController;
+use App\Http\Controllers\Api\V1\ScannerDeviceController;
 use App\Http\Controllers\Api\V1\SeatController;
 use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\TicketTypeController;
 use App\Http\Controllers\Api\V1\VenueController;
+use App\Http\Middleware\AuthenticateScannerDevice;
 use Illuminate\Support\Facades\Route;
+use Laravel\Passport\Http\Controllers\AccessTokenController;
 
 /*
 | API routes, served under /api. The version is part of the URL; a new
@@ -30,6 +34,11 @@ use Illuminate\Support\Facades\Route;
 | `organization` middleware (ResolveOrganization): non-members get 404 and the
 | organization becomes spatie's current team for permission checks.
 */
+// OAuth2 token endpoint (Passport) for third-party clients such as scanner devices:
+// POST /api/oauth/token  grant_type=client_credentials, client_id, client_secret, scope=badges:scan
+Route::post('oauth/token', [AccessTokenController::class, 'issueToken'])
+    ->middleware('throttle:oauth')->name('passport.token');
+
 Route::prefix('v1')->name('v1.')->group(function () {
     Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('register', [AuthController::class, 'register'])->middleware('throttle:auth')->name('register');
@@ -61,6 +70,12 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::get('registrations/{reference}/seats', [SeatController::class, 'show'])->name('registrations.seats.show');
     Route::put('registrations/{reference}/seats', [SeatController::class, 'update'])
         ->middleware('throttle:registrations')->name('registrations.seats.update');
+
+    // Scanner devices: Passport client credentials token with the badges:scan scope
+    Route::prefix('device')->middleware([AuthenticateScannerDevice::class, 'throttle:devices'])->name('device.')->group(function () {
+        Route::get('/', [DeviceController::class, 'show'])->name('show');
+        Route::post('check-ins', [DeviceController::class, 'checkIn'])->name('check-ins');
+    });
 
     // Payment providers call this; authenticity comes from the signature, not a token
     Route::post('webhooks/{gateway}', [PaymentController::class, 'webhook'])->name('webhooks.payments');
@@ -95,6 +110,10 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::post('members', [OrganizationMemberController::class, 'store'])->name('members.store');
             Route::patch('members/{member}', [OrganizationMemberController::class, 'update'])->name('members.update');
             Route::delete('members/{member}', [OrganizationMemberController::class, 'destroy'])->name('members.destroy');
+
+            Route::get('scanner-devices', [ScannerDeviceController::class, 'index'])->name('scanner-devices.index');
+            Route::post('scanner-devices', [ScannerDeviceController::class, 'store'])->name('scanner-devices.store');
+            Route::delete('scanner-devices/{device}', [ScannerDeviceController::class, 'destroy'])->name('scanner-devices.destroy');
 
             Route::apiResource('venues', VenueController::class);
 

@@ -40,6 +40,7 @@ final class OrganizerRegistrationResource extends JsonResource
             'seat' => $this->whenLoaded('seatAssignment', fn () => $this->seatAssignment
                 ? $this->seatAssignment->seat->section->name.' · '.$this->seatAssignment->seat->label
                 : null),
+            'checkedInAt' => $this->whenLoaded('checkIn', fn () => $this->checkIn?->created_at->toIso8601String()),
             'expiresAt' => $this->expires_at?->toIso8601String(),
             'confirmedAt' => $this->confirmed_at?->toIso8601String(),
             'decidedAt' => $this->decided_at?->toIso8601String(),

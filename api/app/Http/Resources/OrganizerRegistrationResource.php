@@ -36,6 +36,10 @@ final class OrganizerRegistrationResource extends JsonResource
                 default => 'public',
             },
             'guestOf' => $this->whenLoaded('host', fn () => $this->host?->reference),
+            // "VIP · B7" once seated
+            'seat' => $this->whenLoaded('seatAssignment', fn () => $this->seatAssignment
+                ? $this->seatAssignment->seat->section->name.' · '.$this->seatAssignment->seat->label
+                : null),
             'expiresAt' => $this->expires_at?->toIso8601String(),
             'confirmedAt' => $this->confirmed_at?->toIso8601String(),
             'decidedAt' => $this->decided_at?->toIso8601String(),

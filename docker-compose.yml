@@ -19,11 +19,79 @@ services:
       DB_PASSWORD: secret
       REDIS_HOST: redis
       HOME: /tmp
+      # The API publishes to Reverb over the Docker network
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # WebSocket server (live seat map). Browsers connect to ws://localhost:8080
+  reverb:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./api:/var/www/api
+    environment:
+      HOME: /tmp
+    depends_on:
+      - api
+
+  # Emails and broadcasts are queued
+  queue:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan queue:work --tries=3
+    volumes:
+      - ./api:/var/www/api
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ticketat
+      DB_USERNAME: ticketat
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      HOME: /tmp
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+    depends_on:
+      - api
+
+  # Runs scheduled commands (registrations:expire every minute)
+  scheduler:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan schedule:work
+    volumes:
+      - ./api:/var/www/api
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ticketat
+      DB_USERNAME: ticketat
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      HOME: /tmp
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+    depends_on:
+      - api
 
   web:
     image: node:24-alpine

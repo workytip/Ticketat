@@ -10,17 +10,14 @@ use App\Http\Resources\RegistrationResource;
 use App\Models\Registration;
 use App\Models\Scopes\OrganizationScope;
 use App\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Services\RegistrationAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * Attendee side: register (account optional), view and cancel own registrations.
- *
- * A registration is reachable by its reference plus either the management token
- * (?token=..., from the email) or the signed-in account that created it.
- * Anything else is a 404, so references cannot be probed.
+ * Access rules: RegistrationAccess (reference + token or owning account).
  *
  * Docs: docs/api/registrations.md
  */
@@ -66,20 +63,7 @@ final class RegistrationController extends Controller
 
     private function findOwned(Request $request, string $reference): Registration
     {
-        $registration = Registration::forAttendee($reference)->with('event', 'ticketType')->first();
-        $token = (string) $request->query('token', '');
-        $user = $this->optionalUser($request);
-
-        $allowed = $registration && (
-            ($token !== '' && $registration->tokenMatches($token))
-            || ($user && $registration->user_id === $user->id)
-        );
-
-        if (! $allowed) {
-            throw (new ModelNotFoundException)->setModel(Registration::class);
-        }
-
-        return $registration;
+        return app(RegistrationAccess::class)->findOwned($request, $reference);
     }
 
     /**

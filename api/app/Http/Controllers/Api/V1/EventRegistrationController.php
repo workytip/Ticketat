@@ -27,7 +27,7 @@ final class EventRegistrationController extends Controller
         $filters = $request->prepareForDatabase();
 
         $registrations = $event->registrations()
-            ->with('ticketType', 'host')
+            ->with('ticketType', 'host', 'seatAssignment.seat.section')
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->when($filters['ticket_type_id'] ?? null, fn ($q, $id) => $q->where('ticket_type_id', $id))
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($q) => $q

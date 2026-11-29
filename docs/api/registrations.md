@@ -65,6 +65,8 @@ Registrations are also created by accepting an [invitation](invitations.md): one
 
 Cancelling an invitee's registration also cancels their guests.
 
+When a registration is cancelled, rejected or expires, its [seat](seating.md) is released automatically.
+
 ## Capacity and concurrency
 
 A ticket type never gets more active registrations than its `capacity`, even when many people register for the last spots at the same moment.
@@ -243,6 +245,7 @@ Every member (reception staff need it). Paginated, newest first.
       "hasAccount": false,
       "source": "public",
       "guestOf": null,
+      "seat": "VIP · A1",
       "expiresAt": null,
       "confirmedAt": null,
       "decidedAt": null,

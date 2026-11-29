@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Services\Payments\Gateways\FakeGateway;
+use App\Services\Payments\Gateways\PaymobGateway;
 use App\Services\Payments\Gateways\StripeGateway;
 use Illuminate\Support\Manager;
 use InvalidArgumentException;
@@ -28,6 +29,7 @@ final class PaymentManager extends Manager
     {
         return array_values(array_filter([
             $this->config->get('payments.gateways.stripe.secret') ? 'stripe' : null,
+            $this->config->get('payments.gateways.paymob.secret_key') ? 'paymob' : null,
             $this->config->get('payments.gateways.fake.enabled') ? 'fake' : null,
         ]));
     }
@@ -37,6 +39,19 @@ final class PaymentManager extends Manager
         return new StripeGateway(
             new StripeClient((string) $this->config->get('payments.gateways.stripe.secret')),
             (string) $this->config->get('payments.gateways.stripe.webhook_secret'),
+        );
+    }
+
+    protected function createPaymobDriver(): PaymentGateway
+    {
+        $config = $this->config->get('payments.gateways.paymob');
+
+        return new PaymobGateway(
+            (string) $config['secret_key'],
+            (string) $config['public_key'],
+            (string) $config['hmac_secret'],
+            array_map('intval', array_filter(explode(',', (string) $config['integration_ids']))),
+            rtrim((string) $config['base_url'], '/'),
         );
     }
 

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Services\BadgeSigner;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
@@ -14,4 +15,15 @@ abstract class TestCase extends BaseTestCase
     protected bool $seed = true;
 
     protected string $seeder = RolesAndPermissionsSeeder::class;
+
+    /**
+     * Fresh badge signing keys for every test (never the ones in .env).
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $keys = BadgeSigner::generateKeys();
+        config(['badges.secret_key' => $keys['secret'], 'badges.public_key' => $keys['public']]);
+    }
 }

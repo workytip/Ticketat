@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A kind of ticket for an event (Attendee, VIP, Student, Press).
@@ -53,6 +54,14 @@ class TicketType extends Model
     public function sections(): BelongsToMany
     {
         return $this->belongsToMany(Section::class)->orderBy('sort_order');
+    }
+
+    /**
+     * @return HasMany<Registration, $this>
+     */
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(Registration::class)->withoutGlobalScopes();
     }
 
     public function isFree(): bool

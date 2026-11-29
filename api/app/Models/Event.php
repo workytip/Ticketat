@@ -104,6 +104,22 @@ class Event extends Model
         return $this->refund_deadline !== null && $this->refund_deadline->isFuture();
     }
 
+    /**
+     * @return HasMany<CheckIn, $this>
+     */
+    public function checkIns(): HasMany
+    {
+        return $this->hasMany(CheckIn::class);
+    }
+
+    /**
+     * Check-in opens a few hours before the start (config) and closes when the event ends.
+     */
+    public function checkInIsOpen(): bool
+    {
+        return now()->between($this->starts_at->subMinutes(config('badges.check_in_opens_minutes_before')), $this->ends_at);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EventStatus::Published;

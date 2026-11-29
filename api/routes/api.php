@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BadgeController;
+use App\Http\Controllers\Api\V1\CheckInController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\EventInvitationController;
 use App\Http\Controllers\Api\V1\EventPaymentController;
@@ -54,6 +56,8 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::post('registrations/{reference}/checkout', [PaymentController::class, 'checkout'])
         ->middleware('throttle:registrations')->name('registrations.checkout');
     Route::get('registrations/{reference}/payments', [PaymentController::class, 'index'])->name('registrations.payments');
+    Route::get('registrations/{reference}/badges', [BadgeController::class, 'index'])->name('registrations.badges');
+    Route::get('badges/public-key', [BadgeController::class, 'publicKey'])->name('badges.public-key');
     Route::get('registrations/{reference}/seats', [SeatController::class, 'show'])->name('registrations.seats.show');
     Route::put('registrations/{reference}/seats', [SeatController::class, 'update'])
         ->middleware('throttle:registrations')->name('registrations.seats.update');
@@ -106,6 +110,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
                 Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
                 Route::post('events/{event}/registrations/{registration}/refund', [EventRegistrationController::class, 'refund'])->name('events.registrations.refund');
+
+                Route::get('events/{event}/check-ins', [CheckInController::class, 'index'])->name('events.check-ins.index');
+                Route::post('events/{event}/check-ins', [CheckInController::class, 'store'])->name('events.check-ins.store');
 
                 Route::get('events/{event}/payments', [EventPaymentController::class, 'index'])->name('events.payments');
 

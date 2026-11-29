@@ -89,6 +89,14 @@ class Registration extends Model
     }
 
     /**
+     * @return HasOne<CheckIn, $this>
+     */
+    public function checkIn(): HasOne
+    {
+        return $this->hasOne(CheckIn::class);
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany

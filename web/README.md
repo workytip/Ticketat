@@ -54,11 +54,13 @@ src/
   features/checkout/   Fake gateway checkout page (development), return pages for real providers
   features/seating/    Live seat map: choose seats for yourself and your guests
   features/invitations/  Invitation link page: accept with guests, or decline
+  features/dashboard/  Organizer dashboard: organizations, venues, events, ticket types
   i18n/                en.json, ar.json, language switching
   lib/api.ts           fetch wrapper: base URL, token, language, ApiError
   lib/form-errors.ts   API validation errors → form fields
   lib/format.ts        money (minor units) and dates (event timezone)
   lib/echo.ts          WebSocket client (created on first use) and connection status
+  lib/timezone.ts      wall time in the event's timezone ⇄ UTC
   test/                test setup, renderRoute() and mockApi() helpers
 ```
 
@@ -79,6 +81,24 @@ src/
 ## Invitations
 
 `/invitations/{token}` is the link in the invitation email. The invitee sees the event, accepts with up to the allowed number of guests (each guest gets their own registration and badge), or declines. After accepting they land on their registration page, which links to the seat map for seated events.
+
+## Organizer dashboard
+
+`/dashboard` (signed-in users; others are sent to sign in and brought back). An organizer creates an organization, its venues, and events:
+
+1. **Venue:** sections with rows and seats per row, drawn while typing. The layout is fixed once created (tickets point at exact seats), so the preview matters.
+2. **Event:** created as a draft. Who can attend (public or invitation only) and seating (open, attendees choose, or assigned) are chosen as cards with a one-line explanation each.
+3. **Ticket types:** price typed in the currency (sent in minor units), capacity, approval, and for seated events the sections, with the number of seats they hold.
+4. **Publish:** if something is missing the API lists every reason at once, and the page shows them all.
+
+Details worth knowing:
+
+- **Times are typed in the event's timezone**, not the browser's: a ceremony in Cairo is entered as Cairo time even by an organizer abroad, then sent in UTC (`lib/timezone.ts`, tested across daylight saving changes).
+- After publishing, venue, access, seating and currency are shown read-only and never sent (the API would refuse them).
+- Pages follow the user's role in the organization: staff can look, owners and managers can change. The API enforces the same rules; hiding buttons is only a convenience.
+- A non-member opening an organization URL gets the same "does not exist" message as for a missing one (the API answers `404` in both cases).
+
+![New event](../docs/screenshots/dashboard-event-new-en.png)
 
 ## Payments
 

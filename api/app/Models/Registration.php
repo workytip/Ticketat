@@ -6,14 +6,17 @@ use App\Enums\RegistrationStatus;
 use App\Exceptions\Registration\InvalidRegistrationTransitionException;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Scopes\OrganizationScope;
+use App\Observers\RegistrationObserver;
 use Database\Factories\RegistrationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One attendee's registration for an event.
@@ -23,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable(['event_id', 'ticket_type_id', 'user_id', 'reference', 'access_token', 'name', 'email', 'phone', 'company', 'job_title', 'status', 'expires_at'])]
 #[Hidden(['access_token'])]
+#[ObservedBy(RegistrationObserver::class)]
 class Registration extends Model
 {
     use BelongsToOrganization;
@@ -82,6 +86,14 @@ class Registration extends Model
     public function guests(): HasMany
     {
         return $this->hasMany(Registration::class, 'host_registration_id')->withoutGlobalScope(OrganizationScope::class);
+    }
+
+    /**
+     * @return HasOne<SeatAssignment, $this>
+     */
+    public function seatAssignment(): HasOne
+    {
+        return $this->hasOne(SeatAssignment::class);
     }
 
     /**

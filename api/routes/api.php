@@ -4,11 +4,13 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\EventInvitationController;
 use App\Http\Controllers\Api\V1\EventRegistrationController;
+use App\Http\Controllers\Api\V1\EventSeatController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
 use App\Http\Controllers\Api\V1\PublicEventController;
 use App\Http\Controllers\Api\V1\RegistrationController;
+use App\Http\Controllers\Api\V1\SeatController;
 use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\TicketTypeController;
 use App\Http\Controllers\Api\V1\VenueController;
@@ -46,6 +48,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
         ->middleware('throttle:registrations')->name('registrations.store');
     Route::get('registrations/{reference}', [RegistrationController::class, 'show'])->name('registrations.show');
     Route::post('registrations/{reference}/cancel', [RegistrationController::class, 'cancel'])->name('registrations.cancel');
+    Route::get('registrations/{reference}/seats', [SeatController::class, 'show'])->name('registrations.seats.show');
+    Route::put('registrations/{reference}/seats', [SeatController::class, 'update'])
+        ->middleware('throttle:registrations')->name('registrations.seats.update');
 
     // Invitation link: the token is the credential (signing in is optional)
     Route::middleware('throttle:registrations')->group(function () {
@@ -82,6 +87,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::get('events/{event}/registrations', [EventRegistrationController::class, 'index'])->name('events.registrations.index');
                 Route::post('events/{event}/registrations/{registration}/approve', [EventRegistrationController::class, 'approve'])->name('events.registrations.approve');
                 Route::post('events/{event}/registrations/{registration}/reject', [EventRegistrationController::class, 'reject'])->name('events.registrations.reject');
+
+                Route::get('events/{event}/seat-map', [EventSeatController::class, 'show'])->name('events.seat-map');
+                Route::put('events/{event}/seat-assignments', [EventSeatController::class, 'update'])->name('events.seat-assignments');
 
                 Route::get('events/{event}/invitations', [EventInvitationController::class, 'index'])->name('events.invitations.index');
                 Route::post('events/{event}/invitations', [EventInvitationController::class, 'store'])->name('events.invitations.store');

@@ -17,7 +17,10 @@ final class RegistrationUpdated extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly Registration $registration) {}
+    /**
+     * @param  int|null  $refundAmount  Minor units being refunded, mentioned in the email
+     */
+    public function __construct(public readonly Registration $registration, public readonly ?int $refundAmount = null) {}
 
     /**
      * @return list<string>
@@ -42,6 +45,13 @@ final class RegistrationUpdated extends Notification implements ShouldQueue
                 'reason' => $registration->rejection_reason ?? '-',
             ]))
             ->line(__('registration_mail.reference', ['reference' => $registration->reference]));
+
+        if ($this->refundAmount) {
+            $message->line(__('registration_mail.refund', [
+                'amount' => number_format($this->refundAmount / 100, 2),
+                'currency' => $event->currency,
+            ]));
+        }
 
         if ($registration->status !== RegistrationStatus::Rejected) {
             $message->action(__('registration_mail.action'), self::manageUrl($registration));

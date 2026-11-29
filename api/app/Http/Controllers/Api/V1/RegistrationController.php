@@ -40,10 +40,17 @@ final class RegistrationController extends Controller
 
     public function cancel(Request $request, string $reference, CancelRegistration $action): JsonResponse
     {
-        $registration = $action->handle($this->findOwned($request, $reference));
+        $result = $action->handle($this->findOwned($request, $reference));
+        $currency = $result['registration']->event->currency;
 
-        return (new RegistrationResource($registration))
-            ->additional(['message' => __('registrations.cancelled')])
+        $message = match (true) {
+            $result['refunded'] > 0 => __('registrations.cancelled_refunded', ['amount' => number_format($result['refunded'] / 100, 2), 'currency' => $currency]),
+            $result['kept'] > 0 => __('registrations.cancelled_not_refunded'),
+            default => __('registrations.cancelled'),
+        };
+
+        return (new RegistrationResource($result['registration']))
+            ->additional(['message' => $message, 'refund' => ['amount' => $result['refunded'], 'currency' => $currency]])
             ->response();
     }
 

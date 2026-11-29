@@ -89,8 +89,8 @@ it('refunds the payment intent with an idempotency key', function () {
     ApiRequestor::setHttpClient($http);
     $payment = Payment::factory()->create(['gateway' => 'stripe', 'gateway_payment_id' => 'pi_1']);
 
-    (new StripeGateway(new StripeClient('sk_test_x'), 'whsec_test'))->refund($payment, 100000);
+    (new StripeGateway(new StripeClient('sk_test_x'), 'whsec_test'))->refund($payment, 100000, 'refund-7');
 
     expect($http->calls[0]['params'])->toBe(['payment_intent' => 'pi_1', 'amount' => 100000])
-        ->and(implode("\n", $http->calls[0]['headers']))->toContain("Idempotency-Key: refund-{$payment->id}-0-100000");
+        ->and(implode("\n", $http->calls[0]['headers']))->toContain('Idempotency-Key: refund-7');
 });

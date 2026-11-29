@@ -38,6 +38,7 @@ final class RegistrationResource extends JsonResource
                 'slug' => $this->event->slug,
                 'startsAt' => $this->event->starts_at->toIso8601String(),
                 'endsAt' => $this->event->ends_at->toIso8601String(),
+                'refundDeadline' => $this->event->refund_deadline?->toIso8601String(),
                 'timezone' => $this->event->timezone,
             ],
             'ticketType' => [

@@ -31,6 +31,8 @@ final class EventResource extends JsonResource
             'currency' => $this->currency,
             'startsAt' => $this->starts_at->toIso8601String(),
             'endsAt' => $this->ends_at->toIso8601String(),
+            // Cancel before this time for an automatic full refund (null = no automatic refunds)
+            'refundDeadline' => $this->refund_deadline?->toIso8601String(),
             'timezone' => $this->timezone,
             'publishedAt' => $this->published_at?->toIso8601String(),
             'venue' => $this->whenLoaded('venue', fn () => [

@@ -7,11 +7,11 @@ use App\Enums\RegistrationStatus;
 use App\Exceptions\Registration\SoldOutException;
 use App\Models\Payment;
 use App\Models\PaymentEvent;
-use App\Models\PaymentItem;
+use App\Models\Refund;
 use App\Models\Registration;
 use App\Notifications\RegistrationUpdated;
-use App\Services\Payments\PaymentManager;
 use App\Services\Payments\WebhookEvent;
+use App\Services\RefundService;
 use App\Services\RegistrationWriter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -35,8 +35,8 @@ final class HandlePaymentWebhook
     public const IGNORED = 'ignored';
 
     public function __construct(
-        private readonly PaymentManager $gateways,
         private readonly RegistrationWriter $writer,
+        private readonly RefundService $refunds,
     ) {}
 
     public function handle(string $gateway, WebhookEvent $event): string
@@ -111,7 +111,8 @@ final class HandlePaymentWebhook
         [$confirmed, $lost] = $result;
 
         if ($lost !== []) {
-            $this->refundItems($payment->fresh(), $lost);
+            // Paid for spots it could not get: give that part of the money back.
+            $this->refunds->refundItems($lost, Refund::REASON_LATE_PAYMENT);
         }
 
         foreach ($confirmed as $registration) {
@@ -144,28 +145,6 @@ final class HandlePaymentWebhook
         } catch (SoldOutException) {
             return false;
         }
-    }
-
-    /**
-     * Paid for spots it could not get: give that part of the money back.
-     *
-     * @param  list<PaymentItem>  $items
-     */
-    private function refundItems(Payment $payment, array $items): void
-    {
-        $amount = array_sum(array_map(fn (PaymentItem $item) => $item->amount, $items));
-
-        $this->gateways->driver($payment->gateway)->refund($payment, $amount);
-
-        DB::transaction(function () use ($payment, $items, $amount): void {
-            PaymentItem::whereKey(array_map(fn ($item) => $item->id, $items))->update(['refunded' => true]);
-
-            $refunded = $payment->refunded_amount + $amount;
-            $payment->update([
-                'refunded_amount' => $refunded,
-                'status' => $refunded >= $payment->amount ? PaymentStatus::Refunded : PaymentStatus::PartiallyRefunded,
-            ]);
-        });
     }
 
     private function failed(Payment $payment, WebhookEvent $event): string

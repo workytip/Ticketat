@@ -37,6 +37,8 @@ final class StoreEventRequest extends ApiRequest
             'currency' => ['nullable', 'string', Rule::in(self::CURRENCIES)],
             'startsAt' => ['required', 'date', 'after:now'],
             'endsAt' => ['required', 'date', 'after:startsAt'],
+            // Until then, attendees who cancel a paid registration get a full refund
+            'refundDeadline' => ['nullable', 'date', 'after:now', 'before_or_equal:startsAt'],
             'timezone' => ['nullable', 'timezone:all'],
         ];
     }

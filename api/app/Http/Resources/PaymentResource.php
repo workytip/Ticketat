@@ -35,6 +35,14 @@ final class PaymentResource extends JsonResource
                 'amount' => $item->amount,
                 'refunded' => $item->refunded,
             ])->all()),
+            'refunds' => $this->whenLoaded('refunds', fn () => $this->refunds->map(fn ($refund) => [
+                'amount' => $refund->amount,
+                // late_payment | attendee_cancelled | organizer
+                'reason' => $refund->reason,
+                // pending | succeeded | failed
+                'status' => $refund->status->value,
+                'completedAt' => $refund->completed_at?->toIso8601String(),
+            ])->all()),
             'createdAt' => $this->created_at?->toIso8601String(),
         ];
     }

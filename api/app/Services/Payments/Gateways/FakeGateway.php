@@ -65,9 +65,9 @@ final class FakeGateway implements PaymentGateway
         );
     }
 
-    public function refund(Payment $payment, int $amount): void
+    public function refund(Payment $payment, int $amount, string $idempotencyKey): void
     {
-        Log::info('Fake gateway refund', ['payment' => $payment->id, 'amount' => $amount]);
+        Log::info('Fake gateway refund', ['payment' => $payment->id, 'amount' => $amount, 'key' => $idempotencyKey]);
     }
 
     /**

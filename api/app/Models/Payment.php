@@ -62,6 +62,14 @@ class Payment extends Model
     }
 
     /**
+     * @return HasMany<Refund, $this>
+     */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
+    /**
      * @return HasMany<PaymentItem, $this>
      */
     public function items(): HasMany

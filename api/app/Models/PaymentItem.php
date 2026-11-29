@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * One registration covered by a payment, with its price at checkout time.
  */
-#[Fillable(['registration_id', 'amount', 'refunded'])]
+#[Fillable(['registration_id', 'amount', 'refunded', 'refund_id'])]
 class PaymentItem extends Model
 {
     public $timestamps = false;
@@ -21,6 +21,14 @@ class PaymentItem extends Model
     protected function casts(): array
     {
         return ['amount' => 'integer', 'refunded' => 'boolean'];
+    }
+
+    /**
+     * @return BelongsTo<Payment, $this>
+     */
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class)->withoutGlobalScopes();
     }
 
     /**

@@ -3,6 +3,7 @@
 return [
     'greeting' => 'Hello :name,',
     'reference' => 'Your registration reference: :reference',
+    'refund' => 'A refund of :amount :currency is on its way. Banks usually take 5 to 10 business days.',
     'action' => 'View your registration',
     'subject' => [
         'pending_approval' => 'We received your registration for :event',

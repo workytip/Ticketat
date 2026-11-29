@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * access_mode and seating_mode decide how people get in and where they sit.
  */
-#[Fillable(['venue_id', 'title', 'slug', 'description', 'access_mode', 'seating_mode', 'currency', 'starts_at', 'ends_at', 'timezone', 'status', 'published_at'])]
+#[Fillable(['venue_id', 'title', 'slug', 'description', 'access_mode', 'seating_mode', 'currency', 'starts_at', 'ends_at', 'refund_deadline', 'timezone', 'status', 'published_at'])]
 class Event extends Model
 {
     use BelongsToOrganization;
@@ -39,6 +39,7 @@ class Event extends Model
             'status' => EventStatus::class,
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
+            'refund_deadline' => 'immutable_datetime',
             'published_at' => 'immutable_datetime',
         ];
     }
@@ -93,6 +94,14 @@ class Event extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Whether an attendee cancelling now gets their money back automatically.
+     */
+    public function refundsOnCancellation(): bool
+    {
+        return $this->refund_deadline !== null && $this->refund_deadline->isFuture();
     }
 
     public function isPublished(): bool

@@ -10,7 +10,7 @@ Every confirmed registration has a **badge** with a **signed QR code**. At the d
 | GET | [`/organizations/{slug}/events/{id}/check-ins`](#dashboard) | Owner, manager, staff |
 | WebSocket | [`presence-check-ins.{eventId}`](#live-dashboard) | Members of the organization |
 
-Dedicated scanner devices (OAuth2 client credentials with Passport) come in the next pull request.
+Dedicated scanner devices (OAuth2 client credentials with Passport) are described in [scanner devices](scanner-devices.md).
 
 ## The QR code
 

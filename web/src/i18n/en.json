@@ -8,7 +8,8 @@
     "login": "Sign in",
     "register": "Create account",
     "logout": "Sign out",
-    "language": "العربية"
+    "language": "العربية",
+    "dashboard": "Dashboard"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -189,5 +190,138 @@
       "revoked": "The organizer withdrew this invitation.",
       "expired": "The deadline to answer this invitation has passed."
     }
+  },
+  "dashboard": {
+    "title": "Organizer dashboard",
+    "subtitle": "Set up venues and events for your organizations.",
+    "firstOrganization": "Create your organization",
+    "newOrganization": "New organization",
+    "newOrganizationHelp": "A university, company or ministry. You will be its owner and can add your team later.",
+    "organizationName": "Organization name",
+    "organizationPlaceholder": "Cairo University",
+    "create": "Create",
+    "roles": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "staff": "Staff"
+    },
+    "allOrganizations": "All organizations",
+    "navigation": "Dashboard",
+    "events": "Events",
+    "venues": "Venues",
+    "organizationNotFound": "This organization does not exist or you are not a member.",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "keep": "Keep it"
+  },
+  "venues": {
+    "new": "New venue",
+    "create": "Create venue",
+    "empty": "No venues yet. Add the hall where your events take place.",
+    "seatCount_one": "{{count}} seat",
+    "seatCount_other": "{{count}} seats",
+    "name": "Venue name",
+    "address": "Address (optional)",
+    "city": "City",
+    "details": "Venue details",
+    "sections": "Sections and seats",
+    "sectionsHelp": "Each section has lettered rows (A, B, C…) of numbered seats, in the order attendees see them.",
+    "sectionNumber": "Section {{number}}",
+    "sectionName": "Section",
+    "sectionPlaceholder": "Graduates",
+    "rows": "Rows",
+    "seatsPerRow": "Seats per row",
+    "addSection": "Add a section",
+    "removeSection": "Remove section {{number}}",
+    "unnamedSection": "New section",
+    "sectionSummary": "{{rows}} rows × {{seats}} = {{total}} seats",
+    "rowsRange": "1 to 26 rows.",
+    "seatsRange": "1 to 100 seats.",
+    "layoutFixed": "Sections and seats cannot be changed after the venue is created, because tickets point at exact seats.",
+    "notFound": "This venue does not exist.",
+    "delete": "Delete venue",
+    "confirmDelete": "Delete {{name}} with all its seats? This cannot be undone."
+  },
+  "eventsAdmin": {
+    "new": "New event",
+    "newHelp": "Events start as drafts: add ticket types, then publish.",
+    "createDraft": "Create draft",
+    "empty": "No events yet.",
+    "notFound": "This event does not exist.",
+    "details": "Event details",
+    "ticketTypeCount_one": "{{count}} ticket type",
+    "ticketTypeCount_other": "{{count}} ticket types",
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "ended": "Ended"
+    },
+    "eventTitle": "Title",
+    "description": "Description (optional)",
+    "venue": "Venue",
+    "chooseVenue": "Choose a venue",
+    "currency": "Currency",
+    "whoCanAttend": "Who can attend",
+    "seating": "Seating",
+    "when": "When",
+    "accessMode": {
+      "public": "Public",
+      "invite_only": "Invitation only"
+    },
+    "accessModeHelp": {
+      "public": "Listed on Ticketat. Anyone can register.",
+      "invite_only": "Not listed. Only people you invite can attend."
+    },
+    "seatingMode": {
+      "open": "Open seating",
+      "attendee_choice": "Attendees choose seats",
+      "assigned": "You assign seats"
+    },
+    "seatingModeHelp": {
+      "open": "No numbered seats, only a capacity per ticket.",
+      "attendee_choice": "Attendees pick seats on a live map.",
+      "assigned": "Protocol seating: you place each guest."
+    },
+    "timezone": "Timezone",
+    "timezoneHelp": "Times below are in {{timezone}}, the event's local time.",
+    "startsAt": "Starts",
+    "endsAt": "Ends",
+    "refundDeadline": "Free cancellation until (optional)",
+    "refundHelp": "Paid registrations cancelled before this time are refunded automatically. Leave empty for no refunds.",
+    "endsAfterStart": "The end must be after the start.",
+    "refundBeforeStart": "Must be before the event starts.",
+    "needsVenue": "Add a venue before creating an event.",
+    "lockedHelp": "The event is published: its venue, access, seating and currency can no longer change.",
+    "publish": "Publish",
+    "published": "The event is published.",
+    "publicPage": "Public page",
+    "delete": "Delete draft",
+    "confirmDelete": "Delete the draft “{{title}}”?"
+  },
+  "ticketTypes": {
+    "title": "Ticket types",
+    "helpOpen": "Each type has its own price and capacity.",
+    "helpSeated": "Each type has its own price, capacity and the sections its holders sit in.",
+    "empty": "No ticket types yet. Add at least one before publishing.",
+    "add": "Add ticket type",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "confirmDelete": "Delete the ticket type {{name}}?",
+    "name": "Name",
+    "namePlaceholder": "Graduate",
+    "price": "Price ({{currency}}, 0 = free)",
+    "capacity": "Capacity",
+    "capacityValue_one": "{{count}} place",
+    "capacityValue_other": "{{count}} places",
+    "sections": "Sections",
+    "noSections": "no sections",
+    "sectionsRequired": "Choose at least one section.",
+    "seatsAvailable_one": "{{count}} seat in the selected sections",
+    "seatsAvailable_other": "{{count}} seats in the selected sections",
+    "requiresApproval": "Each registration needs your approval (for example press or students)",
+    "priceMin": "The price cannot be negative.",
+    "capacityRange": "1 to 100,000."
   }
 }

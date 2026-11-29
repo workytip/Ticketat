@@ -1,4 +1,4 @@
-import { Languages, Ticket } from 'lucide-react'
+import { Languages, LogOut, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -16,12 +16,16 @@ export function AppLayout() {
       </a>
       <header className="bg-navy-900 text-white print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6">
-          <Link to="/" className="flex items-center gap-2 font-serif text-2xl">
+          <Link to="/" className="flex items-center gap-2 font-serif text-2xl" aria-label={t('app.name')}>
             <Ticket className="size-6 text-gold-400" aria-hidden />
-            {t('app.name')}
+            {/* Phones show the icon only, so the navigation fits */}
+            <span className="hidden sm:inline">{t('app.name')}</span>
           </Link>
           <nav className="flex-1">
-            <NavLink to="/events" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.events')}</NavLink>
+            <ul className="flex gap-4 sm:gap-6">
+              <li><NavLink to="/events" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.events')}</NavLink></li>
+              {user && <li><NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.dashboard')}</NavLink></li>}
+            </ul>
           </nav>
           <Button
             variant="ghost"
@@ -36,7 +40,10 @@ export function AppLayout() {
           {user ? (
             <div className="flex items-center gap-3 text-sm">
               <span className="hidden text-navy-100 sm:inline">{t('auth.welcome', { name: user.name })}</span>
-              <Button variant="gold" size="sm" onClick={() => void logout()}>{t('nav.logout')}</Button>
+              <Button variant="gold" size="sm" aria-label={t('nav.logout')} onClick={() => void logout()}>
+                <LogOut className="size-4 sm:hidden" aria-hidden />
+                <span className="hidden sm:inline">{t('nav.logout')}</span>
+              </Button>
             </div>
           ) : (
             <Button asChild variant="gold" size="sm"><Link to="/login">{t('nav.login')}</Link></Button>

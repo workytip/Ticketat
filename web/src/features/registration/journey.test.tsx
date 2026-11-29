@@ -26,7 +26,7 @@ const registration = (overrides: Partial<Registration> = {}): Registration => ({
   reference: 'TK-7Q2M9XKA',
   status: 'awaiting_payment',
   attendee: { name: 'Sara Ali', email: 'sara@example.com', phone: null, company: null, jobTitle: null },
-  event: { title: event.title, slug: event.slug, startsAt: event.startsAt, endsAt: event.endsAt, refundDeadline: event.refundDeadline, timezone: event.timezone },
+  event: { title: event.title, slug: event.slug, startsAt: event.startsAt, endsAt: event.endsAt, refundDeadline: event.refundDeadline, timezone: event.timezone, seatingMode: event.seatingMode },
   ticketType: { name: 'VIP', price: 500000, currency: 'EGP' },
   expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
   confirmedAt: null,
@@ -108,7 +108,7 @@ describe('registration page', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/checkout/fake/fake_abc'))
     expect(await screen.findByText('Test payment')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pay' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Pay' }))
 
     expect(await screen.findByText('Confirmed')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/registrations/TK-7Q2M9XKA')

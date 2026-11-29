@@ -98,7 +98,9 @@
     "notFound": "This registration link is not valid. Use the link from your email.",
     "guests": "Guests",
     "checkingPayment": "Confirming your payment…",
-    "saveLink": "Keep this page's link: it is your access to this registration."
+    "saveLink": "Keep this page's link: it is your access to this registration.",
+    "chooseSeats": "Choose seats",
+    "viewSeats": "Your seats"
   },
   "checkout": {
     "title": "Test payment",
@@ -120,5 +122,72 @@
     "seat": "Seat",
     "guestOf": "Guest of {{name}}",
     "none": "Badges appear once the registration is confirmed."
+  },
+  "seats": {
+    "title": "Choose your seats",
+    "yourSeats": "Your seats",
+    "back": "Back to your registration",
+    "stage": "Stage",
+    "choosingFor": "Choosing a seat for",
+    "people": "Your group",
+    "noSeat": "No seat yet",
+    "afterApproval": "Can choose a seat once approved",
+    "pickHint": "Pick a person, then a seat on the map.",
+    "unsaved_one": "{{count}} change not saved yet",
+    "unsaved_other": "{{count}} changes not saved yet",
+    "save": "Save seats",
+    "discard": "Discard",
+    "saved": "Your seats are saved.",
+    "justTaken_one": "A seat you picked was just taken by someone else. Please choose another.",
+    "justTaken_other": "{{count}} seats you picked were just taken by someone else. Please choose again.",
+    "live": "Live",
+    "connecting": "Reconnecting…",
+    "assignedByOrganizer": "The organizer assigns seats for this event. Your seat appears here once it is assigned.",
+    "closed": "Seats can no longer be changed.",
+    "openSeating": "This event has open seating: sit anywhere.",
+    "noSections": "No seats are available for your tickets.",
+    "seatLabel": "Seat {{label}}, {{state}}",
+    "legendChoosing": "Selected person",
+    "legendGroup": "Your group",
+    "state": {
+      "free": "Available",
+      "taken": "Taken",
+      "unavailable": "Not for this ticket",
+      "group": "{{name}}"
+    }
+  },
+  "invitation": {
+    "kicker": "{{organizer}} invites you",
+    "dear": "Dear {{name}},",
+    "dearGuest": "Dear guest,",
+    "body": "You are invited to attend as {{ticket}}.",
+    "guests_one": "You may bring one guest.",
+    "guests_other": "You may bring up to {{count}} guests.",
+    "price": "Ticket price: {{amount}}, paid after accepting.",
+    "emailFixed": "The invitation is for this email; it cannot be changed.",
+    "yourGuests": "Your guests ({{used}} of {{max}})",
+    "guestsHelp": "Each guest gets their own badge ({{ticket}}). A guest's email is optional; without it, their badge comes to you.",
+    "guestName": "Guest {{number}} name",
+    "guestEmail": "Email (optional)",
+    "addGuest": "Add a guest",
+    "removeGuest": "Remove guest {{number}}",
+    "accept": "Accept invitation",
+    "decline": "Decline",
+    "confirmDecline": "Decline this invitation? The link will stop working.",
+    "notFound": "This invitation link is not valid. It may have been replaced by a newer one.",
+    "status": {
+      "pending": "Waiting for your answer",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "revoked": "Withdrawn",
+      "expired": "Expired"
+    },
+    "statusHelp": {
+      "pending": "",
+      "accepted": "You have accepted this invitation. Use the link in your confirmation email to manage your registration.",
+      "declined": "You declined this invitation. Thank you for letting us know.",
+      "revoked": "The organizer withdrew this invitation.",
+      "expired": "The deadline to answer this invitation has passed."
+    }
   }
 }

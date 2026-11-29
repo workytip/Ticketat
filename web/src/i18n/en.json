@@ -1,0 +1,39 @@
+{
+  "app": { "name": "Ticketat", "tagline": "Formal events, done properly." },
+  "nav": { "events": "Events", "login": "Sign in", "register": "Create account", "logout": "Sign out", "language": "العربية" },
+  "auth": {
+    "loginTitle": "Sign in",
+    "registerTitle": "Create an account",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordConfirmation": "Confirm password",
+    "submitLogin": "Sign in",
+    "submitRegister": "Create account",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already registered?",
+    "welcome": "Welcome, {{name}}"
+  },
+  "events": {
+    "title": "Upcoming events",
+    "subtitle": "Conferences, ceremonies, graduations and workshops",
+    "search": "Search events",
+    "city": "City",
+    "empty": "No events match your search.",
+    "from": "From {{price}}",
+    "free": "Free",
+    "by": "By {{organizer}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
+  },
+  "seating": { "attendee_choice": "Choose your seat", "assigned": "Assigned seating", "open": "Open seating" },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Cannot reach the server. Check your connection.",
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordMin": "At least 8 characters.",
+    "passwordMatch": "Passwords do not match."
+  }
+}

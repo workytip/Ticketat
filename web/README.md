@@ -5,7 +5,7 @@ The Ticketat frontend: React 19, TypeScript, Vite. Talks only to the [Ticketat A
 ## Run
 
 ```bash
-cp .env.example .env        # VITE_API_URL=http://localhost:8000/api/v1
+cp .env.example .env        # VITE_API_URL, VITE_REVERB_* (live updates)
 npm install
 npm run dev                 # http://localhost:5173
 ```
@@ -28,6 +28,7 @@ The API must allow the web origin (`FRONTEND_URL` / `CORS_ALLOWED_ORIGINS` in `a
 | Forms | react-hook-form + zod (rules mirror the API's), API 422 errors mapped onto fields |
 | UI | Tailwind CSS v4 + shadcn/ui-style components (Radix primitives) in `src/components/ui` |
 | Languages | i18next, English and Arabic, RTL from the first component |
+| Live updates | Laravel Echo + pusher-js, talking to the API's Reverb server |
 | Tests | Vitest, Testing Library, jsdom |
 
 ## Design
@@ -51,12 +52,33 @@ src/
   features/events/     Public event list, event page, registration form
   features/registration/  Registration page (status, countdown, pay, cancel), printable badges
   features/checkout/   Fake gateway checkout page (development), return pages for real providers
+  features/seating/    Live seat map: choose seats for yourself and your guests
+  features/invitations/  Invitation link page: accept with guests, or decline
   i18n/                en.json, ar.json, language switching
   lib/api.ts           fetch wrapper: base URL, token, language, ApiError
   lib/form-errors.ts   API validation errors → form fields
   lib/format.ts        money (minor units) and dates (event timezone)
+  lib/echo.ts          WebSocket client (created on first use) and connection status
   test/                test setup, renderRoute() and mockApi() helpers
 ```
+
+## Live seat map
+
+`/registrations/{reference}/seats` shows the seats the attendee and their guests may use and updates **while other people choose**: the page listens on the API's public channel `events.{eventId}.seats` ([API docs](../docs/api/seating.md#live-updates)).
+
+- Messages are written straight into the TanStack Query cache, so the map re-renders without refetching. After a lost connection comes back, the map is refetched (messages sent while offline are not replayed).
+- Choices are a **draft** until "Save seats": one request for the whole group, so moving people around (even swapping two seats) succeeds or fails as a whole.
+- If someone else takes a seat in your draft, it is dropped and you are told right away. If it happens in the instant between your click and the save, the API answers `409` and the map reloads.
+- The map is always drawn left to right, also in Arabic: it is a picture of the hall, and mirroring it would put A1 on the wrong side of the room.
+- Without `VITE_REVERB_APP_KEY` the page still works; it just does not update live. Echo and pusher-js are only downloaded with this page.
+
+**Verified with two browsers** against the real API and Reverb: a seat saved in one browser showed as taken in the other within milliseconds, without a reload; a seat picked (not saved) in the second browser and then taken by the first was dropped with a message.
+
+![Choosing seats](../docs/screenshots/seats-choose-en.png)
+
+## Invitations
+
+`/invitations/{token}` is the link in the invitation email. The invitee sees the event, accepts with up to the allowed number of guests (each guest gets their own registration and badge), or declines. After accepting they land on their registration page, which links to the seat map for seated events.
 
 ## Payments
 

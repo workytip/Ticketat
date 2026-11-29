@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { OrganizationContext } from './organization-context'
 import { dashboardKeys, fetchOrganization } from './queries'
 
 /**
@@ -43,7 +44,9 @@ export function OrganizationLayout() {
         </nav>
       </aside>
       <section className="min-w-0">
-        <Outlet context={org} />
+        <OrganizationContext value={org}>
+          <Outlet />
+        </OrganizationContext>
       </section>
     </div>
   )

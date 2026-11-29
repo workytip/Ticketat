@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
+import { Pagination } from '@/components/pagination'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -71,13 +72,7 @@ export function EventsPage() {
           <ul className="grid gap-4 md:grid-cols-2">
             {events.data.data.map((event) => <li key={event.slug} className="relative"><EventCard event={event} /></li>)}
           </ul>
-          {events.data.meta.lastPage > 1 && (
-            <nav className="flex items-center justify-center gap-4" aria-label="pagination">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>{t('events.previous')}</Button>
-              <span className="text-sm text-[var(--muted)]">{t('events.page', { page, pages: events.data.meta.lastPage })}</span>
-              <Button variant="outline" size="sm" disabled={page >= events.data.meta.lastPage} onClick={() => update({ page: String(page + 1) })}>{t('events.next')}</Button>
-            </nav>
-          )}
+          <Pagination page={page} lastPage={events.data.meta.lastPage} onChange={(next) => update({ page: String(next) })} />
         </>
       )}
     </div>

@@ -44,6 +44,10 @@ func NewVerifier(publicKey string) (*Verifier, error) {
 
 // Verify returns the badge in payload, or ErrInvalid. It accepts exactly what the API's
 // BadgeSigner accepts (surrounding spaces, base64 padding), checked by the shared contract.
+//
+// Steps: check the shape (4 parts, version, numeric event id), rebuild the signed message
+// from the reference and event id, and let ed25519.Verify check the 64-byte signature
+// against it with the public key. Changing any character breaks the check.
 func (v *Verifier) Verify(payload string) (Badge, error) {
 	parts := strings.Split(strings.TrimSpace(payload), ".")
 	if len(parts) != 4 || parts[0] != version || !isDigits(parts[2]) {
@@ -68,7 +72,8 @@ func message(reference string, eventID int64) []byte {
 	return []byte(version + "." + reference + "." + strconv.FormatInt(eventID, 10))
 }
 
-// decodeSignature reads base64url with or without padding, like the API's decoder.
+// decodeSignature reads base64url with or without padding, like the API's decoder. The
+// replacer also accepts standard base64 ("+", "/"), as PHP's decoder does after its strtr.
 func decodeSignature(text string) ([]byte, bool) {
 	raw := strings.TrimRight(strings.NewReplacer("+", "-", "/", "_").Replace(text), "=")
 	signature, err := base64.RawURLEncoding.DecodeString(raw)

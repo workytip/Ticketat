@@ -1,5 +1,18 @@
 // Package projection builds the service's own copy of events and registrations from the
 // API's integration events (event-carried state transfer, ADR 0006).
+//
+// A "projection" is a read model built from events: the API owns registrations, and this
+// service keeps a copy shaped for one question, "may this badge enter?". It never asks
+// the API; it only listens.
+//
+// Why each event carries the *whole* current state (not "status changed to cancelled"):
+// the consumer does not need earlier events to apply a later one. Combined with the
+// sequence check in the store, any delivery order works:
+//
+//	seq 10 confirmed → stored
+//	seq 12 cancelled → stored (newer)
+//	seq 11 confirmed → arrives late, ignored (older than 12): the cancellation stays
+//	seq 12 again     → ignored (equal): a duplicate changes nothing
 package projection
 
 import (
@@ -19,7 +32,8 @@ type Store interface {
 	SaveAdmission(ctx context.Context, a store.Admission, sequence int64) (bool, error)
 }
 
-// Projector applies integration events to the store.
+// Projector applies integration events to the store. Its Handle method is given to the
+// broker's Subscriber in main.go, which calls it once per event.
 type Projector struct {
 	store  Store
 	logger *slog.Logger
@@ -44,6 +58,8 @@ func (p *Projector) Handle(ctx context.Context, event events.Envelope) error {
 	}
 }
 
+// registrationV1 is the payload of registration.changed version 1, as in
+// contracts/integration-events-v1.json. Pointer fields (*string) can be null.
 type registrationV1 struct {
 	RegistrationID int64   `json:"registrationId"`
 	Reference      string  `json:"reference"`
@@ -58,6 +74,8 @@ type registrationV1 struct {
 }
 
 func (p *Projector) registrationChanged(ctx context.Context, event events.Envelope) error {
+	// A version we do not know is never guessed at: ErrPermanent sends it to the dead
+	// letters for a person to look at, and the events behind it go on
 	if event.Version != 1 {
 		return fmt.Errorf("%w: %s version %d is not supported", events.ErrPermanent, event.Type, event.Version)
 	}
@@ -66,6 +84,8 @@ func (p *Projector) registrationChanged(ctx context.Context, event events.Envelo
 		return fmt.Errorf("%w: unreadable %s payload: %v", events.ErrPermanent, event.Type, err)
 	}
 
+	// applied is false for a duplicate or an older event: not an error, just nothing to do.
+	// A database error is returned, so the event is retried later.
 	applied, err := p.store.SaveAdmission(ctx, store.Admission{
 		Reference: r.Reference, RegistrationID: r.RegistrationID, EventID: r.EventID, OrganizationID: r.OrganizationID, Status: r.Status,
 		Name: r.Name, Company: r.Company, TicketType: r.TicketType, Seat: r.Seat, GuestOf: r.GuestOf,

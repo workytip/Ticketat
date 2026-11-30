@@ -1,5 +1,19 @@
 // Package redisstream is the Redis Streams adapter for events.Subscriber (ADR 0006).
 //
+// Redis Streams in short:
+//
+//   - A stream is an append-only log. XADD appends an entry with an id like
+//     "1764470000000-0" (time in ms, then a counter), so ids are in publishing order.
+//     Entries stay after being read; several readers can read the same stream.
+//   - A consumer group is a named reader with its own position in the stream. The API
+//     reads ticketat.checkin.events as group "api"; this service reads ticketat.events as
+//     group "checkin". Each group sees every entry once.
+//   - Several consumers (instances) in one group share the work: XREADGROUP gives each
+//     new entry to one of them.
+//   - The Pending Entries List (PEL): an entry given to a consumer stays "pending" until
+//     the consumer acknowledges it (XACK). If the consumer crashes, the entry stays
+//     pending, and another consumer can take it over (XCLAIM). That is how nothing is lost.
+//
 // It reads the API's stream with a consumer group, so several instances of this service
 // share the work and each event is handled by one of them. An event is acknowledged only
 // after it was handled; one left pending (crash, temporary error) is claimed again after
@@ -78,6 +92,8 @@ func (s *Subscriber) Subscribe(ctx context.Context, handle events.Handler) error
 			nextClaim = time.Now().Add(s.opts.ClaimIdle / 2)
 		}
 
+		// ">" means "entries never given to any consumer of this group yet". Block waits up
+		// to that long for new entries instead of polling in a tight loop.
 		streams, err := s.client.XReadGroup(ctx, &redis.XReadGroupArgs{
 			Group: s.opts.Group, Consumer: s.opts.Consumer, Streams: []string{s.opts.Stream, ">"},
 			Count: s.opts.Batch, Block: s.opts.Block,
@@ -126,6 +142,8 @@ func (s *Subscriber) process(ctx context.Context, message redis.XMessage, handle
 // retryPending takes over events pending for longer than ClaimIdle (failed, or their
 // instance stopped) and handles them again; too many attempts go to the dead letters.
 func (s *Subscriber) retryPending(ctx context.Context, handle events.Handler) error {
+	// Pending entries idle for at least ClaimIdle: given to a consumer that failed on them
+	// or died. RetryCount counts how many times each was delivered.
 	pending, err := s.client.XPendingExt(ctx, &redis.XPendingExtArgs{
 		Stream: s.opts.Stream, Group: s.opts.Group, Idle: s.opts.ClaimIdle, Start: "-", End: "+", Count: s.opts.Batch,
 	}).Result()
@@ -134,6 +152,8 @@ func (s *Subscriber) retryPending(ctx context.Context, handle events.Handler) er
 	}
 
 	for _, entry := range pending {
+		// XClaim moves the entry to this consumer. MinIdle again: if another instance
+		// claimed it a moment ago (it is no longer idle), Redis gives us nothing.
 		claimed, err := s.client.XClaim(ctx, &redis.XClaimArgs{
 			Stream: s.opts.Stream, Group: s.opts.Group, Consumer: s.opts.Consumer, MinIdle: s.opts.ClaimIdle, Messages: []string{entry.ID},
 		}).Result()
@@ -151,6 +171,9 @@ func (s *Subscriber) retryPending(ctx context.Context, handle events.Handler) er
 	return nil
 }
 
+// deadLetter copies the entry to the dead letter stream (Stream + ".dead") with the
+// reason, then acknowledges the original so it stops being retried. Read the dead letters
+// with: redis-cli XRANGE ticketat.events.dead - +
 func (s *Subscriber) deadLetter(ctx context.Context, message redis.XMessage, reason string) {
 	err := s.client.XAdd(ctx, &redis.XAddArgs{Stream: s.opts.DeadStream, Values: map[string]any{
 		"stream": s.opts.Stream, "originalId": message.ID, "group": s.opts.Group, "reason": reason, "envelope": message.Values["envelope"],
@@ -164,6 +187,7 @@ func (s *Subscriber) deadLetter(ctx context.Context, message redis.XMessage, rea
 	s.ack(ctx, message.ID)
 }
 
+// ack removes the entry from the group's pending list: handled, never delivered again.
 func (s *Subscriber) ack(ctx context.Context, id string) {
 	if err := s.client.XAck(ctx, s.opts.Stream, s.opts.Group, id).Err(); err != nil {
 		s.logger.Warn("acknowledging failed, the event may be delivered again", "id", id, "error", err)

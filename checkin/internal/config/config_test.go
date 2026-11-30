@@ -82,3 +82,28 @@ func TestLoadNeedsItsDatabaseAndTheEventStream(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestLoadChoosesTheBroker(t *testing.T) {
+	withStores(t)
+	t.Setenv("BADGE_PUBLIC_KEY", "key")
+
+	cfg, err := Load(context.Background(), http.DefaultClient)
+	if err != nil || cfg.Broker != "redis" {
+		t.Fatalf("default: %+v %v", cfg, err)
+	}
+
+	t.Setenv("BROKER", "rabbitmq")
+	t.Setenv("REDIS_URL", "")
+	if _, err := Load(context.Background(), http.DefaultClient); err == nil || !strings.Contains(err.Error(), "AMQP_URL") {
+		t.Fatalf("rabbitmq without AMQP_URL: %v", err)
+	}
+	t.Setenv("AMQP_URL", "amqps://user:secret@rabbit.example/vhost")
+	if cfg, err := Load(context.Background(), http.DefaultClient); err != nil || cfg.AMQPURL != "amqps://user:secret@rabbit.example/vhost" {
+		t.Fatalf("rabbitmq: %+v %v", cfg, err)
+	}
+
+	t.Setenv("BROKER", "kafka")
+	if _, err := Load(context.Background(), http.DefaultClient); err == nil {
+		t.Fatal("want an error for an unknown broker")
+	}
+}

@@ -46,7 +46,9 @@ it('delivers events published before it started, in order, and acknowledges them
 
     consume(function (array $envelope) use (&$seen) {
         $seen[] = $envelope['payload']['name'];
-    }, fn () => count($seen) === 2);
+    }, function () use (&$seen) {
+        return count($seen) === 2;
+    });
 
     expect($seen)->toBe(['First', 'Second'])
         ->and($this->redis->client()->xPending($this->stream, 'api')[0])->toBe(0);
@@ -80,7 +82,9 @@ it('dead-letters permanent failures at once, and the events behind them still ar
             throw new PermanentEventFailure('version 2 is not supported');
         }
         $seen[] = $envelope['payload']['name'];
-    }, fn () => $seen !== []);
+    }, function () use (&$seen) {
+        return $seen !== [];
+    });
 
     $reasons = array_column(array_values($this->redis->client()->xRange("{$this->stream}.dead", '-', '+')), 'reason');
     expect($seen)->toBe(['Fine'])

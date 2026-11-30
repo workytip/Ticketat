@@ -1,5 +1,6 @@
-// Command checkin is Ticketat's check-in service (ADR 0006): it verifies badges without
-// the Laravel API and keeps its own copy of who may enter, fed by the API's events.
+// Command checkin is Ticketat's check-in service (ADR 0006): it verifies badges and gate
+// passes without the Laravel API, keeps its own copy of who may enter (fed by the API's
+// events), records check-ins, and publishes them back to the API.
 package main
 
 import (
@@ -20,7 +21,9 @@ import (
 	"github.com/workytip/Ticketat/checkin/internal/badge"
 	"github.com/workytip/Ticketat/checkin/internal/config"
 	"github.com/workytip/Ticketat/checkin/internal/events/redisstream"
+	"github.com/workytip/Ticketat/checkin/internal/gatepass"
 	"github.com/workytip/Ticketat/checkin/internal/httpapi"
+	"github.com/workytip/Ticketat/checkin/internal/outbox"
 	"github.com/workytip/Ticketat/checkin/internal/projection"
 	"github.com/workytip/Ticketat/checkin/internal/store"
 )
@@ -48,7 +51,11 @@ func run() error {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(logger)
 
-	verifier, err := badge.NewVerifier(cfg.PublicKey)
+	badges, err := badge.NewVerifier(cfg.BadgeKey)
+	if err != nil {
+		return err
+	}
+	passes, err := gatepass.NewVerifier(cfg.GatePassKey)
 	if err != nil {
 		return err
 	}
@@ -66,15 +73,20 @@ func run() error {
 	rdb := redis.NewClient(redisOptions)
 	defer rdb.Close()
 
-	// The broker adapter: the only line that changes when moving to RabbitMQ
+	// The broker adapters: the only lines that change when moving to RabbitMQ
 	subscriber := redisstream.New(rdb, redisstream.Options{Stream: cfg.Stream, Group: cfg.Group, Consumer: cfg.Consumer}, logger)
+	publisher := redisstream.NewPublisher(rdb, cfg.PublishStream, 100_000)
 	projector := projection.New(db, logger)
+	relay := outbox.New(db, publisher, logger)
 
 	server := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: httpapi.New(httpapi.Deps{
-			Verifier:   verifier,
-			Admissions: db,
+			Badges:         badges,
+			GatePasses:     passes,
+			Store:          db,
+			CheckedIn:      relay.Notify,
+			AllowedOrigins: cfg.AllowedOrigins,
 			Ready: map[string]func(context.Context) error{
 				"database": db.Ping,
 				"events":   func(ctx context.Context) error { return rdb.Ping(ctx).Err() },
@@ -90,12 +102,18 @@ func run() error {
 
 	var wg sync.WaitGroup
 	errs := make(chan error, 2)
+	relayCtx, stopRelay := context.WithCancel(context.Background())
+	defer stopRelay()
 
 	wg.Go(func() {
 		logger.Info("consuming events", "stream", cfg.Stream, "group", cfg.Group, "consumer", cfg.Consumer)
 		if err := subscriber.Subscribe(ctx, projector.Handle); err != nil {
 			errs <- fmt.Errorf("event consumer: %w", err)
 		}
+	})
+	wg.Go(func() {
+		logger.Info("publishing check-ins", "stream", cfg.PublishStream)
+		relay.Run(relayCtx)
 	})
 	wg.Go(func() {
 		logger.Info("listening", "addr", cfg.HTTPAddr)
@@ -111,12 +129,16 @@ func run() error {
 	}
 
 	// Let scans in progress finish; the consumer stops at the next read (unacknowledged
-	// events are delivered again, so nothing is lost)
+	// events are delivered again, so nothing is lost). The relay stops last.
 	logger.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = server.Shutdown(shutdownCtx)
+	stopRelay()
 	wg.Wait()
+	// The last check-ins answered during shutdown go out now (anything left is published
+	// at the next start, never lost)
+	relay.Flush(shutdownCtx)
 
 	return err
 }

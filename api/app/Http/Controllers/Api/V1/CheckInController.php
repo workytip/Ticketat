@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Actions\CheckIn\CheckInAttendee;
 use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CheckIn\CheckInRequest;
 use App\Models\CheckIn;
 use App\Models\Event;
 use App\Models\Organization;
@@ -14,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Gate staff check people in; the dashboard shows who is in.
+ * The dashboard shows who is in. Check-ins are recorded by the Go check-in service and
+ * arrive here as attendee.checked_in events (RecordCheckIn, ADR 0006).
  * Live updates: presence channel check-ins.{eventId} (AttendeeCheckedIn).
  *
  * Docs: docs/api/check-in.md
@@ -22,31 +21,9 @@ use Illuminate\Support\Facades\Gate;
 final class CheckInController extends Controller
 {
     /**
-     * 201 with who just entered, so the gate screen can greet them and show their seat.
-     */
-    public function store(CheckInRequest $request, Organization $organization, Event $event, CheckInAttendee $action): JsonResponse
-    {
-        $checkIn = $action->handle($event, $request->validated('qr'), $request->validated('reference'), $request->validated('gate'), $request->user());
-        $registration = $checkIn->registration->load('seatAssignment.seat.section', 'host');
-        $seat = $registration->seatAssignment?->seat;
-
-        return response()->json(['data' => [
-            'reference' => $registration->reference,
-            'name' => $registration->name,
-            'company' => $registration->company,
-            'ticketType' => $registration->ticketType->name,
-            'seat' => $seat ? "{$seat->section->name} · {$seat->label}" : null,
-            'guestOf' => $registration->host?->name,
-            'gate' => $checkIn->gate,
-            'method' => $checkIn->method,
-            'checkedInAt' => $checkIn->created_at->toIso8601String(),
-        ], 'totals' => $action->totals($event)], 201);
-    }
-
-    /**
      * Dashboard: totals, per ticket type, and the latest entries.
      */
-    public function index(Organization $organization, Event $event, CheckInAttendee $action): JsonResponse
+    public function index(Organization $organization, Event $event): JsonResponse
     {
         Gate::authorize('viewAny', CheckIn::class);
 
@@ -77,7 +54,7 @@ final class CheckInController extends Controller
 
         return response()->json(['data' => [
             'isOpen' => $event->checkInIsOpen(),
-            'totals' => $action->totals($event),
+            'totals' => $event->checkInTotals(),
             'byTicketType' => $byTicketType,
             'byGate' => $event->checkIns()->select('gate', DB::raw('count(*) as total'))->groupBy('gate')->pluck('total', 'gate')->all(),
             'recent' => $recent,

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\EventPaymentController;
 use App\Http\Controllers\Api\V1\EventRegistrationController;
 use App\Http\Controllers\Api\V1\EventSeatController;
 use App\Http\Controllers\Api\V1\FakeGatewayController;
+use App\Http\Controllers\Api\V1\GatePassController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\OrganizationMemberController;
@@ -67,6 +68,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::get('registrations/{reference}/payments', [PaymentController::class, 'index'])->name('registrations.payments');
     Route::get('registrations/{reference}/badges', [BadgeController::class, 'index'])->name('registrations.badges');
     Route::get('badges/public-key', [BadgeController::class, 'publicKey'])->name('badges.public-key');
+    Route::get('gate-passes/public-key', [GatePassController::class, 'publicKey'])->name('gate-passes.public-key');
     Route::get('registrations/{reference}/seats', [SeatController::class, 'show'])->name('registrations.seats.show');
     Route::put('registrations/{reference}/seats', [SeatController::class, 'update'])
         ->middleware('throttle:registrations')->name('registrations.seats.update');
@@ -74,7 +76,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
     // Scanner devices: Passport client credentials token with the badges:scan scope
     Route::prefix('device')->middleware([AuthenticateScannerDevice::class, 'throttle:devices'])->name('device.')->group(function () {
         Route::get('/', [DeviceController::class, 'show'])->name('show');
-        Route::post('check-ins', [DeviceController::class, 'checkIn'])->name('check-ins');
+        Route::post('gate-pass', [DeviceController::class, 'gatePass'])->name('gate-pass');
     });
 
     // Payment providers call this; authenticity comes from the signature, not a token
@@ -131,7 +133,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 Route::post('events/{event}/registrations/{registration}/refund', [EventRegistrationController::class, 'refund'])->name('events.registrations.refund');
 
                 Route::get('events/{event}/check-ins', [CheckInController::class, 'index'])->name('events.check-ins.index');
-                Route::post('events/{event}/check-ins', [CheckInController::class, 'store'])->name('events.check-ins.store');
+                Route::post('events/{event}/gate-pass', [GatePassController::class, 'store'])->name('events.gate-pass');
 
                 Route::get('events/{event}/payments', [EventPaymentController::class, 'index'])->name('events.payments');
 

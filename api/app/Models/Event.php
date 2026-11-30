@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventAccessMode;
 use App\Enums\EventStatus;
+use App\Enums\RegistrationStatus;
 use App\Enums\SeatingMode;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Scopes\OrganizationScope;
@@ -121,6 +122,19 @@ class Event extends Model
     public function checkInIsOpen(): bool
     {
         return now()->between($this->starts_at->subMinutes(config('badges.check_in_opens_minutes_before')), $this->ends_at);
+    }
+
+    /**
+     * Who has entered, out of the confirmed registrations.
+     *
+     * @return array{checkedIn: int, expected: int}
+     */
+    public function checkInTotals(): array
+    {
+        return [
+            'checkedIn' => $this->checkIns()->count(),
+            'expected' => $this->registrations()->where('status', RegistrationStatus::Confirmed)->count(),
+        ];
     }
 
     public function isPublished(): bool

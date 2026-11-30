@@ -7700,6 +7700,83 @@
                   "body": "{\n  \"data\": {\n    \"algorithm\": \"Ed25519\",\n    \"publicKey\": \"Eb6J5U4DChTog...\",\n    \"format\": \"TK1.{reference}.{eventId}.{base64url signature of \\\"TK1.{reference}.{eventId}\\\"}\"\n  }\n}"
                 }
               ]
+            },
+            {
+              "name": "Gate pass public key",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/gate-passes/public-key",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "gate-passes",
+                    "public-key"
+                  ]
+                },
+                "description": "For the check-in service, which verifies gate passes offline with it.\n\nDocs: docs/api/check-in.md#gate-pass",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [
+                {
+                  "name": "200 OK",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/gate-passes/public-key",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "gate-passes",
+                        "public-key"
+                      ]
+                    },
+                    "description": "For the check-in service, which verifies gate passes offline with it.\n\nDocs: docs/api/check-in.md#gate-pass"
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"data\": {\n    \"algorithm\": \"Ed25519\",\n    \"publicKey\": \"UUOSXpYneuuuJDGxG0voBF9nUlBYUBBxtUwYc2z8jHg=\",\n    \"format\": \"JWT, \\\"alg\\\": \\\"EdDSA\\\", \\\"aud\\\": \\\"ticketat-checkin\\\"\"\n  }\n}"
+                }
+              ]
             }
           ]
         },
@@ -7707,7 +7784,18 @@
           "name": "Gate",
           "item": [
             {
-              "name": "Scan badge",
+              "name": "Get a gate pass",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) { const d = pm.response.json().data; pm.environment.set('gatePass', d.token); pm.environment.set('checkinUrl', d.checkInUrl); }"
+                    ]
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [
@@ -7725,7 +7813,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
+                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/gate-pass",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -7734,19 +7822,10 @@
                     "{{orgSlug}}",
                     "events",
                     "{{eventId}}",
-                    "check-ins"
+                    "gate-pass"
                   ]
                 },
-                "description": "Owner, manager or staff. Send qr (scanned) or reference (typed), plus an optional gate. Live update on presence-check-ins.{eventId}.\n\nDocs: docs/api/check-in.md",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
+                "description": "Owner, manager or staff. A short-lived pass (EdDSA JWT) to check people in to this event at the check-in service; saved as {{gatePass}}. Check-ins themselves go to the Go service (Check-in service (Go) > Check in).\n\nDocs: docs/api/check-in.md#gate-pass, ADR 0007"
               },
               "response": [
                 {
@@ -7768,7 +7847,7 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/gate-pass",
                       "host": [
                         "{{baseUrl}}"
                       ],
@@ -7777,18 +7856,10 @@
                         "{{orgSlug}}",
                         "events",
                         "{{eventId}}",
-                        "check-ins"
+                        "gate-pass"
                       ]
                     },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
+                    "description": "Owner, manager or staff. A short-lived pass (EdDSA JWT) to check people in to this event at the check-in service; saved as {{gatePass}}. Check-ins themselves go to the Go service (Check-in service (Go) > Check in).\n\nDocs: docs/api/check-in.md#gate-pass, ADR 0007"
                   },
                   "status": "Created",
                   "code": 201,
@@ -7799,10 +7870,10 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"gate\": \"Gate 2\",\n    \"method\": \"scan\",\n    \"checkedInAt\": \"2026-12-28T15:42:10+00:00\"\n  },\n  \"totals\": {\n    \"checkedIn\": 1,\n    \"expected\": 420\n  }\n}"
+                  "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIi...\",\n    \"expiresAt\": \"2026-12-28T19:00:00+00:00\",\n    \"checkInUrl\": \"http://localhost:8090\",\n    \"event\": {\n      \"id\": 42,\n      \"title\": \"Graduation 2026\"\n    }\n  }\n}"
                 },
                 {
-                  "name": "409 Already checked in",
+                  "name": "422 Check-in closed",
                   "originalRequest": {
                     "method": "POST",
                     "header": [
@@ -7820,7 +7891,7 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
+                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/gate-pass",
                       "host": [
                         "{{baseUrl}}"
                       ],
@@ -7829,226 +7900,10 @@
                         "{{orgSlug}}",
                         "events",
                         "{{eventId}}",
-                        "check-ins"
+                        "gate-pass"
                       ]
                     },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
-                  },
-                  "status": "Conflict",
-                  "code": 409,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"message\": \"Already checked in at 17:42 (Gate 2).\",\n  \"checkIn\": {\n    \"checkedInAt\": \"2026-12-28T15:42:10+00:00\",\n    \"gate\": \"Gate 2\",\n    \"name\": \"Ahmed Ali\"\n  }\n}"
-                },
-                {
-                  "name": "422 Forged or damaged",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "organizations",
-                        "{{orgSlug}}",
-                        "events",
-                        "{{eventId}}",
-                        "check-ins"
-                      ]
-                    },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
-                  },
-                  "status": "Unprocessable Content",
-                  "code": 422,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"message\": \"This is not a valid badge. It may be damaged or forged.\"\n}"
-                },
-                {
-                  "name": "422 Other event",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "organizations",
-                        "{{orgSlug}}",
-                        "events",
-                        "{{eventId}}",
-                        "check-ins"
-                      ]
-                    },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
-                  },
-                  "status": "Unprocessable Content",
-                  "code": 422,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"message\": \"This badge is for another event.\"\n}"
-                },
-                {
-                  "name": "422 Cancelled",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "organizations",
-                        "{{orgSlug}}",
-                        "events",
-                        "{{eventId}}",
-                        "check-ins"
-                      ]
-                    },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
-                  },
-                  "status": "Unprocessable Content",
-                  "code": 422,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"message\": \"This registration is cancelled and cannot enter.\"\n}"
-                },
-                {
-                  "name": "422 Closed",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "organizations",
-                        "{{orgSlug}}",
-                        "events",
-                        "{{eventId}}",
-                        "check-ins"
-                      ]
-                    },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
+                    "description": "Owner, manager or staff. A short-lived pass (EdDSA JWT) to check people in to this event at the check-in service; saved as {{gatePass}}. Check-ins themselves go to the Go service (Check-in service (Go) > Check in).\n\nDocs: docs/api/check-in.md#gate-pass, ADR 0007"
                   },
                   "status": "Unprocessable Content",
                   "code": 422,
@@ -8060,103 +7915,6 @@
                     }
                   ],
                   "body": "{\n  \"message\": \"Check-in is closed for this event.\"\n}"
-                }
-              ]
-            },
-            {
-              "name": "Check in by reference",
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Accept-Language",
-                    "value": "{{locale}}"
-                  }
-                ],
-                "url": {
-                  "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "organizations",
-                    "{{orgSlug}}",
-                    "events",
-                    "{{eventId}}",
-                    "check-ins"
-                  ]
-                },
-                "description": "When a badge cannot be read.\n\nDocs: docs/api/check-in.md",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"reference\": \"{{registrationReference}}\",\n  \"gate\": \"Gate 2\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "response": [
-                {
-                  "name": "201 Created",
-                  "originalRequest": {
-                    "method": "POST",
-                    "header": [
-                      {
-                        "key": "Accept",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Content-Type",
-                        "value": "application/json"
-                      },
-                      {
-                        "key": "Accept-Language",
-                        "value": "{{locale}}"
-                      }
-                    ],
-                    "url": {
-                      "raw": "{{baseUrl}}/organizations/{{orgSlug}}/events/{{eventId}}/check-ins",
-                      "host": [
-                        "{{baseUrl}}"
-                      ],
-                      "path": [
-                        "organizations",
-                        "{{orgSlug}}",
-                        "events",
-                        "{{eventId}}",
-                        "check-ins"
-                      ]
-                    },
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"reference\": \"TK-7Q2M9XKA\",\n  \"gate\": \"Gate 2\"\n}",
-                      "options": {
-                        "raw": {
-                          "language": "json"
-                        }
-                      }
-                    }
-                  },
-                  "status": "Created",
-                  "code": 201,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    }
-                  ],
-                  "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"gate\": \"Gate 2\",\n    \"method\": \"manual\",\n    \"checkedInAt\": \"2026-12-28T15:42:10+00:00\"\n  },\n  \"totals\": {\n    \"checkedIn\": 2,\n    \"expected\": 420\n  }\n}"
                 }
               ]
             },
@@ -8806,7 +8564,18 @@
               ]
             },
             {
-              "name": "Scan badge",
+              "name": "Get a gate pass",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) { const d = pm.response.json().data; pm.environment.set('gatePass', d.token); pm.environment.set('checkinUrl', d.checkInUrl); }"
+                    ]
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [
@@ -8824,19 +8593,19 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/device/check-ins",
+                  "raw": "{{baseUrl}}/device/gate-pass",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "device",
-                    "check-ins"
+                    "gate-pass"
                   ]
                 },
-                "description": "Same rules as a member's check-in; only the device organization's events.\n\nDocs: docs/api/scanner-devices.md",
+                "description": "A gate pass for one of the device's organization's events, in the device's name; saved as {{gatePass}}. The device then checks people in at the check-in service.\n\nDocs: docs/api/scanner-devices.md#gate-pass",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "raw": "{\n  \"eventId\": {{eventId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -8874,18 +8643,19 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{baseUrl}}/device/check-ins",
+                      "raw": "{{baseUrl}}/device/gate-pass",
                       "host": [
                         "{{baseUrl}}"
                       ],
                       "path": [
                         "device",
-                        "check-ins"
+                        "gate-pass"
                       ]
                     },
+                    "description": "A gate pass for one of the device's organization's events, in the device's name; saved as {{gatePass}}. The device then checks people in at the check-in service.\n\nDocs: docs/api/scanner-devices.md#gate-pass",
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"qr\": \"TK1.TK-7Q2M9XKA.42.Xq3...\"\n}",
+                      "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -8902,10 +8672,10 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"data\": {\n    \"event\": \"Graduation 2026\",\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"gate\": \"Gate 2 tablet\",\n    \"checkedInAt\": \"2026-12-28T15:42:10+00:00\"\n  },\n  \"totals\": {\n    \"checkedIn\": 313,\n    \"expected\": 420\n  }\n}"
+                  "body": "{\n  \"data\": {\n    \"token\": \"eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoiZGV2aWNlOjAxOWFjMGRl...\",\n    \"expiresAt\": \"2026-12-28T19:00:00+00:00\",\n    \"checkInUrl\": \"http://localhost:8090\",\n    \"event\": {\n      \"id\": 42,\n      \"title\": \"Graduation 2026\"\n    }\n  }\n}"
                 },
                 {
-                  "name": "422 Another organization's event",
+                  "name": "404 Another organization's event",
                   "originalRequest": {
                     "method": "POST",
                     "header": [
@@ -8923,18 +8693,69 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{baseUrl}}/device/check-ins",
+                      "raw": "{{baseUrl}}/device/gate-pass",
                       "host": [
                         "{{baseUrl}}"
                       ],
                       "path": [
                         "device",
-                        "check-ins"
+                        "gate-pass"
                       ]
                     },
+                    "description": "A gate pass for one of the device's organization's events, in the device's name; saved as {{gatePass}}. The device then checks people in at the check-in service.\n\nDocs: docs/api/scanner-devices.md#gate-pass",
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"qr\": \"TK1...\"\n}",
+                      "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    }
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "body": "{\n  \"message\": \"Not found.\"\n}"
+                },
+                {
+                  "name": "422 Check-in closed",
+                  "originalRequest": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept-Language",
+                        "value": "{{locale}}"
+                      }
+                    ],
+                    "url": {
+                      "raw": "{{baseUrl}}/device/gate-pass",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "device",
+                        "gate-pass"
+                      ]
+                    },
+                    "description": "A gate pass for one of the device's organization's events, in the device's name; saved as {{gatePass}}. The device then checks people in at the check-in service.\n\nDocs: docs/api/scanner-devices.md#gate-pass",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"eventId\": \"{{eventId}}\"\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -8951,7 +8772,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"message\": \"This badge is for another event.\"\n}"
+                  "body": "{\n  \"message\": \"Check-in is closed for this event.\"\n}"
                 }
               ]
             }
@@ -8961,7 +8782,7 @@
     },
     {
       "name": "Check-in service (Go)",
-      "description": "The Go check-in service (checkin/README.md), port 8090. Verifies badges offline with the API's public key.",
+      "description": "The Go check-in service (checkin/README.md), port 8090. Verifies badges and gate passes offline, and records check-ins. Check-in requests need {{gatePass}} (Check-in > Gate > Get a gate pass).",
       "item": [
         {
           "name": "Health",
@@ -9272,6 +9093,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
               }
             ],
             "url": {
@@ -9285,7 +9110,7 @@
                 "check"
               ]
             },
-            "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+            "description": "May the holder of this badge enter now? Decided from the service's own data, without recording anything. Needs a gate pass (the event comes from it).\n\nDocs: checkin/README.md",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
@@ -9294,6 +9119,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{gatePass}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [
@@ -9322,7 +9157,7 @@
                     "check"
                   ]
                 },
-                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "description": "May the holder of this badge enter now? Decided from the service's own data, without recording anything. Needs a gate pass (the event comes from it).\n\nDocs: checkin/README.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
@@ -9369,7 +9204,7 @@
                     "check"
                   ]
                 },
-                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "description": "May the holder of this badge enter now? Decided from the service's own data, without recording anything. Needs a gate pass (the event comes from it).\n\nDocs: checkin/README.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
@@ -9416,7 +9251,7 @@
                     "check"
                   ]
                 },
-                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "description": "May the holder of this badge enter now? Decided from the service's own data, without recording anything. Needs a gate pass (the event comes from it).\n\nDocs: checkin/README.md",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
@@ -9437,6 +9272,460 @@
                 }
               ],
               "body": "{\n  \"message\": \"This registration is not known to the check-in service yet.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check in (scan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/v1/check-ins",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "v1",
+                "check-ins"
+              ]
+            },
+            "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{gatePass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"eventId\": 42,\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"gate\": \"Gate 2\",\n    \"method\": \"scan\",\n    \"checkedInAt\": \"2026-12-28T15:42:10Z\"\n  },\n  \"totals\": {\n    \"checkedIn\": 1,\n    \"expected\": 420\n  }\n}"
+            },
+            {
+              "name": "409 Already checked in",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Already checked in at 17:42 (Gate 2).\",\n  \"code\": \"already\",\n  \"checkIn\": {\n    \"checkedInAt\": \"2026-12-28T15:42:10Z\",\n    \"gate\": \"Gate 2\",\n    \"name\": \"Ahmed Ali\"\n  }\n}"
+            },
+            {
+              "name": "422 Forged or damaged",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This is not a valid badge. It may be damaged or forged.\",\n  \"code\": \"invalid_badge\"\n}"
+            },
+            {
+              "name": "422 Cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This registration is cancelled and cannot enter.\",\n  \"code\": \"not_confirmed\",\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"eventId\": 42,\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null\n  }\n}"
+            },
+            {
+              "name": "401 No valid gate pass",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "Lets the holder of this badge in, for the event of the gate pass. One check-in per badge (PostgreSQL decides between gates); published to the API as attendee.checked_in.\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Your gate pass is missing or has expired. Open the scanner again.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check in by reference",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/v1/check-ins",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "v1",
+                "check-ins"
+              ]
+            },
+            "description": "When a badge cannot be read: the reference typed by staff (any case).\n\nDocs: docs/api/check-in.md#check-in",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{registrationReference}}\",\n  \"gate\": \"Gate 2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{gatePass}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "When a badge cannot be read: the reference typed by staff (any case).\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reference\": \"{{registrationReference}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"eventId\": 42,\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"gate\": \"Gate 2\",\n    \"method\": \"manual\",\n    \"checkedInAt\": \"2026-12-28T15:42:10Z\"\n  },\n  \"totals\": {\n    \"checkedIn\": 1,\n    \"expected\": 420\n  }\n}"
+            },
+            {
+              "name": "404 Not for this event",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept-Language",
+                    "value": "{{locale}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/check-ins",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "check-ins"
+                  ]
+                },
+                "description": "When a badge cannot be read: the reference typed by staff (any case).\n\nDocs: docs/api/check-in.md#check-in",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reference\": \"{{registrationReference}}\",\n  \"gate\": \"Gate 2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No registration with this reference for this event.\"\n}"
             }
           ]
         }

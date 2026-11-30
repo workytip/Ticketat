@@ -22,10 +22,10 @@ func openTestStore(t *testing.T) *Store {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		_, _ = s.pool.Exec(context.Background(), `TRUNCATE admissions, events`)
+		_, _ = s.pool.Exec(context.Background(), `TRUNCATE admissions, events, check_ins, outbox RESTART IDENTITY`)
 		s.Close()
 	})
-	_, _ = s.pool.Exec(ctx, `TRUNCATE admissions, events`)
+	_, _ = s.pool.Exec(ctx, `TRUNCATE admissions, events, check_ins, outbox RESTART IDENTITY`)
 
 	return s
 }
@@ -41,8 +41,8 @@ func TestMigrationsRunOnce(t *testing.T) {
 
 	var applied int
 	_ = s.pool.QueryRow(context.Background(), `SELECT count(*) FROM schema_migrations`).Scan(&applied)
-	if applied != 1 {
-		t.Fatalf("want 1 migration recorded, got %d", applied)
+	if applied != 2 {
+		t.Fatalf("want 2 migrations recorded, got %d", applied)
 	}
 }
 

@@ -8,7 +8,7 @@ Open-source live event ticketing platform with a real-time seat map.
 
 - **api/**: Laravel 13 (API only), Pest
 - **web/**: React 19, TypeScript, Vite, TanStack Query, Tailwind, Arabic + English (RTL). See [web/README.md](web/README.md)
-- **checkin/**: Go check-in service, verifies badges offline. See [checkin/README.md](checkin/README.md) and [ADR 0006](docs/decisions/0006-check-in-as-a-go-service.md)
+- **checkin/**: Go check-in service: verifies badges offline and records check-ins, so the door works while the API is down. See [checkin/README.md](checkin/README.md) and [ADR 0006](docs/decisions/0006-check-in-as-a-go-service.md)
 - **contracts/**: formats shared between services, tested on both sides
 - MySQL 8.4, Redis 7
 
@@ -18,13 +18,15 @@ Open-source live event ticketing platform with a real-time seat map.
 docker-compose up -d --build
 docker-compose exec api php artisan migrate --seed
 docker-compose exec api php artisan badges:keys   # paste the two lines into api/.env
+docker-compose exec api php artisan gate-passes:keys   # same: passes for the check-in service
 docker-compose exec api php artisan passport:keys # OAuth keys for scanner devices
 ```
 
 - API: http://localhost:8000
 - Web: http://localhost:5173
 - WebSocket (Reverb): ws://localhost:8080
-- Also started: queue worker (emails, broadcasts) and scheduler (expires unpaid registrations)
+- Check-in service (Go): http://localhost:8090
+- Also started: queue worker (emails, broadcasts), scheduler (expires unpaid registrations), outbox relay and integration consumer (events between the API and the check-in service)
 
 ## Run locally (without Docker)
 
@@ -38,6 +40,7 @@ cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
 php artisan badges:keys       # paste the two lines into .env (badge QR signing)
+php artisan gate-passes:keys  # paste the two lines into .env (scanners at the check-in service)
 php artisan passport:keys     # OAuth keys for scanner devices
 php artisan serve
 
@@ -46,6 +49,7 @@ php artisan queue:work        # emails and broadcasts
 php artisan reverb:start      # WebSocket server, live seat map
 php artisan schedule:work     # expires unpaid registrations
 php artisan outbox:relay      # integration events for the check-in service (Redis)
+php artisan integration:consume  # check-ins from the check-in service (dashboard, live)
 
 # Web (another terminal)
 cd web

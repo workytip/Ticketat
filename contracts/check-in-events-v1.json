@@ -1,0 +1,32 @@
+{
+    "description": "Integration events the check-in service publishes from its outbox (ADR 0006, docs/api/integration-events.md), on the stream ticketat.checkin.events. Examples with every field filled; nullable fields can also be null. The check-in service checks it still produces exactly these fields and types; the API checks it reads them.",
+    "nullable": {
+        "attendee.checked_in": [
+            "gate"
+        ]
+    },
+    "examples": [
+        {
+            "id": "0194a3b1-2c3d-7e4f-8a9b-0c1d2e3f4a5b",
+            "type": "attendee.checked_in",
+            "version": 1,
+            "sequence": 311,
+            "occurredAt": "2026-12-28T15:42:10.123456Z",
+            "payload": {
+                "checkInId": "0194a3b1-2c3d-7e4f-8a9b-0c1d2e3f4a5c",
+                "registrationId": 87,
+                "reference": "TK-Y625KY8N",
+                "eventId": 42,
+                "organizationId": 3,
+                "gate": "Gate 2",
+                "method": "scan",
+                "scannedBy": {
+                    "type": "member",
+                    "id": "12",
+                    "name": "Omar Hassan"
+                },
+                "checkedInAt": "2026-12-28T15:42:10.123456Z"
+            }
+        }
+    ]
+}

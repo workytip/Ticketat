@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Services\Integration\Buses\InMemoryBus;
 use App\Services\Integration\Buses\RedisStreamsBus;
 use App\Services\Integration\EventBus;
+use App\Services\Integration\EventSubscriber;
+use App\Services\Integration\Subscribers\RedisStreamsSubscriber;
 use App\Support\CurrentOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -37,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
                 config('integration.redis.max_length'),
             ),
         });
+
+        $this->app->bind(EventSubscriber::class, fn ($app) => new RedisStreamsSubscriber(
+            $app['redis']->connection(config('integration.redis.connection')),
+            config('integration.consume.stream'),
+            config('integration.consume.group'),
+            config('integration.consume.consumer'),
+        ));
     }
 
     /**

@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Actions\CheckIn\CheckInAttendee;
 use App\Enums\EventStatus;
-use App\Exceptions\Badge\BadgeForAnotherEventException;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
-use App\Services\BadgeSigner;
+use App\Services\GatePassIssuer;
 use App\Services\MembershipService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,39 +52,19 @@ final class DeviceController extends Controller
     }
 
     /**
-     * Same rules as a gate member's check-in. The event comes from the badge; for a typed
-     * reference the device sends eventId.
+     * A gate pass for one of the device's organization's events. The device then sends
+     * check-ins to the check-in service with it (ADR 0007).
      */
-    public function checkIn(Request $request, CheckInAttendee $action, BadgeSigner $signer): JsonResponse
+    public function gatePass(Request $request, GatePassIssuer $issuer): JsonResponse
     {
-        $data = $request->validate([
-            'qr' => ['required_without:reference', 'prohibits:reference', 'nullable', 'string', 'max:300'],
-            'reference' => ['required_without:qr', 'nullable', 'string', 'max:20'],
-            'eventId' => ['required_with:reference', 'nullable', 'integer'],
-            'gate' => ['nullable', 'string', 'max:50'],
-        ]);
+        $data = $request->validate(['eventId' => ['required', 'integer']]);
         $device = $this->device($request);
-        $organization = $device->owner;
-        $eventId = isset($data['qr']) ? $signer->verify($data['qr'])['event_id'] : (int) $data['eventId'];
 
-        return $this->memberships->inOrganization($organization, function () use ($eventId, $data, $device, $action): JsonResponse {
+        return $this->memberships->inOrganization($device->owner, function () use ($data, $device, $issuer): JsonResponse {
             // Another organization's event is out of this device's scope
-            $event = Event::find($eventId) ?? throw new BadgeForAnotherEventException;
-            $checkIn = $action->handle($event, $data['qr'] ?? null, $data['reference'] ?? null, $data['gate'] ?? $device->name, $device);
-            $registration = $checkIn->registration->load('seatAssignment.seat.section', 'host');
-            $seat = $registration->seatAssignment?->seat;
+            $event = Event::findOrFail($data['eventId']);
 
-            return response()->json(['data' => [
-                'event' => $event->title,
-                'reference' => $registration->reference,
-                'name' => $registration->name,
-                'company' => $registration->company,
-                'ticketType' => $registration->ticketType->name,
-                'seat' => $seat ? "{$seat->section->name} · {$seat->label}" : null,
-                'guestOf' => $registration->host?->name,
-                'gate' => $checkIn->gate,
-                'checkedInAt' => $checkIn->created_at->toIso8601String(),
-            ], 'totals' => $action->totals($event)], 201);
+            return GatePassController::respond($event, $issuer->issue($event, $device));
         });
     }
 

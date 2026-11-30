@@ -55,17 +55,20 @@ type RequestOptions = {
   body?: unknown
   query?: Record<string, string | number | undefined | null>
   signal?: AbortSignal
+  /** Another service with the same conventions (the check-in service). Default: the API. */
+  baseUrl?: string
+  /** Bearer token for that service. Default: the signed-in user's API token. */
+  token?: string
 }
 
-export async function api<T>(path: string, { method = 'GET', body, query, signal }: RequestOptions = {}): Promise<T> {
-  const url = new URL(BASE_URL + path)
+export async function api<T>(path: string, { method = 'GET', body, query, signal, baseUrl = BASE_URL, token = tokenStore.get() ?? undefined }: RequestOptions = {}): Promise<T> {
+  const url = new URL(baseUrl.replace(/\/$/, '') + path)
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
   }
 
   const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': currentLanguage() }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response

@@ -10,6 +10,7 @@ import type { CheckInResult, CheckInTotals } from '@/features/dashboard/types'
 import { currentLanguage } from '@/i18n'
 import { api, ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { useGatePass } from './gate-pass'
 import { useQrScanner } from './useQrScanner'
 
 const GATE_KEY = 'ticketat.gate'
@@ -25,6 +26,9 @@ type Outcome =
  * The door. Full screen, no site navigation: point the phone at a badge and the result
  * fills the screen (green: in, amber: already in, red: refused), with a vibration so staff
  * do not have to look. Badges that cannot be read are checked in by reference.
+ *
+ * Check-ins go to the check-in service (Go), not the API, with a gate pass the API gives
+ * when the page opens: the door keeps working if the API is down (ADR 0006, 0007).
  */
 export function ScannerPage() {
   const { organization: slug = '', eventId = '' } = useParams()
@@ -37,6 +41,7 @@ export function ScannerPage() {
   const last = useRef<{ code: string; at: number } | null>(null)
   const clearTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const event = useQuery({ queryKey: dashboardKeys.event(slug, eventId), queryFn: ({ signal }) => fetchEvent(slug, eventId, signal) })
+  const pass = useGatePass(slug, eventId)
 
   useEffect(() => () => clearTimeout(clearTimer.current), [])
 
@@ -47,24 +52,30 @@ export function ScannerPage() {
     clearTimer.current = setTimeout(() => setOutcome(null), next.kind === 'entered' ? 2500 : 4500)
   }
 
+  // Straight to the check-in service with the gate pass: works while the API is down
   const checkIn = useMutation({
-    mutationFn: (body: { qr: string } | { reference: string }) =>
-      api<CheckInResult>(`/organizations/${slug}/events/${eventId}/check-ins`, { method: 'POST', body: { ...body, ...(gate.trim() ? { gate: gate.trim() } : {}) } }),
+    mutationFn: (body: { qr: string } | { reference: string }) => {
+      if (!pass.data) throw new ApiError(401, t('scanner.noPass'))
+      return api<CheckInResult>('/v1/check-ins', { method: 'POST', baseUrl: pass.data.checkInUrl, token: pass.data.token, body: { ...body, ...(gate.trim() ? { gate: gate.trim() } : {}) } })
+    },
     onSuccess: (response) => {
       setTotals(response.totals)
       show({ kind: 'entered', result: response.data })
     },
-    onError: (error) => {
+    onError: (error, body) => {
       if (!(error instanceof ApiError) || error.isNetworkError) return show({ kind: 'refused', message: t('errors.network') })
       // 409: when and where they came in, to tell a returning guest from a copied badge
       if (error.status === 409) return show({ kind: 'already', message: error.message, name: (error.body as { checkIn?: { name?: string } } | null)?.checkIn?.name })
-      // 404: a typed reference that is not a registration of this event
-      show({ kind: 'refused', message: error.status === 404 ? t('scanner.unknownReference') : error.message })
+      // 401: the pass expired (or the keys changed): get a new one for the next scan
+      if (error.status === 401) void pass.refetch()
+      // 404 for a typed reference: not a registration of this event
+      show({ kind: 'refused', message: error.status === 404 && 'reference' in body ? t('scanner.unknownReference') : error.message })
     },
   })
 
   const { video, status } = useQrScanner({
-    paused: outcome !== null || checkIn.isPending,
+    // No pass yet: a badge read now could not be sent anywhere
+    paused: outcome !== null || checkIn.isPending || !pass.data,
     onCode: (code) => {
       const now = Date.now()
       if (last.current && last.current.code === code && now - last.current.at < REPEAT_MS) return
@@ -89,7 +100,7 @@ export function ScannerPage() {
           <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-serif text-lg">{event.data?.title ?? '…'}</p>
+          <p className="truncate font-serif text-lg">{event.data?.title ?? pass.data?.event.title ?? '…'}</p>
           {totals && <p className="text-xs text-navy-200" aria-live="polite">{t('scanner.totals', { checkedIn: format(totals.checkedIn, language), expected: format(totals.expected, language) })}</p>}
         </div>
         <label className="flex items-center gap-2 text-sm text-navy-200">
@@ -110,6 +121,11 @@ export function ScannerPage() {
           </div>
         )}
         {outcome && <OutcomePanel outcome={outcome} />}
+        {!pass.data && pass.isError && !outcome && (
+          <p className="absolute inset-x-4 top-4 rounded-lg bg-red-700 p-3 text-center text-sm" role="status">
+            {pass.error instanceof ApiError && !pass.error.isNetworkError ? pass.error.message : t('scanner.noPass')}
+          </p>
+        )}
         {status === 'scanning' && !outcome && <p className="absolute bottom-4 text-sm text-navy-100" role="status">{checkIn.isPending ? t('scanner.checking') : t('scanner.point')}</p>}
       </main>
 
@@ -133,7 +149,7 @@ export function ScannerPage() {
           aria-label={t('scanner.reference')}
           className="border-navy-700 bg-navy-950 font-mono text-white"
         />
-        <Button type="submit" variant="gold" disabled={checkIn.isPending || !reference.trim()}>{t('scanner.checkIn')}</Button>
+        <Button type="submit" variant="gold" disabled={checkIn.isPending || !reference.trim() || !pass.data}>{t('scanner.checkIn')}</Button>
       </form>
     </div>
   )

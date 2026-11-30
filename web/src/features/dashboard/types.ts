@@ -103,7 +103,10 @@ export type OrganizerPayment = {
 }
 export type MoneySummary = { currency: string; collected: number; refunded: number; net: number; payments: number }
 
-/** POST check-ins 201 (docs/api/check-in.md#check-in) */
+/** POST .../gate-pass 201 (docs/api/check-in.md#gate-pass): lets this scanner check people in at the check-in service */
+export type GatePass = { token: string; expiresAt: string; checkInUrl: string; event: { id: number; title: string } }
+
+/** Check-in service POST /v1/check-ins 201 (docs/api/check-in.md#check-in) */
 export type CheckInResult = {
   data: { reference: string; name: string; company: string | null; ticketType: string; seat: string | null; guestOf: string | null; gate: string | null; method: 'scan' | 'manual'; checkedInAt: string }
   totals: CheckInTotals

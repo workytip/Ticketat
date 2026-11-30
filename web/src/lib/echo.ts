@@ -42,12 +42,27 @@ export function getEcho(): Echo<'reverb'> | null {
 
 /** Connection state for a "Live" indicator. "disabled" when live updates are not configured. */
 export function useConnectionStatus(): ConnectionStatus | 'disabled' {
+  // useSyncExternalStore: React's way to read a value that lives outside React (here the
+  // WebSocket's state). It subscribes with the first function and reads with the second,
+  // and re-renders the component whenever the connection state changes.
   return useSyncExternalStore(
     (onChange) => getEcho()?.connector.onConnectionChange(onChange) ?? (() => {}),
     () => getEcho()?.connectionStatus() ?? 'disabled',
   )
 }
 
+/**
+ * How joining a private or presence channel works (Pusher protocol):
+ * 1. The browser opens the WebSocket; Reverb gives it a socket id.
+ * 2. To join "presence-check-ins.7", the browser asks *our API* (not Reverb) for a
+ *    signature: POST /api/broadcasting/auth with the socket id and channel name. The API
+ *    checks the user may see it (routes/channels.php → CheckInChannel) and signs
+ *    "socketId:channelName" with the Reverb secret, which only the API knows.
+ * 3. The browser sends that signature to Reverb, which checks it and lets it in.
+ * So Reverb never needs to know our users: the API decides, Reverb verifies the signature.
+ *
+ * The default Echo authorizer sends cookies; our API uses Bearer tokens, hence this one.
+ */
 async function authorize(socketId: string, channelName: string) {
   const token = tokenStore.get()
   const response = await fetch(AUTH_URL, {

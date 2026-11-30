@@ -56,6 +56,7 @@ src/
   features/invitations/  Invitation link page: accept with guests, or decline
   features/dashboard/  Organizer dashboard: organizations, venues, events, ticket types
   features/dashboard/operations/  Event tabs: attendees, invitations, protocol seating, payments
+  features/check-in/   Door scanner (camera QR) and live check-in dashboard
   i18n/                en.json, ar.json, language switching
   lib/api.ts           fetch wrapper: base URL, token, language, ApiError
   lib/form-errors.ts   API validation errors → form fields
@@ -111,11 +112,28 @@ A published event has tabs. They follow the role, like the API: staff see Attend
 | Attendees | Filters in the URL (status, ticket type, search). Approve, reject with a reason (emailed), refund in full. The tab shows how many wait for approval. |
 | Invitations | Paste a list, one person per line (`email, name`, `Name <email>`, or two spreadsheet columns). Lines without an email are pointed out before sending; people already invited are skipped by the API with the reason. Resend (new link) and withdraw. |
 | Seating | Protocol seating: pick a person, then a seat; the next person without a seat is picked automatically, so a list is seated click after click. Moves and swaps are saved in one request. Updates when attendees choose seats at the same time. |
+| Check-in | Arrivals by ticket type and gate, latest arrivals, and the staff connected at the gates, live. |
 | Payments | Collected, refunded and net, then each payment with its refunds and their state (a failed refund is marked for follow-up). |
 
 **Verified against the real API** in a browser: approved two pending graduates, rejected one with a reason, refunded a paid guest (refund done, registration cancelled), sent 3 invitations from a pasted list (a repeated email skipped, an invalid line flagged), withdrew one, seated two people in a row, and the money summary showed EGP 150 collected, 150 refunded, 0 net.
 
 ![Protocol seating](../docs/screenshots/dashboard-seating-en.png)
+
+## Check-in at the door
+
+`/scan/{organization}/{event}` is a full screen page for a phone at the door (no site navigation). Any member of the organization can use it.
+
+- **Camera:** the browser's own `BarcodeDetector` where it reads QR codes (Chrome on Android), otherwise **jsQR**, a small decoder downloaded only on devices that need it. About 6 frames a second, scaled to 640 px wide.
+- **Result fills the screen** with a vibration, so staff do not have to read: green (in, with seat), amber (already in: when and at which gate, to tell a returning guest from a copied badge), red (refused, with the reason). The same badge held in front of the camera is read once.
+- **By reference** when a badge cannot be read (damaged print, no camera, camera refused). The camera needs HTTPS or localhost; the page says so instead of failing silently.
+- **Gate name** is remembered on the device and sent with every check-in.
+- **Live dashboard** (Check-in tab): joins the private presence channel `check-ins.{eventId}` (authorized with the API token at `/api/broadcasting/auth`). Each check-in updates the numbers in place; without a live connection the page refreshes every 10 seconds.
+
+**Verified with a camera:** Chromium's fake camera played a video of a real signed badge from the API. The scanner read it in about 200 ms (jsQR path), checked the guest in, and the dashboard in another browser updated live a few milliseconds later. The same badge read again showed "already checked in", a typed reference worked, and an unknown one was explained.
+
+| Entered | Already in | Refused |
+|---|---|---|
+| ![Entered](../docs/screenshots/scanner-welcome.png) | ![Already in](../docs/screenshots/scanner-already.png) | ![Refused](../docs/screenshots/scanner-refused.png) |
 
 ## Payments
 

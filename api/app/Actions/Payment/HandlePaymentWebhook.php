@@ -57,9 +57,17 @@ final class HandlePaymentWebhook
 
     public function handle(string $gateway, WebhookEvent $event): string
     {
-        // Found by the reference we sent with the checkout ("ticketat-payment-42"), the same
-        // way for every gateway; a payment of another gateway is not ours to change
-        $payment = Payment::findByCheckoutReference($event->reference);
+        // Find the payment by a value the gateway's signature covers. Usually that is the
+        // reference we sent with the checkout ("ticketat-payment-42"). Paymob does not sign
+        // it (only its own order id): someone holding a real Paymob callback could change the
+        // reference to point at another payment. So when the reference is unsigned, the
+        // payment is found by the gateway's own id instead, stored when the checkout opened.
+        $payment = $event->isSigned('reference')
+            ? Payment::findByCheckoutReference($event->reference)
+            : ($event->gatewayReference !== null
+                ? Payment::withoutGlobalScopes()->where('gateway', $gateway)->where('gateway_reference', $event->gatewayReference)->first()
+                : null);
+        // A payment of another gateway is not ours to change
         if ($payment?->gateway !== $gateway) {
             $payment = null;
         }

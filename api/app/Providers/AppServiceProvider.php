@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Services\Integration\Buses\InMemoryBus;
+use App\Services\Integration\Buses\RabbitMqBus;
 use App\Services\Integration\Buses\RedisStreamsBus;
 use App\Services\Integration\EventBus;
 use App\Services\Integration\EventSubscriber;
+use App\Services\Integration\RabbitMq\AmqpConnector;
+use App\Services\Integration\Subscribers\RabbitMqSubscriber;
 use App\Services\Integration\Subscribers\RedisStreamsSubscriber;
 use App\Support\CurrentOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -33,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         // Integration events (ADR 0006): one adapter per broker behind one interface
         $this->app->singleton(EventBus::class, fn ($app) => match (config('integration.bus')) {
             'memory' => new InMemoryBus,
+            'rabbitmq' => new RabbitMqBus(new AmqpConnector(config('integration.rabbitmq.url')), config('integration.rabbitmq.exchange')),
             default => new RedisStreamsBus(
                 $app['redis']->connection(config('integration.redis.connection')),
                 config('integration.redis.stream'),
@@ -40,12 +44,21 @@ class AppServiceProvider extends ServiceProvider
             ),
         });
 
-        $this->app->bind(EventSubscriber::class, fn ($app) => new RedisStreamsSubscriber(
-            $app['redis']->connection(config('integration.redis.connection')),
-            config('integration.consume.stream'),
-            config('integration.consume.group'),
-            config('integration.consume.consumer'),
-        ));
+        $this->app->bind(EventSubscriber::class, fn ($app) => config('integration.bus') === 'rabbitmq'
+            ? new RabbitMqSubscriber(
+                new AmqpConnector(config('integration.rabbitmq.url')),
+                config('integration.consume.stream'),
+                config('integration.consume.group'),
+                config('integration.consume.bindings'),
+                config('integration.rabbitmq.retry_after_ms'),
+                prefetch: config('integration.rabbitmq.prefetch'),
+            )
+            : new RedisStreamsSubscriber(
+                $app['redis']->connection(config('integration.redis.connection')),
+                config('integration.consume.stream'),
+                config('integration.consume.group'),
+                config('integration.consume.consumer'),
+            ));
     }
 
     /**

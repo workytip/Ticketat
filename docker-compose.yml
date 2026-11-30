@@ -103,16 +103,60 @@ services:
       - ./web:/app
       - web_node_modules:/app/node_modules
 
-  # Go check-in service (checkin/README.md). Verifies badges without the API: it only
-  # fetches the API's public key when it starts (retrying while the API boots).
+  # Publishes integration events from the API's outbox to Redis Streams (ADR 0006)
+  outbox:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan outbox:relay
+    volumes:
+      - ./api:/var/www/api
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ticketat
+      DB_USERNAME: ticketat
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      HOME: /tmp
+    depends_on:
+      - api
+
+  # Go check-in service (checkin/README.md): verifies badges without the API and keeps its
+  # own copy of who may enter, from the API's events, in its own PostgreSQL.
   checkin:
     build: ./checkin
     ports:
       - "8090:8090"
     environment:
       BADGE_PUBLIC_KEY_URL: http://api:8000/api/v1/badges/public-key
+      DATABASE_URL: postgres://checkin:secret@checkin-db:5432/checkin?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
     depends_on:
-      - api
+      checkin-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  # The check-in service's own database (database per service): the API never reads it
+  checkin-db:
+    image: postgres:17-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: checkin
+      POSTGRES_USER: checkin
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - checkin_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "checkin"]
+      interval: 5s
+      retries: 20
 
   mysql:
     image: mysql:8.4
@@ -141,4 +185,5 @@ services:
 
 volumes:
   mysql_data:
+  checkin_data:
   web_node_modules:

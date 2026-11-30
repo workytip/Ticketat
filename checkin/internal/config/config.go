@@ -14,16 +14,33 @@ import (
 
 // Config is everything the service needs to start.
 type Config struct {
-	HTTPAddr  string
-	PublicKey string
-	LogLevel  slog.Level
+	HTTPAddr    string
+	PublicKey   string
+	LogLevel    slog.Level
+	DatabaseURL string // this service's own PostgreSQL
+	RedisURL    string // where the API publishes integration events
+	Stream      string // the API's event stream
+	Group       string // this service's consumer group (shared by all its instances)
+	Consumer    string // this instance's name in the group
 }
 
 // Load reads the environment. The badge public key comes from BADGE_PUBLIC_KEY, or is
 // fetched once from the API (BADGE_PUBLIC_KEY_URL) at start-up; after that, badges are
 // verified without the API.
 func Load(ctx context.Context, client *http.Client) (Config, error) {
-	cfg := Config{HTTPAddr: env("HTTP_ADDR", ":8090"), PublicKey: os.Getenv("BADGE_PUBLIC_KEY")}
+	host, _ := os.Hostname()
+	cfg := Config{
+		HTTPAddr:    env("HTTP_ADDR", ":8090"),
+		PublicKey:   os.Getenv("BADGE_PUBLIC_KEY"),
+		DatabaseURL: os.Getenv("DATABASE_URL"),
+		RedisURL:    os.Getenv("REDIS_URL"),
+		Stream:      env("EVENTS_STREAM", "ticketat.events"),
+		Group:       env("EVENTS_GROUP", "checkin"),
+		Consumer:    env("EVENTS_CONSUMER", host),
+	}
+	if cfg.DatabaseURL == "" || cfg.RedisURL == "" {
+		return Config{}, errors.New("set DATABASE_URL (this service's PostgreSQL) and REDIS_URL (the API's event stream)")
+	}
 
 	if err := cfg.LogLevel.UnmarshalText([]byte(env("LOG_LEVEL", "info"))); err != nil {
 		return Config{}, fmt.Errorf("LOG_LEVEL: %w", err)

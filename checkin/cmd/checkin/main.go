@@ -1,5 +1,5 @@
-// Command checkin is Ticketat's check-in service: it verifies badges at the door without
-// the Laravel API (ADR 0006).
+// Command checkin is Ticketat's check-in service (ADR 0006): it verifies badges without
+// the Laravel API and keeps its own copy of who may enter, fed by the API's events.
 package main
 
 import (
@@ -11,12 +11,18 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/redis/go-redis/v9"
+
 	"github.com/workytip/Ticketat/checkin/internal/badge"
 	"github.com/workytip/Ticketat/checkin/internal/config"
+	"github.com/workytip/Ticketat/checkin/internal/events/redisstream"
 	"github.com/workytip/Ticketat/checkin/internal/httpapi"
+	"github.com/workytip/Ticketat/checkin/internal/projection"
+	"github.com/workytip/Ticketat/checkin/internal/store"
 )
 
 func main() {
@@ -47,36 +53,72 @@ func run() error {
 		return err
 	}
 
+	db, err := store.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	redisOptions, err := redis.ParseURL(cfg.RedisURL)
+	if err != nil {
+		return fmt.Errorf("REDIS_URL: %w", err)
+	}
+	rdb := redis.NewClient(redisOptions)
+	defer rdb.Close()
+
+	// The broker adapter: the only line that changes when moving to RabbitMQ
+	subscriber := redisstream.New(rdb, redisstream.Options{Stream: cfg.Stream, Group: cfg.Group, Consumer: cfg.Consumer}, logger)
+	projector := projection.New(db, logger)
+
 	server := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.New(verifier, logger),
+		Addr: cfg.HTTPAddr,
+		Handler: httpapi.New(httpapi.Deps{
+			Verifier:   verifier,
+			Admissions: db,
+			Ready: map[string]func(context.Context) error{
+				"database": db.Ping,
+				"events":   func(ctx context.Context) error { return rdb.Ping(ctx).Err() },
+			},
+			Lag:    subscriber.Lag,
+			Logger: logger,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 
-	errs := make(chan error, 1)
-	go func() {
+	var wg sync.WaitGroup
+	errs := make(chan error, 2)
+
+	wg.Go(func() {
+		logger.Info("consuming events", "stream", cfg.Stream, "group", cfg.Group, "consumer", cfg.Consumer)
+		if err := subscriber.Subscribe(ctx, projector.Handle); err != nil {
+			errs <- fmt.Errorf("event consumer: %w", err)
+		}
+	})
+	wg.Go(func() {
 		logger.Info("listening", "addr", cfg.HTTPAddr)
-		errs <- server.ListenAndServe()
-	}()
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errs <- err
+		}
+	})
 
 	select {
-	case err := <-errs:
-		return err
+	case err = <-errs:
+		stop()
 	case <-ctx.Done():
 	}
 
-	// Let scans in progress finish before stopping (deploys, docker stop)
+	// Let scans in progress finish; the consumer stops at the next read (unacknowledged
+	// events are delivered again, so nothing is lost)
 	logger.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := server.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
+	_ = server.Shutdown(shutdownCtx)
+	wg.Wait()
 
-	return nil
+	return err
 }
 
 func healthcheck() int {

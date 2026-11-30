@@ -60,9 +60,13 @@ export function SeatsPage() {
     },
   })
 
+  // Live updates keep the map current (useLiveSeats). This callback handles the hard case:
+  // a seat in *our unsaved draft* was just taken by someone else. Drop it from the draft
+  // and say so now, instead of letting the save fail with a 409 later.
   useLiveSeats(map.data?.eventId, queryKey, ({ taken = [] }: SeatsChanged) => {
     // Our own save is broadcast too; while it is in flight its seats are not "someone else's"
     if (save.isPending || !map.data) return
+    // A seat we already hold (saved) is not "lost" when the broadcast mentions it
     const saved = new Set(map.data.people.map((person) => person.seat?.id))
     const lost = Object.entries(draft).filter(([, seatId]) => seatId !== null && taken.includes(seatId) && !saved.has(seatId))
     if (lost.length === 0) return
@@ -85,6 +89,8 @@ export function SeatsPage() {
   }
 
   const { people, sections, canChoose, seatingMode } = map.data
+  // The seat to show for a person: their draft choice if they have one (even "no seat",
+  // null), otherwise the saved seat. `in` distinguishes "chose no seat" from "not changed".
   const seatOf = (person: SeatedPerson): number | null => (person.reference in draft ? draft[person.reference] : (person.seat?.id ?? null))
   const choosers = people.filter(canSit)
   const active = canChoose ? (choosers.find((p) => p.reference === activeReference) ?? choosers[0]) : undefined

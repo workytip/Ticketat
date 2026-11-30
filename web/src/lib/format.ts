@@ -2,7 +2,12 @@ import type { Language } from '@/i18n'
 
 const locales: Record<Language, string> = { en: 'en-GB', ar: 'ar-EG' }
 
-/** Amounts come in minor units (150000 = EGP 1,500.00). */
+/**
+ * Amounts come in minor units (150000 = EGP 1,500.00): integers, because floats cannot
+ * store most decimals exactly (0.1 + 0.2 = 0.30000000000000004). The API and the database
+ * only ever see integers; dividing by 100 happens here, for display only. Whole amounts
+ * are shown without ".00".
+ */
 export function formatMoney(minor: number, currency: string, language: Language): string {
   return new Intl.NumberFormat(locales[language], { style: 'currency', currency, maximumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)
 }

@@ -20,6 +20,8 @@ import (
 
 	"github.com/workytip/Ticketat/checkin/internal/badge"
 	"github.com/workytip/Ticketat/checkin/internal/config"
+	"github.com/workytip/Ticketat/checkin/internal/events"
+	"github.com/workytip/Ticketat/checkin/internal/events/rabbitmq"
 	"github.com/workytip/Ticketat/checkin/internal/events/redisstream"
 	"github.com/workytip/Ticketat/checkin/internal/gatepass"
 	"github.com/workytip/Ticketat/checkin/internal/httpapi"
@@ -66,16 +68,13 @@ func run() error {
 	}
 	defer db.Close()
 
-	redisOptions, err := redis.ParseURL(cfg.RedisURL)
+	// The broker adapters: the only lines that know which broker runs (ADR 0006, 0008)
+	brokers, err := connectBroker(cfg, logger)
 	if err != nil {
-		return fmt.Errorf("REDIS_URL: %w", err)
+		return err
 	}
-	rdb := redis.NewClient(redisOptions)
-	defer rdb.Close()
-
-	// The broker adapters: the only lines that change when moving to RabbitMQ
-	subscriber := redisstream.New(rdb, redisstream.Options{Stream: cfg.Stream, Group: cfg.Group, Consumer: cfg.Consumer}, logger)
-	publisher := redisstream.NewPublisher(rdb, cfg.PublishStream, 100_000)
+	defer brokers.close()
+	subscriber, publisher := brokers.subscriber, brokers.publisher
 	projector := projection.New(db, logger)
 	relay := outbox.New(db, publisher, logger)
 
@@ -89,7 +88,7 @@ func run() error {
 			AllowedOrigins: cfg.AllowedOrigins,
 			Ready: map[string]func(context.Context) error{
 				"database": db.Ping,
-				"events":   func(ctx context.Context) error { return rdb.Ping(ctx).Err() },
+				"events":   brokers.ping,
 			},
 			Lag:    subscriber.Lag,
 			Logger: logger,
@@ -106,13 +105,13 @@ func run() error {
 	defer stopRelay()
 
 	wg.Go(func() {
-		logger.Info("consuming events", "stream", cfg.Stream, "group", cfg.Group, "consumer", cfg.Consumer)
+		logger.Info("consuming events", "broker", cfg.Broker, "from", cfg.Stream, "as", cfg.Group, "consumer", cfg.Consumer)
 		if err := subscriber.Subscribe(ctx, projector.Handle); err != nil {
 			errs <- fmt.Errorf("event consumer: %w", err)
 		}
 	})
 	wg.Go(func() {
-		logger.Info("publishing check-ins", "stream", cfg.PublishStream)
+		logger.Info("publishing check-ins", "broker", cfg.Broker, "to", cfg.PublishStream)
 		relay.Run(relayCtx)
 	})
 	wg.Go(func() {
@@ -141,6 +140,45 @@ func run() error {
 	relay.Flush(shutdownCtx)
 
 	return err
+}
+
+// broker is the chosen adapters, behind the events ports.
+type broker struct {
+	subscriber interface {
+		events.Subscriber
+		Lag(context.Context) (int64, error)
+	}
+	publisher events.Publisher
+	ping      func(context.Context) error
+	close     func()
+}
+
+func connectBroker(cfg config.Config, logger *slog.Logger) (broker, error) {
+	if cfg.Broker == "rabbitmq" {
+		subscriber := rabbitmq.New(rabbitmq.Options{
+			URL: cfg.AMQPURL, Exchange: cfg.Stream, Queue: cfg.Group,
+			Bindings: []string{"registration.*", "event.*"},
+		}, logger)
+		publisher := rabbitmq.NewPublisher(cfg.AMQPURL, cfg.PublishStream)
+		return broker{
+			subscriber: subscriber,
+			publisher:  publisher,
+			ping:       func(ctx context.Context) error { _, err := subscriber.Lag(ctx); return err },
+			close:      publisher.Close,
+		}, nil
+	}
+
+	options, err := redis.ParseURL(cfg.RedisURL)
+	if err != nil {
+		return broker{}, fmt.Errorf("REDIS_URL: %w", err)
+	}
+	rdb := redis.NewClient(options)
+	return broker{
+		subscriber: redisstream.New(rdb, redisstream.Options{Stream: cfg.Stream, Group: cfg.Group, Consumer: cfg.Consumer}, logger),
+		publisher:  redisstream.NewPublisher(rdb, cfg.PublishStream, 100_000),
+		ping:       func(ctx context.Context) error { return rdb.Ping(ctx).Err() },
+		close:      func() { _ = rdb.Close() },
+	}, nil
 }
 
 func healthcheck() int {

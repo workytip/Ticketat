@@ -6,6 +6,7 @@ use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Support\UniqueSlug;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Creates a draft event with a globally unique slug.
@@ -17,7 +18,8 @@ final class CreateEvent
      */
     public function handle(array $data): Event
     {
-        return Event::create([
+        // With its outbox row (EventObserver), or not at all
+        return DB::transaction(fn () => Event::create([
             ...$data,
             'slug' => UniqueSlug::for($data['title'], Event::withoutGlobalScopes(), 'event'),
             'currency' => strtoupper($data['currency'] ?? 'EGP'),
@@ -26,7 +28,7 @@ final class CreateEvent
             'ends_at' => self::toUtc($data['ends_at']),
             'refund_deadline' => isset($data['refund_deadline']) ? self::toUtc($data['refund_deadline']) : null,
             'status' => EventStatus::Draft,
-        ]);
+        ]));
     }
 
     /**

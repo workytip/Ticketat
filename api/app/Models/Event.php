@@ -7,8 +7,10 @@ use App\Enums\EventStatus;
 use App\Enums\SeatingMode;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Scopes\OrganizationScope;
+use App\Observers\EventObserver;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * access_mode and seating_mode decide how people get in and where they sit.
  */
+#[ObservedBy(EventObserver::class)]
 #[Fillable(['venue_id', 'title', 'slug', 'description', 'access_mode', 'seating_mode', 'currency', 'starts_at', 'ends_at', 'refund_deadline', 'timezone', 'status', 'published_at'])]
 class Event extends Model
 {

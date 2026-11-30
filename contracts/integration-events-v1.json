@@ -1,0 +1,49 @@
+{
+    "description": "Integration events the API publishes from its outbox (ADR 0006, docs/api/integration-events.md). Examples with every field filled; nullable fields can also be null. The API checks it still produces exactly these fields and types; consumers check they read them.",
+    "nullable": {
+        "registration.changed": [
+            "company",
+            "seat",
+            "guestOf"
+        ]
+    },
+    "examples": [
+        {
+            "id": "0193f1c2-7a4e-7c1a-9d2b-3f4e5a6b7c8d",
+            "type": "registration.changed",
+            "version": 1,
+            "sequence": 1042,
+            "occurredAt": "2026-12-28T15:42:10.123456+00:00",
+            "payload": {
+                "registrationId": 87,
+                "reference": "TK-Y625KY8N",
+                "eventId": 42,
+                "organizationId": 3,
+                "status": "confirmed",
+                "name": "Mona Ali",
+                "company": "Cairo University",
+                "ticketType": "Guest",
+                "seat": "Guests · B3",
+                "guestOf": "TK-82SJX7RT"
+            }
+        },
+        {
+            "id": "0193f1c2-7a4e-7c1a-9d2b-3f4e5a6b7c8e",
+            "type": "event.changed",
+            "version": 1,
+            "sequence": 1043,
+            "occurredAt": "2026-12-28T15:43:00.000000+00:00",
+            "payload": {
+                "eventId": 42,
+                "organizationId": 3,
+                "title": "Graduation 2026",
+                "status": "published",
+                "startsAt": "2026-12-28T16:00:00+00:00",
+                "endsAt": "2026-12-28T19:00:00+00:00",
+                "timezone": "Africa/Cairo",
+                "checkInOpensAt": "2026-12-28T13:00:00+00:00",
+                "checkInClosesAt": "2026-12-28T19:00:00+00:00"
+            }
+        }
+    ]
+}

@@ -25,3 +25,8 @@ export function formatShortDate(iso: string, timeZone: string, language: Languag
     month: new Intl.DateTimeFormat(locales[language], { month: 'short', timeZone }).format(date),
   }
 }
+
+/** "17:42" in the event's timezone (check-in times at the door). */
+export function formatTime(iso: string, timeZone: string, language: Language): string {
+  return new Intl.DateTimeFormat(locales[language], { timeStyle: 'short', timeZone }).format(new Date(iso))
+}

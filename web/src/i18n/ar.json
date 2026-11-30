@@ -365,7 +365,8 @@
     "pending_two": "تسجيلان بانتظار الموافقة",
     "pending_few": "{{count}} تسجيلات بانتظار الموافقة",
     "pending_many": "{{count}} تسجيلًا بانتظار الموافقة",
-    "pending_other": "{{count}} تسجيل بانتظار الموافقة"
+    "pending_other": "{{count}} تسجيل بانتظار الموافقة",
+    "checkIn": "تسجيل الدخول"
   },
   "attendees": {
     "search": "الاسم أو البريد أو الجهة أو المرجع",
@@ -523,5 +524,45 @@
       "succeeded": "تم",
       "failed": "فشل، يحتاج متابعة"
     }
+  },
+  "checkIn": {
+    "open": "الدخول مفتوح",
+    "closed": "الدخول مغلق",
+    "refreshing": "يتحدث كل 10 ثوانٍ",
+    "openScanner": "فتح الماسح",
+    "arrived": "الحاضرون",
+    "byTicketType": "حسب نوع التذكرة",
+    "byGate": "حسب البوابة",
+    "noGates": "لا توجد أسماء بوابات بعد.",
+    "staffOnline_zero": "",
+    "staffOnline_one": "شخص واحد على البوابات",
+    "staffOnline_two": "شخصان على البوابات",
+    "staffOnline_few": "{{count}} أشخاص على البوابات",
+    "staffOnline_many": "{{count}} شخصًا على البوابات",
+    "staffOnline_other": "{{count}} شخص على البوابات",
+    "recent": "آخر الحاضرين",
+    "nobodyYet": "لم يدخل أحد بعد."
+  },
+  "scanner": {
+    "back": "العودة إلى لوحة التحكم",
+    "gate": "البوابة",
+    "gatePlaceholder": "بوابة 1",
+    "totals": "حضر {{checkedIn}} من {{expected}}",
+    "camera": {
+      "starting": "جارٍ تشغيل الكاميرا…",
+      "denied": "تم رفض الوصول إلى الكاميرا. اسمح به من إعدادات المتصفح، أو اكتب المرجع بالأسفل.",
+      "unavailable": "لا توجد كاميرا. اكتب المرجع بالأسفل.",
+      "insecure": "الكاميرا تحتاج اتصالًا آمنًا (https). اكتب المرجع بالأسفل."
+    },
+    "point": "وجّه الكاميرا إلى البطاقة",
+    "checking": "جارٍ التحقق…",
+    "welcome": "أهلًا وسهلًا",
+    "seat": "المقعد {{seat}}",
+    "guestOf": "ضيف {{reference}}",
+    "alreadyIn": "دخل من قبل",
+    "refused": "لا يمكنه الدخول",
+    "reference": "المرجع (إذا تعذرت قراءة البطاقة)",
+    "checkIn": "تسجيل الدخول",
+    "unknownReference": "لا يوجد تسجيل بهذا المرجع في هذه الفعالية. راجع الحروف على البطاقة."
   }
 }

@@ -102,3 +102,22 @@ export type OrganizerPayment = {
   createdAt: string
 }
 export type MoneySummary = { currency: string; collected: number; refunded: number; net: number; payments: number }
+
+/** POST check-ins 201 (docs/api/check-in.md#check-in) */
+export type CheckInResult = {
+  data: { reference: string; name: string; company: string | null; ticketType: string; seat: string | null; guestOf: string | null; gate: string | null; method: 'scan' | 'manual'; checkedInAt: string }
+  totals: CheckInTotals
+}
+export type CheckInTotals = { checkedIn: number; expected: number }
+
+/** GET check-ins (docs/api/check-in.md#dashboard) */
+export type CheckInDashboard = {
+  isOpen: boolean
+  totals: CheckInTotals
+  byTicketType: { name: string; expected: number; checkedIn: number }[]
+  byGate: Record<string, number>
+  recent: { reference: string; name: string; ticketType: string; gate: string | null; method: string; scannedBy: string | null; checkedInAt: string }[]
+}
+
+/** Broadcast on presence-check-ins.{eventId} as "attendee.checked-in" */
+export type AttendeeCheckedIn = { reference: string; name: string; company: string | null; ticketType: string; gate: string | null; checkedInAt: string; totals: CheckInTotals }

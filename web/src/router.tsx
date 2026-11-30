@@ -55,6 +55,7 @@ export const routes: RouteObject[] = [
                   { path: 'invitations', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/InvitationsPage')).InvitationsPage }) },
                   { path: 'seating', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/SeatingPage')).SeatingPage }) },
                   { path: 'payments', lazy: async () => ({ Component: (await import('@/features/dashboard/operations/PaymentsPage')).PaymentsPage }) },
+                  { path: 'check-in', lazy: async () => ({ Component: (await import('@/features/check-in/CheckInDashboardPage')).CheckInDashboardPage }) },
                 ],
               },
               { path: 'venues', lazy: async () => ({ Component: (await import('@/features/dashboard/venues/VenuesPage')).VenuesPage }) },
@@ -67,6 +68,11 @@ export const routes: RouteObject[] = [
       { path: 'login', lazy: async () => ({ Component: (await import('@/features/auth/LoginPage')).LoginPage }) },
       { path: 'register', lazy: async () => ({ Component: (await import('@/features/auth/RegisterPage')).RegisterPage }) },
     ],
+  },
+  {
+    path: 'scan/:organization/:eventId',
+    element: <RequireAuth />,
+    children: [{ index: true, lazy: async () => ({ Component: (await import('@/features/check-in/ScannerPage')).ScannerPage }) }],
   },
 ]
 

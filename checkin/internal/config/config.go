@@ -1,4 +1,10 @@
 // Package config reads the service settings from environment variables (12-factor).
+//
+// "12-factor" is a set of rules for services that run in containers; one of them is to keep
+// configuration in the environment, not in files baked into the image. The same image
+// then runs locally, in CI and in production, with different variables (docker-compose
+// sets them in its environment: section). Missing required variables fail at start-up,
+// with a message saying what to set, rather than later at the first request.
 package config
 
 import (
@@ -94,6 +100,9 @@ func publicKey(ctx context.Context, client *http.Client, name, path string) (str
 
 // fetchPublicKey asks the API for its public key, retrying while the API starts
 // (containers start in any order): 1s, 2s, 4s... for about a minute.
+//
+// Exponential backoff: each wait doubles, so a quick restart is caught quickly while a
+// long outage is not hammered with requests.
 func fetchPublicKey(ctx context.Context, client *http.Client, url string) (string, error) {
 	var lastErr error
 	for attempt, wait := 1, time.Second; attempt <= 7; attempt, wait = attempt+1, wait*2 {

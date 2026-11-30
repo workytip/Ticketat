@@ -1,6 +1,8 @@
 export type Invitee = { email: string; name?: string }
 export type ParsedInvitees = { invitees: Invitee[]; invalid: string[] }
 
+// Loose on purpose ("something@something.something"): the API validates properly; this
+// only sorts lines into "looks like an email" and "show it back as invalid"
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
@@ -17,8 +19,11 @@ export function parseInvitees(text: string): ParsedInvitees {
     const line = raw.trim()
     if (!line) continue
 
+    // "Mona Ali <mona@example.com>" → ["mona@example.com", "Mona Ali "]; otherwise split
+    // on comma, semicolon or tab
     const angle = line.match(/^(.*)<([^>]+)>$/)
     const parts = angle ? [angle[2], angle[1]] : line.split(/[,;\t]/)
+    // Trim, remove surrounding quotes (CSV exports add them), drop empty cells
     const cells = parts.map((part) => part.trim().replace(/^"|"$/g, '')).filter(Boolean)
     const email = cells.find((cell) => EMAIL.test(cell))
 
@@ -26,6 +31,7 @@ export function parseInvitees(text: string): ParsedInvitees {
       invalid.push(line)
       continue
     }
+    // Whatever is not the email is the name, so "email, name" and "name, email" both work
     const name = cells.filter((cell) => cell !== email).join(' ').trim()
     invitees.push(name ? { email: email.toLowerCase(), name } : { email: email.toLowerCase() })
   }

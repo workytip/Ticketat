@@ -18,6 +18,17 @@ use Illuminate\Support\Str;
  * Paymob (Egypt): Intention API + Unified Checkout, transaction processed callbacks,
  * refunds. Amounts are in cents (piasters), like the rest of Ticketat.
  *
+ * The flow: createCheckout() creates an "intention" (what to charge, for what) and gets a
+ * client secret; the attendee is sent to Paymob's Unified Checkout page with it; when the
+ * transaction is processed, Paymob POSTs a callback to /webhooks/paymob (parseWebhook).
+ *
+ * **How we know a callback really comes from Paymob (HMAC).** Anyone can POST to our
+ * webhook URL and claim "payment succeeded". Paymob and we share a secret (the HMAC
+ * secret, never sent over the wire). Paymob computes HMAC-SHA512(secret, some fields of
+ * the transaction) and sends the result with the callback. We compute the same thing from
+ * the fields we received; only someone who knows the secret can produce a matching value,
+ * and changing any field (the amount, "success") changes the result.
+ *
  * Webhook HMAC follows Paymob's "HMAC Transaction Callback" docs (checked 2026-11-29):
  * HMAC-SHA512 with the account HMAC secret over these fields of `obj`, concatenated in
  * this order, sent as the `hmac` query parameter.
@@ -93,11 +104,14 @@ final class PaymobGateway implements PaymentGateway
         $data = $request->json()->all();
         $obj = $data['obj'] ?? null;
 
+        // Recompute the HMAC and compare in constant time (hash_equals), see the class comment
         if (! is_array($obj) || ! hash_equals(self::sign($obj, $this->hmacSecret), (string) $request->query('hmac'))) {
             throw new InvalidWebhookException;
         }
 
         $type = (string) ($data['type'] ?? '');
+        // Only a finished transaction counts: pending ones, refunds and voids are not a
+        // checkout result
         $outcome = match (true) {
             $type !== 'TRANSACTION', $obj['pending'] ?? false, $obj['is_refunded'] ?? false, $obj['is_voided'] ?? false => WebhookEvent::IGNORED,
             (bool) ($obj['success'] ?? false) => WebhookEvent::SUCCEEDED,

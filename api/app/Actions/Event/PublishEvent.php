@@ -28,12 +28,18 @@ final class PublishEvent
             throw new EventNotPublishableException($reasons);
         }
 
+        // A transaction around a single update: EventObserver writes event.changed to the
+        // outbox during this update, and both must be committed together (ADR 0006)
         DB::transaction(fn () => $event->update(['status' => EventStatus::Published, 'published_at' => now()]));
 
         return $event;
     }
 
     /**
+     * Everything that stops publishing, all at once (not just the first problem), so the
+     * organizer can fix them in one go: no ticket types, already started, or (for seated
+     * events) a ticket type not linked to any section.
+     *
      * @return list<string>
      */
     private function problems(Event $event): array

@@ -42,7 +42,16 @@ func main() {
 	}
 }
 
+// run builds everything, starts three things that run at the same time (goroutines), and
+// shuts them down cleanly. It returns instead of calling os.Exit so the deferred Close
+// calls run.
+//
+// The order of shutdown matters: stop taking requests, let the ones in progress finish,
+// then stop the relay and publish what is left. A check-in answered "201" during shutdown
+// is therefore never lost.
 func run() error {
+	// ctx is cancelled when the process gets Ctrl+C or SIGTERM (what `docker stop` and
+	// deploys send). Everything that takes ctx stops when that happens.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -50,6 +59,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	// JSON logs on stdout: Docker collects them, and a log tool can filter by field
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(logger)
 
@@ -93,14 +103,20 @@ func run() error {
 			Lag:    subscriber.Lag,
 			Logger: logger,
 		}),
+		// Timeouts: a slow or malicious client cannot hold a connection open forever
+		// (Go's default is no timeout at all)
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 
+	// wg waits for the three goroutines to end. errs lets any of them report a fatal error
+	// (buffered so a goroutine can send even when nobody is reading yet).
 	var wg sync.WaitGroup
 	errs := make(chan error, 2)
+	// The relay has its own context, not ctx: it must keep running while the HTTP server
+	// finishes its last requests, and stop only after
 	relayCtx, stopRelay := context.WithCancel(context.Background())
 	defer stopRelay()
 
@@ -121,6 +137,7 @@ func run() error {
 		}
 	})
 
+	// Wait for whichever comes first: a fatal error from a goroutine, or a stop signal
 	select {
 	case err = <-errs:
 		stop()
@@ -132,6 +149,7 @@ func run() error {
 	logger.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+	// Shutdown stops accepting connections and waits (up to 10 s) for active requests
 	_ = server.Shutdown(shutdownCtx)
 	stopRelay()
 	wg.Wait()

@@ -21,10 +21,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 trait BelongsToOrganization
 {
+    /**
+     * Laravel calls boot{TraitName}() once for every model using the trait: the place to
+     * register the global scope and the "creating" hook for all of them at once.
+     */
     public static function bootBelongsToOrganization(): void
     {
         static::addGlobalScope(new OrganizationScope);
 
+        // ??= keeps an organization_id set explicitly (flows without a current one)
         static::creating(function (Model $model): void {
             $model->organization_id ??= app(CurrentOrganization::class)->id();
         });

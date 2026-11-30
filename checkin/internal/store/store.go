@@ -16,6 +16,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// The .sql files are compiled into the binary (go:embed): the service carries its own
+// schema, and there is no separate migration tool or file to deploy.
+//
 //go:embed migrations/*.sql
 var migrations embed.FS
 
@@ -54,6 +57,10 @@ func (s *Store) migrate(ctx context.Context) error {
 	}
 	defer conn.Release()
 
+	// An advisory lock is a lock on a number we choose (727001), not on a table. With two
+	// instances starting together, the second waits here until the first has finished
+	// migrating, instead of both creating the same tables at once. It is held by this
+	// connection, which is why one connection is acquired for the whole function.
 	if _, err := conn.Exec(ctx, `SELECT pg_advisory_lock(727001)`); err != nil {
 		return err
 	}
@@ -82,6 +89,8 @@ func (s *Store) migrate(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		// The migration and its "done" row in one transaction: a migration that fails
+		// half-way is rolled back and runs again from the start next time
 		err = pgx.BeginFunc(ctx, conn, func(tx pgx.Tx) error {
 			if _, err := tx.Exec(ctx, string(sql)); err != nil {
 				return err
@@ -126,6 +135,16 @@ type Admission struct {
 
 // SaveEvent stores the event unless a newer state (higher sequence) is already stored.
 // It reports whether anything changed: false for duplicates and out-of-order events.
+//
+// One SQL statement does it all (an "upsert"):
+//   - INSERT: the first time this event is seen;
+//   - ON CONFLICT (event_id) DO UPDATE: it exists, so update it instead...
+//   - ...WHERE events.sequence < EXCLUDED.sequence: but only if the incoming state is
+//     newer. EXCLUDED is the row we tried to insert. An older or equal sequence updates
+//     nothing, so RowsAffected() is 0.
+//
+// Being one statement, it is atomic: two copies of the same event processed at once by
+// two instances cannot both "win".
 func (s *Store) SaveEvent(ctx context.Context, e Event, sequence int64) (bool, error) {
 	tag, err := s.pool.Exec(ctx, `
 		INSERT INTO events (event_id, organization_id, title, status, starts_at, ends_at, timezone, check_in_opens_at, check_in_closes_at, sequence)

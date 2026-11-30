@@ -8,6 +8,14 @@ type AuthResponse = { data: { user: User; token: string; tokenType: 'Bearer' } }
 /** Each browser is one "device" for Sanctum tokens. */
 const DEVICE_NAME = 'web'
 
+/**
+ * Who is signed in, for the whole app (read with useAuth()).
+ *
+ * The signed-in user is not stored in React state: it is a TanStack Query query,
+ * GET /auth/me, keyed by the token. So it is cached, deduplicated, and refetched like any
+ * other data, and changing the token (login, logout) switches to another query.
+ * The token itself lives in localStorage (tokenStore) so a reload keeps the session.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [token, setToken] = useState(() => tokenStore.get())
@@ -16,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ['me', token],
     enabled: token !== null,
     queryFn: async () => (await api<{ data: User }>('/auth/me')).data,
+    // Retry network hiccups, but never a 401: the token is simply not valid any more
     retry: (count, error) => !(error instanceof ApiError && error.status === 401) && count < 2,
   })
 
@@ -29,6 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (response: AuthResponse) => {
       tokenStore.set(response.data.token)
       setToken(response.data.token)
+      // The login response already contains the user: put it in the cache, so the app
+      // does not wait for a GET /auth/me it does not need
       queryClient.setQueryData(['me', response.data.token], response.data.user)
 
       return response.data.user
@@ -36,6 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
+  // useMemo: the same object as long as nothing in it changed, so components reading the
+  // context do not re-render on every render of the provider
   const value = useMemo<AuthContextValue>(
     () => ({
       user: me.data ?? null,
@@ -46,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await api('/auth/logout', { method: 'POST' }).catch(() => undefined)
         tokenStore.set(null)
         setToken(null)
+        // Forget every cached response: the next person on this browser must not see them
         queryClient.clear()
       },
     }),

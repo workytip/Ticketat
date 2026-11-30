@@ -13,7 +13,12 @@ use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 /**
- * Signs a user in with an OAuth provider authorization code.
+ * Signs a user in with an OAuth provider authorization code ("Continue with Google").
+ *
+ * The OAuth flow: the web app sends the person to Google; Google sends them back to the
+ * web app with a one-time "code"; the web app posts that code here; we exchange it with
+ * Google (server to server, with our client secret) for the person's profile. The code
+ * alone is useless to an attacker without our secret.
  *
  * 1. Already linked account → sign in that user.
  * 2. Existing user with the same (verified) email → link the account, then sign in.
@@ -33,6 +38,7 @@ final class AuthenticateWithSocialProvider
     {
         $providerUser = $this->fetchProviderUser($provider);
 
+        // One transaction: creating the user and linking the account succeed or fail together
         $user = DB::transaction(fn (): User => $this->findOrCreateUser($provider, $providerUser));
 
         return $this->auth->issueToken($user, $deviceName);

@@ -3,6 +3,11 @@
 // The rest of the service depends only on Envelope, Handler, Subscriber and Publisher. The broker is
 // an adapter (internal/events/redisstream today), so moving to RabbitMQ means writing
 // another adapter, not changing the projection or the HTTP API.
+//
+// This is the "ports and adapters" (hexagonal) idea: the core of the service defines the
+// interfaces it needs (the ports: Subscriber, Publisher), and each technology plugs in
+// behind them (the adapters). In Go, a type satisfies an interface just by having its
+// methods; the adapters never mention this package's interfaces to implement them.
 package events
 
 import (

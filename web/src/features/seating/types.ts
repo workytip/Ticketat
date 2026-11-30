@@ -26,6 +26,8 @@ export type AttendeeSeatMap = {
 export type SeatsChanged = { taken?: number[]; released?: number[] }
 
 /** Apply a live change to a seat map, returning a new object (for the query cache). */
+// Copies only what changed: untouched seats keep the same object, so React skips them.
+// Sets make "is this seat in the list?" a constant-time lookup for every seat.
 export function applySeatsChanged<T extends { sections: Section[] }>(map: T, { taken = [], released = [] }: SeatsChanged): T {
   const nowTaken = new Set(taken)
   const nowFree = new Set(released)

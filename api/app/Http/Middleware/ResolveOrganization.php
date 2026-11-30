@@ -41,6 +41,8 @@ final class ResolveOrganization
         $request->route()->setParameter('organization', $organization);
         $this->current->set($organization);
         setPermissionsTeamId($organization->id);
+        // Roles may have been loaded earlier in the request for no team; drop them so the
+        // next permission check reads this organization's role
         $request->user()->unsetRelation('roles')->unsetRelation('permissions');
 
         return $next($request);

@@ -12,7 +12,10 @@ use App\Services\Integration\Outbox;
  */
 final class EventObserver
 {
-    /** Fields that are in the event.changed payload. */
+    /**
+     * Fields that are in the event.changed payload (the check-in window is computed from
+     * starts_at and ends_at). A new description or cover image is not sent.
+     */
     private const SHARED = ['title', 'status', 'starts_at', 'ends_at', 'timezone'];
 
     public function __construct(private readonly Outbox $outbox) {}

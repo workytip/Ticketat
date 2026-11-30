@@ -15,7 +15,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * The attendee cancels before the event starts; the spot (and seat) is released.
+ * The attendee cancels before the event starts (POST /registrations/{reference}/cancel).
+ *
+ * What happens, in order:
+ * 1. The registration (and its guests) move to "cancelled" in one transaction. The
+ *    RegistrationObserver reacts to that change: it frees the seat and writes
+ *    registration.changed to the outbox, so the door refuses the badge.
+ * 2. If anything was paid and the refund deadline has not passed, a refund is created
+ *    (the money itself is returned later by the ProcessRefund job).
+ * 3. Everyone cancelled is emailed.
+ *
  * Cancelling an invitee also cancels their guests (they came with the invitee).
  *
  * Paid registrations are refunded automatically when cancelled before the event's
@@ -39,6 +48,7 @@ final class CancelRegistration
         $cancelled = $this->cancelWithGuests($registration);
         $paid = $this->paidAmount($cancelled);
 
+        // refundsOnCancellation(): the event has a refund deadline and it is still ahead
         $refunds = $registration->event->refundsOnCancellation() && $paid > 0
             ? $this->refunds->refundRegistrations($cancelled, Refund::REASON_ATTENDEE_CANCELLED)
             : collect();
@@ -50,7 +60,8 @@ final class CancelRegistration
     }
 
     /**
-     * Cancel the registration and its guests that still hold a spot.
+     * Cancel the registration and its guests that still hold a spot. Public because the
+     * organizer's refund flow (RefundRegistration) cancels the same way.
      *
      * @return Collection<int, Registration>
      */

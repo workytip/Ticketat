@@ -19,6 +19,18 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 
+/**
+ * Tells Laravel's service container how to build the app's services.
+ *
+ * The container builds objects for us: when a class asks for an EventBus in its
+ * constructor, Laravel looks here to know *which* EventBus to give. This is where
+ * configuration (.env) becomes concrete classes, and the only place that knows, for
+ * example, that INTEGRATION_BUS=rabbitmq means RabbitMqBus. Everything else depends on
+ * the interface (dependency injection), which is what makes the broker swappable.
+ *
+ * register() only declares bindings (nothing is built yet); boot() runs after every
+ * provider is registered, for setup that may use other services.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -33,7 +45,10 @@ class AppServiceProvider extends ServiceProvider
         // device-code screens until a feature needs them.
         Passport::ignoreRoutes();
 
-        // Integration events (ADR 0006): one adapter per broker behind one interface
+        // Integration events (ADR 0006, 0008): one adapter per broker behind one interface.
+        // singleton: built once per process and reused, so the relay keeps one connection
+        // open instead of reconnecting for every event. The closure runs only when an
+        // EventBus is first asked for, so a web request that never publishes never connects.
         $this->app->singleton(EventBus::class, fn ($app) => match (config('integration.bus')) {
             'memory' => new InMemoryBus,
             'rabbitmq' => new RabbitMqBus(new AmqpConnector(config('integration.rabbitmq.url')), config('integration.rabbitmq.exchange')),
@@ -44,6 +59,8 @@ class AppServiceProvider extends ServiceProvider
             ),
         });
 
+        // bind (not singleton): a new subscriber each time one is asked for. Only
+        // `integration:consume` asks, once, and it keeps it for the life of the process.
         $this->app->bind(EventSubscriber::class, fn ($app) => config('integration.bus') === 'rabbitmq'
             ? new RabbitMqSubscriber(
                 new AmqpConnector(config('integration.rabbitmq.url')),
@@ -107,6 +124,10 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Named rate limiters, used on routes as ->middleware('throttle:auth'). Each one says
+     * how many requests are allowed per minute, and by() says *for whom* the count is kept
+     * (per IP, per email, per device). Past the limit Laravel answers 429 Too Many Requests.
+     *
      * Register and login: 5 attempts per minute for each email + IP pair,
      * to slow down password guessing without blocking a whole network.
      */

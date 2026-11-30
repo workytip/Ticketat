@@ -37,6 +37,7 @@ final class StripeGateway implements PaymentGateway
 
     public function createCheckout(Payment $payment, array $lines): CheckoutSession
     {
+        // Stripe refuses a checkout session that expires in less than 30 minutes
         $expiresAt = CarbonImmutable::now()->addMinutes(max(30, config('payments.checkout_minutes')));
 
         $session = $this->stripe->checkout->sessions->create([
@@ -55,6 +56,8 @@ final class StripeGateway implements PaymentGateway
             'success_url' => config('payments.success_url').'?payment='.$payment->id,
             'cancel_url' => config('payments.cancel_url').'?payment='.$payment->id,
             'expires_at' => $expiresAt->timestamp,
+            // Same key for the same payment: if this request is retried after a timeout,
+            // Stripe returns the session it already created instead of a second one
         ], ['idempotency_key' => "checkout-{$payment->id}"]);
 
         return new CheckoutSession($session->id, $session->url, $expiresAt);
@@ -62,6 +65,9 @@ final class StripeGateway implements PaymentGateway
 
     public function parseWebhook(Request $request): WebhookEvent
     {
+        // Stripe signs every webhook with our endpoint's secret (the Stripe-Signature header,
+        // which also contains a timestamp so an old request cannot be replayed).
+        // constructEvent() checks it, like the HMAC check in PaymobGateway.
         try {
             $event = Webhook::constructEvent($request->getContent(), (string) $request->header('Stripe-Signature'), $this->webhookSecret);
         } catch (SignatureVerificationException|UnexpectedValueException) {

@@ -40,6 +40,7 @@ final class RegisterForEvent
             throw new RegistrationClosedException;
         }
 
+        // Lock → check → insert, all in one transaction (see RegistrationWriter for why)
         $result = DB::transaction(function () use ($event, $data, $user): array {
             $ticketType = $this->writer->lockTicketTypes([$data['ticket_type_id']])->firstOrFail();
 
@@ -49,6 +50,8 @@ final class RegisterForEvent
             return $this->writer->create($event, $ticketType, $data, $this->writer->firstStatus($ticketType), ['user_id' => $user?->id]);
         });
 
+        // After the commit. Notification::route() emails an address without a User model
+        // (most attendees have no account); the email itself is queued
         Notification::route('mail', $result['registration']->email)->notify(new RegistrationUpdated($result['registration']));
 
         return $result;

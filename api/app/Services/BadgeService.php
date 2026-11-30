@@ -21,6 +21,7 @@ final class BadgeService
      */
     public function badge(Registration $registration): array
     {
+        // loadMissing: load only the relations not already loaded (the controller may have)
         $registration->loadMissing('event.venue', 'ticketType', 'seatAssignment.seat.section', 'host');
         $event = $registration->event;
         $payload = $this->signer->sign($registration);
@@ -47,6 +48,9 @@ final class BadgeService
         ];
     }
 
+    /**
+     * The QR code as SVG (vector): sharp at any print size, and small. 240 px, margin 2.
+     */
     private function qrSvg(string $payload): string
     {
         return (new Writer(new ImageRenderer(new RendererStyle(240, 2), new SvgImageBackEnd)))->writeString($payload);

@@ -9,34 +9,44 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
 // Config is everything the service needs to start.
 type Config struct {
-	HTTPAddr    string
-	PublicKey   string
-	LogLevel    slog.Level
-	DatabaseURL string // this service's own PostgreSQL
-	RedisURL    string // where the API publishes integration events
-	Stream      string // the API's event stream
-	Group       string // this service's consumer group (shared by all its instances)
-	Consumer    string // this instance's name in the group
+	HTTPAddr       string
+	BadgeKey       string // verifies badges (the API's badge public key)
+	GatePassKey    string // verifies gate passes (the API's gate pass public key)
+	AllowedOrigins []string
+	LogLevel       slog.Level
+	DatabaseURL    string // this service's own PostgreSQL
+	RedisURL       string // where the API publishes integration events
+	Stream         string // the API's event stream
+	Group          string // this service's consumer group (shared by all its instances)
+	Consumer       string // this instance's name in the group
+	PublishStream  string // where this service publishes its own events (check-ins)
 }
 
-// Load reads the environment. The badge public key comes from BADGE_PUBLIC_KEY, or is
-// fetched once from the API (BADGE_PUBLIC_KEY_URL) at start-up; after that, badges are
-// verified without the API.
+// Load reads the environment. Each public key comes from its variable (BADGE_PUBLIC_KEY,
+// GATE_PASS_PUBLIC_KEY), or is fetched once from the API (..._URL) at start-up; after
+// that, badges and passes are verified without the API.
 func Load(ctx context.Context, client *http.Client) (Config, error) {
 	host, _ := os.Hostname()
 	cfg := Config{
 		HTTPAddr:    env("HTTP_ADDR", ":8090"),
-		PublicKey:   os.Getenv("BADGE_PUBLIC_KEY"),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		RedisURL:    os.Getenv("REDIS_URL"),
 		Stream:      env("EVENTS_STREAM", "ticketat.events"),
 		Group:       env("EVENTS_GROUP", "checkin"),
 		Consumer:    env("EVENTS_CONSUMER", host),
+		// Its own stream: the API's consumer group reads it, this service's group never does
+		PublishStream: env("PUBLISH_STREAM", "ticketat.checkin.events"),
+	}
+	for _, origin := range strings.Split(os.Getenv("ALLOWED_ORIGINS"), ",") {
+		if origin = strings.TrimSpace(origin); origin != "" {
+			cfg.AllowedOrigins = append(cfg.AllowedOrigins, strings.TrimRight(origin, "/"))
+		}
 	}
 	if cfg.DatabaseURL == "" || cfg.RedisURL == "" {
 		return Config{}, errors.New("set DATABASE_URL (this service's PostgreSQL) and REDIS_URL (the API's event stream)")
@@ -46,19 +56,28 @@ func Load(ctx context.Context, client *http.Client) (Config, error) {
 		return Config{}, fmt.Errorf("LOG_LEVEL: %w", err)
 	}
 
-	if cfg.PublicKey == "" {
-		url := os.Getenv("BADGE_PUBLIC_KEY_URL")
-		if url == "" {
-			return Config{}, errors.New("set BADGE_PUBLIC_KEY, or BADGE_PUBLIC_KEY_URL (the API's /api/v1/badges/public-key)")
-		}
-		key, err := fetchPublicKey(ctx, client, url)
-		if err != nil {
-			return Config{}, err
-		}
-		cfg.PublicKey = key
+	var err error
+	if cfg.BadgeKey, err = publicKey(ctx, client, "BADGE_PUBLIC_KEY", "/api/v1/badges/public-key"); err != nil {
+		return Config{}, err
+	}
+	if cfg.GatePassKey, err = publicKey(ctx, client, "GATE_PASS_PUBLIC_KEY", "/api/v1/gate-passes/public-key"); err != nil {
+		return Config{}, err
 	}
 
 	return cfg, nil
+}
+
+// publicKey reads NAME, or fetches it from NAME_URL (the API's endpoint at path).
+func publicKey(ctx context.Context, client *http.Client, name, path string) (string, error) {
+	if key := os.Getenv(name); key != "" {
+		return key, nil
+	}
+	url := os.Getenv(name + "_URL")
+	if url == "" {
+		return "", fmt.Errorf("set %s, or %s_URL (the API's %s)", name, name, path)
+	}
+
+	return fetchPublicKey(ctx, client, url)
 }
 
 // fetchPublicKey asks the API for its public key, retrying while the API starts

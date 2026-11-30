@@ -10,6 +10,7 @@ use App\Services\Integration\EventSubscriber;
 use App\Services\Integration\RabbitMq\AmqpConnector;
 use App\Services\Integration\Subscribers\RabbitMqSubscriber;
 use App\Services\Integration\Subscribers\RedisStreamsSubscriber;
+use App\Services\Payments\StripeGateway;
 use App\Support\CurrentOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
+use Stripe\StripeClient;
+use Workytip\EgyptPayments\PaymentsManager;
 
 /**
  * Tells Laravel's service container how to build the app's services.
@@ -86,6 +89,22 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
         $this->configurePaginationShape();
         $this->configurePassport();
+        $this->configurePaymentGateways();
+    }
+
+    /**
+     * Paymob, Kashier and the fake gateway come from workytip/laravel-egypt-payments. Stripe
+     * is Ticketat's own adapter, added to the same manager with extend(): from then on
+     * EgyptPayments::gateway('stripe') works like the others. The closure runs only when
+     * Stripe is first used.
+     */
+    private function configurePaymentGateways(): void
+    {
+        $this->app->make(PaymentsManager::class)->extend('stripe', fn () => new StripeGateway(
+            new StripeClient((string) config('payments.gateways.stripe.secret')),
+            (string) config('payments.gateways.stripe.webhook_secret'),
+            config('payments.cancel_url'),
+        ));
     }
 
     /**

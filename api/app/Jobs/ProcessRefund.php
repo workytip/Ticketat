@@ -5,11 +5,13 @@ namespace App\Jobs;
 use App\Enums\PaymentStatus;
 use App\Enums\RefundStatus;
 use App\Models\Refund;
-use App\Services\Payments\PaymentManager;
+use App\Services\Payments\PaymentGateways;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Throwable;
+use Workytip\EgyptPayments\Data\Money;
+use Workytip\EgyptPayments\Data\RefundRequest;
 
 /**
  * Asks the provider for the money back (queued by RefundService, run by `queue:work`).
@@ -21,8 +23,13 @@ use Throwable;
  * **Idempotency key, why retries are safe.** A timeout does not tell us whether the
  * provider refunded or not: the request may have succeeded and only the answer was lost.
  * Retrying blindly could refund twice. So every call sends the same key, "refund-{id}":
- * the provider remembers keys it has seen and answers a repeated one with the first
- * result instead of refunding again.
+ * a provider that supports idempotency keys (Stripe) remembers keys it has seen and answers
+ * a repeated one with the first result instead of refunding again.
+ *
+ * **Paymob and Kashier have no such key.** For them a retry after a lost answer can refund
+ * twice; the provider would refuse only once the total exceeds what was paid. That risk is
+ * accepted for now (timeouts on refunds are rare, and a failed refund is marked for a
+ * person to check); the fix is to ask the gateway's status() before retrying.
  */
 final class ProcessRefund implements ShouldQueue
 {
@@ -37,7 +44,7 @@ final class ProcessRefund implements ShouldQueue
 
     public function __construct(public Refund $refund) {}
 
-    public function handle(PaymentManager $gateways): void
+    public function handle(PaymentGateways $gateways): void
     {
         // fresh(): read the current row, not the copy serialized when the job was queued
         $refund = $this->refund->fresh(['payment']);
@@ -49,7 +56,15 @@ final class ProcessRefund implements ShouldQueue
 
         $refund->increment('attempts');
 
-        $gateways->driver($refund->payment->gateway)->refund($refund->payment, $refund->amount, "refund-{$refund->id}");
+        // Both ids are passed; each gateway uses the one it refunds by (Paymob: the
+        // transaction, Kashier: the order). The key is used by gateways that support one.
+        $gateways->gateway($refund->payment->gateway)->refund(new RefundRequest(
+            gatewayReference: $refund->payment->gateway_reference,
+            transactionId: $refund->payment->gateway_payment_id,
+            money: new Money($refund->amount, $refund->payment->currency),
+            reason: $refund->reason,
+            idempotencyKey: "refund-{$refund->id}",
+        ));
 
         // The provider said yes: record it, all together
         DB::transaction(function () use ($refund): void {

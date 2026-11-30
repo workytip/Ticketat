@@ -83,7 +83,7 @@ Route::prefix('v1')->name('v1.')->group(function () {
     Route::post('webhooks/{gateway}', [PaymentController::class, 'webhook'])->name('webhooks.payments');
 
     // Fake payment provider (local development and tests only)
-    if (config('payments.gateways.fake.enabled')) {
+    if (config('egypt-payments.gateways.fake.enabled')) {
         Route::prefix('fake-gateway/{reference}')->name('fake-gateway.')->group(function () {
             Route::get('/', [FakeGatewayController::class, 'show'])->name('show');
             Route::post('pay', [FakeGatewayController::class, 'pay'])->name('pay');

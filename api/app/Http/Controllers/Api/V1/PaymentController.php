@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Payment\HandlePaymentWebhook;
 use App\Actions\Payment\StartCheckout;
+use App\Exceptions\Payment\InvalidWebhookException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payment\CheckoutRequest;
 use App\Http\Resources\PaymentResource;
-use App\Services\Payments\PaymentManager;
+use App\Services\Payments\PaymentGateways;
 use App\Services\RegistrationAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Workytip\EgyptPayments\Exceptions\InvalidSignatureException;
 
 /**
  * Attendee checkout and provider webhooks.
@@ -46,11 +48,17 @@ final class PaymentController extends Controller
      * Provider webhooks. 404 for gateways that are not enabled, 400 for bad signatures,
      * 200 otherwise (also for duplicates, so the provider stops retrying).
      */
-    public function webhook(Request $request, string $gateway, PaymentManager $gateways, HandlePaymentWebhook $handler): JsonResponse
+    public function webhook(Request $request, string $gateway, PaymentGateways $gateways, HandlePaymentWebhook $handler): JsonResponse
     {
         abort_unless(in_array($gateway, $gateways->available(), true), 404);
 
-        $result = $handler->handle($gateway, $gateways->driver($gateway)->parseWebhook($request));
+        try {
+            $event = $gateways->gateway($gateway)->parseWebhook($request);
+        } catch (InvalidSignatureException) {
+            throw new InvalidWebhookException;
+        }
+
+        $result = $handler->handle($gateway, $event);
 
         return response()->json(['received' => true, 'result' => $result]);
     }

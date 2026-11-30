@@ -46,6 +46,29 @@ class Payment extends Model
     }
 
     /**
+     * Our id for this payment at the gateway ("ticketat-payment-42"), sent as the checkout
+     * reference. Every gateway sends it back in its webhooks: that is how a webhook finds its
+     * payment, the same way for every gateway. (The gateway_reference column is the other
+     * direction: the gateway's own id, for its dashboard and for refunds.)
+     */
+    public function checkoutReference(): string
+    {
+        return 'ticketat-payment-'.$this->id;
+    }
+
+    /**
+     * The payment a checkout reference points to (any organization: webhooks have none).
+     */
+    public static function findByCheckoutReference(?string $reference): ?self
+    {
+        if ($reference === null || ! preg_match('/^ticketat-payment-(\d+)$/', $reference, $match)) {
+            return null;
+        }
+
+        return static::withoutGlobalScopes()->find((int) $match[1]);
+    }
+
+    /**
      * @return BelongsTo<Registration, $this>
      */
     public function registration(): BelongsTo

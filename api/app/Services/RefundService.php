@@ -59,9 +59,20 @@ final class RefundService
     public function refundItems(iterable $items, string $reason, ?User $requestedBy = null): Collection
     {
         return DB::transaction(function () use ($items, $reason, $requestedBy): Collection {
-            return collect($items)
+            // The items passed in were read earlier, maybe before another request refunded
+            // them. Lock them and keep only those still unrefunded: a second request for the
+            // same items waits here, then finds none and creates no refund. Without this, two
+            // cancellations at the same moment would each create a refund for the full amount.
+            $unrefunded = PaymentItem::whereKey(collect($items)->pluck('id'))
+                ->whereNull('refund_id')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            return $unrefunded
                 ->groupBy('payment_id')
                 ->map(function (Collection $paymentItems, int $paymentId) use ($reason, $requestedBy): Refund {
+                    // The amount comes from the locked rows, never from what the caller passed
                     $refund = Refund::create([
                         'payment_id' => $paymentId,
                         'amount' => $paymentItems->sum('amount'),
@@ -70,9 +81,7 @@ final class RefundService
                         'requested_by' => $requestedBy?->id,
                     ]);
 
-                    // whereNull again in the UPDATE itself: if another request linked an item
-                    // a moment ago, it is not taken twice
-                    PaymentItem::whereKey($paymentItems->pluck('id'))->whereNull('refund_id')->update(['refund_id' => $refund->id]);
+                    PaymentItem::whereKey($paymentItems->pluck('id'))->update(['refund_id' => $refund->id]);
 
                     // afterCommit: the job is queued only once this transaction commits.
                     // Queued earlier, a fast worker could run it before the refund row

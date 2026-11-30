@@ -20,7 +20,7 @@ Check-in becomes a separate service, written in Go, that **owns check-in**:
 Messaging between the services:
 
 - **Redis Streams first**: Redis already runs in the stack, so there is no new infrastructure, and it has consumer groups, acknowledgements and replay.
-- **RabbitMQ later**, to learn exchanges, routing and dead letter queues. To make that switch an adapter change and not a rewrite:
+- **RabbitMQ later**, to learn exchanges, routing and dead letter queues (done: [ADR 0008](0008-rabbitmq-as-a-second-broker.md), as a second adapter; Redis stays the default). To make that switch an adapter change and not a rewrite:
   - Both services talk to an **event bus interface** (ports and adapters). Redis is one adapter.
   - Events use one **envelope**, independent of the broker: `id`, `type`, `version`, `occurredAt`, `payload`.
   - The API writes events to an **outbox table** in the same transaction as the change, and a relay publishes them. An event is never lost after a commit, and never sent for a rolled-back change.

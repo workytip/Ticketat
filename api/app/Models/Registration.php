@@ -135,12 +135,22 @@ class Registration extends Model
      */
     public function moveTo(RegistrationStatus $next, array $attributes = []): self
     {
-        if (! $this->status->canMoveTo($next)) {
-            throw new InvalidRegistrationTransitionException($this->status, $next);
-        }
+        DB::transaction(function () use ($next, $attributes): void {
+            // Re-read the status with the row locked. Checking $this->status (loaded earlier)
+            // is not enough under concurrency: two "cancel" requests would both see
+            // "confirmed", both pass, and both cancel and refund. With the lock, the second
+            // request waits, then reads "cancelled" and is refused.
+            $current = static::withoutGlobalScopes()->whereKey($this->getKey())->lockForUpdate()->value('status');
+            $this->status = $current instanceof RegistrationStatus ? $current : RegistrationStatus::from((string) $current);
+            $this->syncOriginalAttribute('status');
 
-        // The observer writes the outbox row (and releases seats): all of it commits together
-        DB::transaction(fn () => $this->forceFill(['status' => $next, ...$attributes])->save());
+            if (! $this->status->canMoveTo($next)) {
+                throw new InvalidRegistrationTransitionException($this->status, $next);
+            }
+
+            // The observer writes the outbox row (and releases seats): all of it commits together
+            $this->forceFill(['status' => $next, ...$attributes])->save();
+        });
 
         return $this;
     }

@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\Registration;
 use App\Services\Payments\PaymentGateways;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 use Workytip\EgyptPayments\Data\CheckoutRequest;
@@ -40,6 +41,22 @@ final class StartCheckout
      * @throws NothingToPayException when nothing is awaiting payment (already paid, expired)
      */
     public function handle(Registration $registration, string $gatewayName): Payment
+    {
+        // One checkout at a time per registration. Without this, a double click on "Pay"
+        // sends two requests that both find no open checkout and both create one, and the
+        // attendee could pay twice.
+        //
+        // A database row lock cannot cover this: the gateway is called over HTTP in the
+        // middle, and a row lock lives only as long as a transaction. Cache::lock() is an
+        // atomic lock shared by every PHP process (stored in the cache: Redis or the
+        // database table cache_locks). The second request waits for the first (up to 15 s),
+        // then finds its open checkout and returns it. The lock expires by itself after
+        // 30 s, so a crashed request cannot block the attendee forever.
+        return Cache::lock("checkout:registration:{$registration->id}", 30)
+            ->block(15, fn () => $this->start($registration, $gatewayName));
+    }
+
+    private function start(Registration $registration, string $gatewayName): Payment
     {
         $unpaid = $this->unpaid($registration);
 

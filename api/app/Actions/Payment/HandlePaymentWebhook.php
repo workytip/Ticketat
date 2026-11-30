@@ -114,6 +114,18 @@ final class HandlePaymentWebhook
 
             // A failed checkout can still succeed later (async methods), a succeeded one cannot twice.
             if (! in_array($payment->status, [PaymentStatus::Pending, PaymentStatus::Failed], true)) {
+                // The same success again (another copy of the webhook) changes nothing. But a
+                // success for *another* transaction means the customer was charged twice for
+                // one checkout. Gateways normally prevent it; if it happens, the money must go
+                // back, and that needs a person: it is logged as critical with what to refund.
+                if ($event->transactionId !== null && $payment->gateway_payment_id !== null && $event->transactionId !== $payment->gateway_payment_id) {
+                    Log::critical('Second successful charge for one payment: refund it by hand', [
+                        'payment' => $payment->id, 'gateway' => $payment->gateway,
+                        'paid_transaction' => $payment->gateway_payment_id, 'second_transaction' => $event->transactionId,
+                        'amount' => $event->money?->amount, 'currency' => $event->money?->currency,
+                    ]);
+                }
+
                 return null;
             }
 

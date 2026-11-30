@@ -17,7 +17,7 @@ abstract class TestCase extends BaseTestCase
     protected string $seeder = RolesAndPermissionsSeeder::class;
 
     /**
-     * Fresh badge signing keys for every test (never the ones in .env).
+     * Fresh badge and gate pass signing keys for every test (never the ones in .env).
      */
     protected function setUp(): void
     {
@@ -25,5 +25,7 @@ abstract class TestCase extends BaseTestCase
 
         $keys = BadgeSigner::generateKeys();
         config(['badges.secret_key' => $keys['secret'], 'badges.public_key' => $keys['public']]);
+        $passKeys = BadgeSigner::generateKeys();
+        config(['gate_passes.secret_key' => $passKeys['secret'], 'gate_passes.public_key' => $passKeys['public']]);
     }
 }

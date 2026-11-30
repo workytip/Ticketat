@@ -7,7 +7,7 @@ use App\Models\Organization;
 use App\Models\Registration;
 use App\Models\TicketType;
 use App\Models\Venue;
-use App\Services\BadgeSigner;
+use App\Services\Integration\Inbox;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 
@@ -45,11 +45,11 @@ function deviceToken(array $device, string $scope = 'badges:scan'): TestResponse
     ]);
 }
 
-function asDevice(string $token): TestResponse
+function asDevice(string $token, ?int $eventId = null): TestResponse
 {
     app('auth')->forgetGuards();
 
-    return test()->withToken($token)->postJson('/api/v1/device/check-ins', ['qr' => app(BadgeSigner::class)->sign(test()->registration)]);
+    return test()->withToken($token)->postJson('/api/v1/device/gate-pass', ['eventId' => $eventId ?? test()->event->id]);
 }
 
 describe('organizer', function () {
@@ -83,21 +83,24 @@ describe('organizer', function () {
 });
 
 describe('device flow', function () {
-    it('gets a token with client credentials and checks people in', function () {
+    it('gets a token with client credentials, then a gate pass in its own name', function () {
         $device = registerDevice();
         $token = deviceToken($device)->assertOk()->assertJsonPath('token_type', 'Bearer')->json('access_token');
 
-        asDevice($token)
-            ->assertCreated()
-            ->assertJsonPath('data.name', 'Ahmed Ali')
-            ->assertJsonPath('data.gate', 'Gate 2 tablet')
-            ->assertJsonPath('totals.checkedIn', 1);
+        $pass = asDevice($token)->assertCreated()->assertJsonPath('data.event.id', $this->event->id)->json('data.token');
 
-        $checkIn = CheckIn::sole();
-        expect($checkIn->scanner_client_id)->toBe($device['clientId'])
-            ->and($checkIn->checked_in_by)->toBeNull();
+        expect(passClaims($pass))->toMatchArray(['sub' => "device:{$device['clientId']}", 'name' => 'Gate 2 tablet', 'org' => $this->organization->id]);
+    });
 
-        app('auth')->forgetGuards();
+    it('shows the device as the scanner of the check-ins it made', function () {
+        $device = registerDevice();
+        $envelope = json_decode(file_get_contents(__DIR__.'/../../../../contracts/check-in-events-v1.json'), true)['examples'][0];
+        $envelope['payload'] = [...$envelope['payload'], 'registrationId' => $this->registration->id, 'eventId' => $this->event->id,
+            'scannedBy' => ['type' => 'device', 'id' => $device['clientId'], 'name' => 'Gate 2 tablet']];
+
+        app(Inbox::class)->handle($envelope);
+
+        expect(CheckIn::sole())->scanner_client_id->toBe($device['clientId'])->checked_in_by->toBeNull();
         $this->actingAs($this->owner)
             ->getJson("/api/v1/organizations/{$this->organization->slug}/events/{$this->event->id}/check-ins")
             ->assertJsonPath('data.recent.0.scannedBy', 'Gate 2 tablet');
@@ -122,15 +125,10 @@ describe('device flow', function () {
         deviceToken($device, 'admin')->assertStatus(400)->assertJsonPath('error', 'invalid_scope');
     });
 
-    it('cannot check people in to another organization\'s event', function () {
+    it('gets no pass for another organization\'s event', function () {
         $token = deviceToken(registerDevice())->json('access_token');
-        $otherRegistration = Registration::factory()->create();
-        app('auth')->forgetGuards();
 
-        $this->withToken($token)
-            ->postJson('/api/v1/device/check-ins', ['qr' => app(BadgeSigner::class)->sign($otherRegistration)])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'This badge is for another event.');
+        asDevice($token, Event::factory()->published()->create()->id)->assertNotFound();
     });
 
     it('stops working as soon as the device is revoked', function () {

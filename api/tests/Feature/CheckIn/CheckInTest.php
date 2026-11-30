@@ -12,6 +12,8 @@ use App\Models\TicketType;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\BadgeSigner;
+use App\Services\Integration\Inbox;
+use App\Services\Integration\PermanentEventFailure;
 use Illuminate\Support\Facades\Event as EventBus;
 
 beforeEach(function () {
@@ -22,7 +24,6 @@ beforeEach(function () {
         ->create(['starts_at' => now()->addHour(), 'ends_at' => now()->addHours(5), 'title' => 'Graduation 2026']);
     $this->ticketType = TicketType::factory()->for($this->event)->create(['name' => 'Graduate']);
     $this->registration = Registration::factory()->for($this->ticketType)->create(['name' => 'Ahmed Ali', 'access_token' => 'tok']);
-    $this->qr = app(BadgeSigner::class)->sign($this->registration);
     $this->url = "/api/v1/organizations/{$this->organization->slug}/events/{$this->event->id}/check-ins";
 });
 
@@ -58,78 +59,71 @@ describe('badges', function () {
     });
 });
 
-describe('check-in', function () {
-    it('lets a confirmed attendee in by scanning their badge and broadcasts it', function () {
-        $this->actingAs($this->staff)
-            ->postJson($this->url, ['qr' => $this->qr, 'gate' => 'Gate 2'])
-            ->assertCreated()
-            ->assertJsonPath('data.name', 'Ahmed Ali')
-            ->assertJsonPath('data.method', 'scan')
-            ->assertJsonPath('data.gate', 'Gate 2')
-            ->assertJsonPath('totals', ['checkedIn' => 1, 'expected' => 1]);
+/**
+ * attendee.checked_in as the check-in service publishes it (contracts/check-in-events-v1.json),
+ * for this test's registration.
+ *
+ * @param  array<string, mixed>  $changes
+ * @return array<string, mixed>
+ */
+function checkedInEvent(array $changes = []): array
+{
+    $contract = json_decode(file_get_contents(__DIR__.'/../../../../contracts/check-in-events-v1.json'), true);
+    $envelope = collect($contract['examples'])->firstWhere('type', Inbox::ATTENDEE_CHECKED_IN);
+    $envelope['payload'] = array_replace($envelope['payload'], [
+        'registrationId' => test()->registration->id,
+        'reference' => test()->registration->reference,
+        'eventId' => test()->event->id,
+        'organizationId' => test()->organization->id,
+        'scannedBy' => ['type' => 'member', 'id' => (string) test()->staff->id, 'name' => test()->staff->name],
+    ], $changes);
+
+    return $envelope;
+}
+
+describe('check-ins from the check-in service', function () {
+    it('records the contract example and broadcasts it with the totals', function () {
+        app(Inbox::class)->handle(checkedInEvent());
+
+        $checkIn = CheckIn::sole();
+        expect($checkIn->registration_id)->toBe($this->registration->id)
+            ->and($checkIn->gate)->toBe('Gate 2')
+            ->and($checkIn->method)->toBe('scan')
+            ->and($checkIn->checked_in_by)->toBe($this->staff->id)
+            ->and($checkIn->created_at->toIso8601ZuluString('microsecond'))->toBe('2026-12-28T15:42:10.000000Z');
 
         EventBus::assertDispatched(AttendeeCheckedIn::class, fn (AttendeeCheckedIn $e) => $e->broadcastOn()->name === "presence-check-ins.{$this->event->id}"
-            && $e->broadcastWith()['name'] === 'Ahmed Ali');
+            && $e->broadcastWith()['name'] === 'Ahmed Ali'
+            && $e->broadcastWith()['totals'] === ['checkedIn' => 1, 'expected' => 1]);
     });
 
-    it('accepts a typed reference when the badge cannot be read', function () {
-        $this->actingAs($this->staff)
-            ->postJson($this->url, ['reference' => $this->registration->reference])
-            ->assertCreated()
-            ->assertJsonPath('data.method', 'manual');
-    });
-
-    it('tells the gate when and where a badge was already used', function () {
-        $this->travelTo(now()->setTime(16, 5));
-        $this->event->update(['starts_at' => now()->addHour(), 'ends_at' => now()->addHours(5), 'timezone' => 'UTC']);
-        $this->actingAs($this->staff)->postJson($this->url, ['qr' => $this->qr, 'gate' => 'Gate 2']);
-
-        $this->actingAs($this->staff)
-            ->postJson($this->url, ['qr' => $this->qr, 'gate' => 'Gate 1'])
-            ->assertStatus(409)
-            ->assertJsonPath('message', 'Already checked in at 16:05 (Gate 2).')
-            ->assertJsonPath('checkIn.gate', 'Gate 2');
+    it('records and broadcasts an event delivered twice only once', function () {
+        app(Inbox::class)->handle(checkedInEvent());
+        app(Inbox::class)->handle(checkedInEvent());
 
         expect(CheckIn::count())->toBe(1);
+        EventBus::assertDispatchedTimes(AttendeeCheckedIn::class, 1);
     });
 
-    it('rejects forged badges and badges of other events', function () {
-        $other = Registration::factory()->create();
+    it('names nobody as the scanner when the member was removed since', function () {
+        app(Inbox::class)->handle(checkedInEvent(['scannedBy' => ['type' => 'member', 'id' => '999999', 'name' => 'Gone']]));
 
-        $this->actingAs($this->staff)->postJson($this->url, ['qr' => substr($this->qr, 0, -4).'AAAA'])
-            ->assertUnprocessable()->assertJsonPath('message', 'This is not a valid badge. It may be damaged or forged.');
-
-        $this->actingAs($this->staff)->postJson($this->url, ['qr' => app(BadgeSigner::class)->sign($other)])
-            ->assertUnprocessable()->assertJsonPath('message', 'This badge is for another event.');
+        expect(CheckIn::sole()->checked_in_by)->toBeNull();
     });
 
-    it('refuses registrations that are no longer confirmed', function () {
-        $this->registration->update(['status' => RegistrationStatus::Cancelled]);
+    it('skips check-ins of registrations it does not have, and event types it does not handle', function () {
+        app(Inbox::class)->handle(checkedInEvent(['registrationId' => 999999]));
+        app(Inbox::class)->handle([...checkedInEvent(), 'type' => 'attendee.waved']);
 
-        $this->actingAs($this->staff)
-            ->postJson($this->url, ['qr' => $this->qr])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'This registration is cancelled and cannot enter.');
+        expect(CheckIn::count())->toBe(0);
     });
 
-    it('only opens three hours before the start, until the end', function (int $hoursFromNow) {
-        $this->travel($hoursFromNow)->hours();
-
-        $this->actingAs($this->staff)
-            ->postJson($this->url, ['qr' => $this->qr])
-            ->assertUnprocessable()
-            ->assertJsonPath('message', 'Check-in is closed for this event.');
-    })->with([-3, 6]);
-
-    it('needs exactly one of qr or reference', function () {
-        $this->actingAs($this->staff)->postJson($this->url, [])->assertUnprocessable()->assertJsonValidationErrors(['qr', 'reference']);
-        $this->actingAs($this->staff)->postJson($this->url, ['qr' => $this->qr, 'reference' => 'TK-X'])->assertUnprocessable()->assertJsonValidationErrors(['qr']);
-    });
-
-    it('returns 404 for an unknown reference and for outsiders', function () {
-        $this->actingAs($this->staff)->postJson($this->url, ['reference' => 'TK-NOPE'])->assertNotFound();
-        $this->actingAs(User::factory()->create())->postJson($this->url, ['qr' => $this->qr])->assertNotFound();
-    });
+    it('sends unknown versions and incomplete events to the dead letters', function (array $envelope) {
+        expect(fn () => app(Inbox::class)->handle($envelope))->toThrow(PermanentEventFailure::class);
+    })->with([
+        'version 2' => fn () => [...checkedInEvent(), 'version' => 2],
+        'no registration' => fn () => checkedInEvent(['registrationId' => null]),
+    ]);
 });
 
 describe('dashboard', function () {

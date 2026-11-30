@@ -1,0 +1,159 @@
+{
+    "description": "Gate pass contract (EdDSA JWT, ADR 0007). The API issues them (cases with \"claims\" and valid: true must be signed to exactly this token); the check-in service accepts exactly the valid ones at time \"now\" (unix seconds). The keys were made only for these tests and sign nothing else.",
+    "secretKey": "PQhD4Jm6ibIWSdE/dMDHf8YN729ybpn0BR3TnnAxVbFRQ5Jelid6664kMbEbS+gEX2dSUFhQEHG1TBhzbPyMeA==",
+    "publicKey": "UUOSXpYneuuuJDGxG0voBF9nUlBYUBBxtUwYc2z8jHg=",
+    "cases": [
+        {
+            "name": "member pass",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.ZV9J_tC27UAzGf9gXtRtdaIg2JDC5NSG-NrYkFSRHF0jewna6cgJzrvlHpQUAj6SDbYp5cZrTbAiJk2wDwmQAQ",
+            "now": 1798470060,
+            "valid": true,
+            "claims": {
+                "iss": "ticketat-api",
+                "aud": "ticketat-checkin",
+                "sub": "member:12",
+                "name": "Omar Hassan",
+                "org": 3,
+                "event": 42,
+                "iat": 1798470000,
+                "exp": 1798484400
+            },
+            "pass": {
+                "scannerType": "member",
+                "scannerId": "12",
+                "scannerName": "Omar Hassan",
+                "organizationId": 3,
+                "eventId": 42,
+                "expiresAt": 1798484400
+            }
+        },
+        {
+            "name": "device pass, non-ASCII name",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoiZGV2aWNlOjAxOWFjMGRlLTdhM2UtN2NjMS05YjU1LTNmMGY2YzFlMmExMCIsIm5hbWUiOiLYqNmI2KfYqNipINmiIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.unu2_7nigqHUzbBcMq0dHkK2j4Pq8jvm6mK9UR6rBY9ys3CSCrXZMB6FgBze4Sfth1hFwcUUwqPMKcZjvNbAAg",
+            "now": 1798470060,
+            "valid": true,
+            "claims": {
+                "iss": "ticketat-api",
+                "aud": "ticketat-checkin",
+                "sub": "device:019ac0de-7a3e-7cc1-9b55-3f0f6c1e2a10",
+                "name": "بوابة ٢",
+                "org": 3,
+                "event": 42,
+                "iat": 1798470000,
+                "exp": 1798484400
+            },
+            "pass": {
+                "scannerType": "device",
+                "scannerId": "019ac0de-7a3e-7cc1-9b55-3f0f6c1e2a10",
+                "scannerName": "بوابة ٢",
+                "organizationId": 3,
+                "eventId": 42,
+                "expiresAt": 1798484400
+            }
+        },
+        {
+            "name": "a second before it expires",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.ZV9J_tC27UAzGf9gXtRtdaIg2JDC5NSG-NrYkFSRHF0jewna6cgJzrvlHpQUAj6SDbYp5cZrTbAiJk2wDwmQAQ",
+            "now": 1798484399,
+            "valid": true,
+            "claims": {
+                "iss": "ticketat-api",
+                "aud": "ticketat-checkin",
+                "sub": "member:12",
+                "name": "Omar Hassan",
+                "org": 3,
+                "event": 42,
+                "iat": 1798470000,
+                "exp": 1798484400
+            },
+            "pass": {
+                "scannerType": "member",
+                "scannerId": "12",
+                "scannerName": "Omar Hassan",
+                "organizationId": 3,
+                "eventId": 42,
+                "expiresAt": 1798484400
+            }
+        },
+        {
+            "name": "expired",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.ZV9J_tC27UAzGf9gXtRtdaIg2JDC5NSG-NrYkFSRHF0jewna6cgJzrvlHpQUAj6SDbYp5cZrTbAiJk2wDwmQAQ",
+            "now": 1798484400,
+            "valid": false
+        },
+        {
+            "name": "for another service (aud)",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJhbm90aGVyLXNlcnZpY2UiLCJzdWIiOiJtZW1iZXI6MTIiLCJuYW1lIjoiT21hciBIYXNzYW4iLCJvcmciOjMsImV2ZW50Ijo0MiwiaWF0IjoxNzk4NDcwMDAwLCJleHAiOjE3OTg0ODQ0MDB9.e7NCft8PxFtjEuTxMUZutXIae4enCnBqrbKr3vubS33FvQ8siL8jQHx-0gAO-ltst2W4XeGUo31Vd3RoA99ZCA",
+            "now": 1798470060,
+            "valid": false,
+            "claims": {
+                "iss": "ticketat-api",
+                "aud": "another-service",
+                "sub": "member:12",
+                "name": "Omar Hassan",
+                "org": 3,
+                "event": 42,
+                "iat": 1798470000,
+                "exp": 1798484400
+            }
+        },
+        {
+            "name": "from another issuer",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzb21lb25lLWVsc2UiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.vfdb0b3VZ4JBM487NCyHBiuA3xD75BITDuA_9QnlVahN2SgPMCy66pUaAPTtvdmoqN3i4QF1CU8HIMEfBGnsBA",
+            "now": 1798470060,
+            "valid": false,
+            "claims": {
+                "iss": "someone-else",
+                "aud": "ticketat-checkin",
+                "sub": "member:12",
+                "name": "Omar Hassan",
+                "org": 3,
+                "event": 42,
+                "iat": 1798470000,
+                "exp": 1798484400
+            }
+        },
+        {
+            "name": "event changed, signature kept",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDMsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.ZV9J_tC27UAzGf9gXtRtdaIg2JDC5NSG-NrYkFSRHF0jewna6cgJzrvlHpQUAj6SDbYp5cZrTbAiJk2wDwmQAQ",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "signed with another key",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.GA3Wk2LO9z057N75TFOq5iurOA4pO8tGsLrEHgjFcua1jF2TAJNg4m0w9Pn5kcNa6CsTSoHBS84YnbNEjJpDAg",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "alg none",
+            "token": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "alg HS256 with the public key as secret",
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwic3ViIjoibWVtYmVyOjEyIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.oqyQECwAZ5-GijQJwMsIOHlBayokry8K_6M5wC93gAo",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "no subject",
+            "token": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0aWNrZXRhdC1hcGkiLCJhdWQiOiJ0aWNrZXRhdC1jaGVja2luIiwibmFtZSI6Ik9tYXIgSGFzc2FuIiwib3JnIjozLCJldmVudCI6NDIsImlhdCI6MTc5ODQ3MDAwMCwiZXhwIjoxNzk4NDg0NDAwfQ.8U95GKMh5Pw2d8SsfSvJ_bqsVHOGKwS-BqlcTsLmkhKuB-_DSFDnqIK7SpvqCJjOy9iCACBL_6qT5Toshbg1Dw",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "not a JWT",
+            "token": "TK1.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs",
+            "now": 1798470060,
+            "valid": false
+        },
+        {
+            "name": "empty",
+            "token": "",
+            "now": 1798470060,
+            "valid": false
+        }
+    ]
+}

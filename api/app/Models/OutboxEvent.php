@@ -22,6 +22,10 @@ use Illuminate\Support\Carbon;
  */
 class OutboxEvent extends Model
 {
+    /**
+     * MassPrunable: `php artisan model:prune` (scheduled daily in routes/console.php)
+     * deletes the rows prunable() selects, in one DELETE query per chunk.
+     */
     use MassPrunable;
 
     public $timestamps = false;
@@ -60,6 +64,7 @@ class OutboxEvent extends Model
             'type' => $this->type,
             'version' => $this->version,
             'sequence' => $this->id,
+            // ISO 8601 with microseconds and offset: 2026-12-28T15:42:10.123456+00:00
             'occurredAt' => $this->occurred_at->format('Y-m-d\TH:i:s.uP'),
             'payload' => $this->payload,
         ];

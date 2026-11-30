@@ -10,7 +10,14 @@ use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 
 /**
- * Scanner devices are Passport clients (client credentials grant) owned by an organization.
+ * Scanner devices are Passport clients (client credentials grant) owned by an organization
+ * (ADR 0005, docs/api/scanner-devices.md).
+ *
+ * OAuth2 "client credentials" is the login for machines, not people: a device gets a
+ * client id and a client secret once (from the organizer), and trades them at
+ * POST /api/oauth/token for a short-lived access token. No user, no password, nothing to
+ * type at the gate; revoking the client cuts the device off without touching anyone's
+ * account.
  */
 final class ScannerDeviceService
 {
@@ -29,6 +36,8 @@ final class ScannerDeviceService
 
     /**
      * The plain secret is only available on the returned instance ($client->plainSecret).
+     * Passport stores it hashed, like a password: it is shown to the organizer once, and
+     * a lost secret means registering the device again.
      */
     public function create(Organization $organization, string $name): Client
     {

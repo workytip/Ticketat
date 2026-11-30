@@ -21,6 +21,7 @@ use Throwable;
  */
 final class RedisStreamsSubscriber implements EventSubscriber
 {
+    /** When pending messages were last checked (microtime), so it happens every claimIdleMs / 2. */
     private float $lastRetry = 0;
 
     public function __construct(
@@ -45,6 +46,9 @@ final class RedisStreamsSubscriber implements EventSubscriber
                 $this->lastRetry = microtime(true);
             }
 
+            // XREADGROUP: up to $batch entries never given to anyone in this group (">"),
+            // waiting up to $blockMs for new ones instead of polling in a tight loop. Each
+            // entry read becomes "pending" for this consumer until it is acknowledged.
             $read = $this->client()->xReadGroup($this->group, $this->consumer, [$this->stream => '>'], $this->batch, $this->blockMs);
 
             foreach (is_array($read) ? ($read[$this->stream] ?? []) : [] as $id => $fields) {
@@ -54,12 +58,15 @@ final class RedisStreamsSubscriber implements EventSubscriber
     }
 
     /**
-     * Messages read but not acknowledged for longer than claimIdleMs.
+     * Messages read but not acknowledged for longer than claimIdleMs: their handler failed,
+     * or the consumer that read them died. XPENDING lists them with how long they have been
+     * idle and how many times they were delivered; XCLAIM takes one over for this consumer.
      */
     private function retryPending(callable $handle): void
     {
         $pending = $this->client()->xPending($this->stream, $this->group, '-', '+', $this->batch);
 
+        // Each row: [id, consumer, idle ms, delivery count] (the consumer is not needed)
         foreach (is_array($pending) ? $pending : [] as [$id, , $idleMs, $deliveries]) {
             if ($idleMs < $this->claimIdleMs) {
                 continue;
@@ -80,7 +87,10 @@ final class RedisStreamsSubscriber implements EventSubscriber
     }
 
     /**
-     * @param  array<string, string>  $fields
+     * One entry: run the handler, then acknowledge (done), dead-letter (never going to
+     * work) or leave it pending (try again later).
+     *
+     * @param  array<string, string>  $fields  the entry's fields; "envelope" is the JSON
      */
     private function process(callable $handle, string $id, array $fields): void
     {
@@ -102,10 +112,14 @@ final class RedisStreamsSubscriber implements EventSubscriber
             return;
         }
 
+        // XACK: remove it from the pending list; it will not be delivered again
         $this->client()->xAck($this->stream, $this->group, [$id]);
     }
 
     /**
+     * Gives up on an entry: copies it to the dead letter stream with the reason, then
+     * acknowledges it. Read them with: redis-cli XRANGE ticketat.checkin.events.dead - +
+     *
      * @param  array<string, string>  $fields
      */
     private function deadLetter(string $id, array $fields, string $reason): void
@@ -127,6 +141,8 @@ final class RedisStreamsSubscriber implements EventSubscriber
      */
     private function createGroup(): void
     {
+        // The last argument (MKSTREAM) creates the stream too if nobody published yet.
+        // phpredis returns false (it does not throw) when the group exists; clear that error
         $this->client()->xGroup('CREATE', $this->stream, $this->group, '0', true);
         $this->client()->clearLastError();
     }

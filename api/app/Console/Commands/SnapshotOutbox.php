@@ -21,6 +21,7 @@ final class SnapshotOutbox extends Command
 
     public function handle(Outbox $outbox): int
     {
+        // Every organization (a platform job), or one event with --event
         $events = Event::withoutGlobalScopes()->when($this->option('event'), fn ($q, $id) => $q->whereKey($id))->orderBy('id')->get();
         $registrations = 0;
 
@@ -28,7 +29,9 @@ final class SnapshotOutbox extends Command
             DB::transaction(fn () => $outbox->eventChanged($event));
 
             Registration::withoutGlobalScopes()->where('event_id', $event->id)->orderBy('id')
+                // Everything the payload needs, loaded for 500 at a time (not one query per row)
                 ->with(['event', 'ticketType', 'host', 'seatAssignment.seat.section'])
+                // A transaction per chunk: a huge event never holds one giant transaction
                 ->chunkById(500, function ($chunk) use ($outbox, &$registrations) {
                     DB::transaction(fn () => $chunk->each(fn (Registration $registration) => $outbox->registrationChanged($registration)));
                     $registrations += $chunk->count();

@@ -10,7 +10,7 @@ Open-source live event ticketing platform with a real-time seat map.
 - **web/**: React 19, TypeScript, Vite, TanStack Query, Tailwind, Arabic + English (RTL). See [web/README.md](web/README.md)
 - **checkin/**: Go check-in service: verifies badges offline and records check-ins, so the door works while the API is down. See [checkin/README.md](checkin/README.md) and [ADR 0006](docs/decisions/0006-check-in-as-a-go-service.md)
 - **contracts/**: formats shared between services, tested on both sides
-- MySQL 8.4, Redis 7
+- MySQL 8.4, Redis 7 (cache, queues, events between services); RabbitMQ 4 as an optional event broker ([ADR 0008](docs/decisions/0008-rabbitmq-as-a-second-broker.md))
 
 ## Run with Docker
 
@@ -26,11 +26,12 @@ docker-compose exec api php artisan passport:keys # OAuth keys for scanner devic
 - Web: http://localhost:5173
 - WebSocket (Reverb): ws://localhost:8080
 - Check-in service (Go): http://localhost:8090
+- Events between the services go through Redis Streams. To use RabbitMQ instead: `BROKER=rabbitmq docker-compose --profile rabbitmq up -d` (management UI on http://localhost:15672)
 - Also started: queue worker (emails, broadcasts), scheduler (expires unpaid registrations), outbox relay and integration consumer (events between the API and the check-in service)
 
 ## Run locally (without Docker)
 
-Requires PHP 8.3, Composer and Node 24.
+Requires PHP 8.3 (with the sockets extension), Composer and Node 24.
 
 ```bash
 # API
@@ -65,7 +66,8 @@ cd api && vendor/bin/pest
 cd web && npm test && npm run lint && npm run build
 cd checkin && go vet ./... && go test -race ./...
 # Go integration tests use a real PostgreSQL and Redis when these are set (CI sets them):
-#   TEST_DATABASE_URL=postgres://checkin:secret@localhost:5433/checkin?sslmode=disable TEST_REDIS_URL=redis://localhost:6379/15
+#   TEST_DATABASE_URL=postgres://checkin:secret@localhost:5433/checkin?sslmode=disable TEST_REDIS_URL=redis://localhost:6379/15 TEST_AMQP_URL=amqp://guest:guest@localhost:5672/
+# The API's RabbitMQ tests run when RabbitMQ is reachable at AMQP_URL (default localhost)
 ```
 
 ## License

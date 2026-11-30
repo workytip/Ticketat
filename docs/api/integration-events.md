@@ -18,7 +18,7 @@ change + outbox row ──(same transaction)──▶ outbox_events ──outbox
 - **Transactional outbox:** the event is written to `outbox_events` in the same database transaction as the change. A committed change always has its event; a rolled-back change never does (for example a seat that was taken at the same moment: `409`, nothing recorded).
 - **Relay:** `php artisan outbox:relay` (a long-running process, `outbox` in docker-compose) publishes unpublished rows oldest first. If the broker refuses one, it stops there, keeps the order, and retries. Database or broker errors never stop the process.
 - **At least once:** an event is marked published only after the broker accepted it. After a crash it can be published again, so **consumers must ignore duplicates** (see below).
-- **Broker:** Redis Streams, stream `ticketat.events` (no key prefix), trimmed to about 100,000 entries. The broker is an adapter (`App\Services\Integration\EventBus`); the envelope does not depend on it.
+- **Broker:** Redis Streams by default, stream `ticketat.events` (no key prefix), trimmed to about 100,000 entries. Or RabbitMQ (see [Brokers](#brokers)). The broker is an adapter (`App\Services\Integration\EventBus`); the envelope does not depend on it.
 
 ## Envelope
 
@@ -126,12 +126,32 @@ Each stream has a contract with one example of each type, and each side tests it
 
 `php artisan integration:consume` (always running, `integration` in docker-compose) reads `ticketat.checkin.events` with the consumer group `api`, and hands each event to `App\Services\Integration\Inbox`:
 
-- **Acknowledged after it is handled.** A failure (database down) leaves it pending; it is claimed again after 30 seconds, by this consumer or another one of the group.
-- **Dead letters** (`ticketat.checkin.events.dead`, with the reason) after 5 attempts, or at once for a version the API does not know or an unreadable entry, so one bad event never blocks the others.
+- **Acknowledged after it is handled.** A failure (database down) is delivered again after 30 seconds, to this consumer or another one of the group.
+- **Dead letters** (with the reason) after 5 attempts, or at once for a version the API does not know or an unreadable entry, so one bad event never blocks the others.
 - **Types the API does not handle are acknowledged and skipped**, so the check-in service can add types freely.
 - `attendee.checked_in` → `RecordCheckIn`: writes the API's copy in `check_ins` (unique per registration, so a repeat does nothing) and broadcasts `attendee.checked-in` on the [live dashboard](check-in.md#live-dashboard).
 
-The consumer is an adapter of `App\Services\Integration\EventSubscriber` (`Subscribers/RedisStreamsSubscriber.php`), like the publisher.
+The consumer is an adapter of `App\Services\Integration\EventSubscriber` (`Subscribers/RedisStreamsSubscriber.php` or `RabbitMqSubscriber.php`), like the publisher.
+
+## Brokers
+
+Both services must use the same broker: `INTEGRATION_BUS` in the API, `BROKER` in the check-in service. With docker-compose, `BROKER=rabbitmq docker-compose --profile rabbitmq up` switches every service at once.
+
+| | Redis Streams (default) | RabbitMQ ([ADR 0008](../decisions/0008-rabbitmq-as-a-second-broker.md)) |
+|---|---|---|
+| Where a producer publishes | stream `ticketat.events` / `ticketat.checkin.events` | topic exchange of the same name, routing key = event type |
+| A consumer's place | consumer group `checkin` / `api` | quorum queue `checkin` / `api`, bound to `registration.*` + `event.*` / `attendee.*` |
+| Published when | `XADD` returned an id | the broker confirmed it (publisher confirms) |
+| Retry after a failure | pending, claimed again after 30 s (`XPENDING`, `XCLAIM`) | rejected to `{queue}.retry`, back after 30 s (TTL + dead letter exchange); attempts from `x-death` |
+| Dead letters | stream `{stream}.dead`, field `reason` | queue `{queue}.dead`, header `x-reason` |
+| Nobody listening yet | kept in the stream | kept in `ticketat.unrouted` (alternate exchange) |
+| A new consumer, or rebuilding | a new group reads the whole stream | `php artisan outbox:snapshot` (a queue has no history) |
+| Lag in the check-in service's `/ready` | unread + pending | messages in its queue and retry queue |
+| Memory | Redis already runs | about 110 MB more (or a hosted plan) |
+
+**Switching:** let consumers finish (`lag` 0) before switching, or switch and run `php artisan outbox:snapshot`. Waiting messages do not move between brokers.
+
+Look at RabbitMQ in the management UI (`http://localhost:15672`, guest / guest, with the `rabbitmq` profile): queues, rates, and dead letters with their `x-reason`.
 
 ## Operating it
 
@@ -142,17 +162,19 @@ The consumer is an adapter of `App\Services\Integration\EventSubscriber` (`Subsc
 | `php artisan model:prune --model="App\Models\OutboxEvent"` | Daily (scheduler): deletes published rows older than `INTEGRATION_KEEP_DAYS` (7). |
 | `php artisan integration:consume` | Always running (`integration` in docker-compose): receives check-ins. |
 
-Unpublished rows with `last_error` show what the broker refused. Consumers put events they cannot process in `ticketat.events.dead` with the reason (see [checkin/README.md](../../checkin/README.md#events)).
+Unpublished rows with `last_error` show what the broker refused. Consumers put events they cannot process in their dead letters with the reason (see [checkin/README.md](../../checkin/README.md#events)).
 
 | Variable | Default | |
 |---|---|---|
-| `INTEGRATION_BUS` | `redis` | `redis`, or `memory` (tests, no broker) |
-| `INTEGRATION_STREAM` | `ticketat.events` | Stream name |
+| `INTEGRATION_BUS` | `redis` | `redis`, `rabbitmq`, or `memory` (tests, no broker) |
+| `INTEGRATION_STREAM` | `ticketat.events` | Stream name (RabbitMQ: exchange name) |
 | `INTEGRATION_STREAM_MAX_LENGTH` | `100000` | Approximate trimming |
 | `INTEGRATION_KEEP_DAYS` | `7` | Days published rows are kept |
-| `INTEGRATION_CONSUME_STREAM` | `ticketat.checkin.events` | Stream the API reads |
-| `INTEGRATION_CONSUME_GROUP` | `api` | The API's consumer group (shared by all its instances) |
-| `INTEGRATION_CONSUMER` | host name | This instance's name in the group |
+| `INTEGRATION_CONSUME_STREAM` | `ticketat.checkin.events` | Stream the API reads (RabbitMQ: exchange) |
+| `INTEGRATION_CONSUME_GROUP` | `api` | The API's consumer group, shared by all its instances (RabbitMQ: queue) |
+| `INTEGRATION_CONSUMER` | host name | This instance's name in the group (Redis only) |
+| `AMQP_URL` | `amqp://guest:guest@localhost:5672/%2f` | RabbitMQ only. `amqps://` for TLS (CloudAMQP) |
+| `INTEGRATION_RETRY_AFTER_MS` | `30000` | RabbitMQ only: how long a failed event waits before it is delivered again |
 
 ## Code map
 
@@ -160,9 +182,10 @@ Unpublished rows with `last_error` show what the broker refused. Consumers put e
 |---|---|
 | Recording (payloads) | `app/Services/Integration/Outbox.php` |
 | When registrations and events are recorded | `app/Observers/RegistrationObserver.php`, `EventObserver.php`, `app/Services/SeatingService.php` |
-| Broker interface and adapters | `app/Services/Integration/EventBus.php`, `Buses/RedisStreamsBus.php`, `Buses/InMemoryBus.php` |
+| Broker interface and adapters | `app/Services/Integration/EventBus.php`, `Buses/RedisStreamsBus.php`, `Buses/RabbitMqBus.php`, `Buses/InMemoryBus.php` |
+| RabbitMQ connection and topology | `app/Services/Integration/RabbitMq/AmqpConnector.php`, `Topology.php` (same as `checkin/internal/events/rabbitmq/topology.go`) |
 | Relay, snapshot | `app/Console/Commands/RelayOutbox.php`, `SnapshotOutbox.php` |
-| Receiving | `app/Console/Commands/ConsumeIntegrationEvents.php`, `app/Services/Integration/Inbox.php`, `EventSubscriber.php`, `Subscribers/RedisStreamsSubscriber.php`, `Handlers/RecordCheckIn.php` |
-| The check-in service's side | `checkin/internal/store/checkins.go` (outbox), `checkin/internal/outbox` (relay), `checkin/internal/events/redisstream` |
+| Receiving | `app/Console/Commands/ConsumeIntegrationEvents.php`, `app/Services/Integration/Inbox.php`, `EventSubscriber.php`, `Subscribers/RedisStreamsSubscriber.php`, `Subscribers/RabbitMqSubscriber.php`, `Handlers/RecordCheckIn.php` |
+| The check-in service's side | `checkin/internal/store/checkins.go` (outbox), `checkin/internal/outbox` (relay), `checkin/internal/events/redisstream`, `checkin/internal/events/rabbitmq` |
 | Table | `database/migrations/*_create_outbox_events_table.php` |
 | Tests | `tests/Feature/Integration/*` |

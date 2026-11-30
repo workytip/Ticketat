@@ -21,11 +21,13 @@ type Config struct {
 	AllowedOrigins []string
 	LogLevel       slog.Level
 	DatabaseURL    string // this service's own PostgreSQL
-	RedisURL       string // where the API publishes integration events
-	Stream         string // the API's event stream
-	Group          string // this service's consumer group (shared by all its instances)
+	Broker         string // "redis" (default) or "rabbitmq", the same as the API's INTEGRATION_BUS
+	RedisURL       string // where the API publishes integration events (Redis)
+	AMQPURL        string // where the API publishes integration events (RabbitMQ)
+	Stream         string // the API's event stream (RabbitMQ: its exchange)
+	Group          string // this service's consumer group, shared by all its instances (RabbitMQ: its queue)
 	Consumer       string // this instance's name in the group
-	PublishStream  string // where this service publishes its own events (check-ins)
+	PublishStream  string // where this service publishes its own events, check-ins (RabbitMQ: its exchange)
 }
 
 // Load reads the environment. Each public key comes from its variable (BADGE_PUBLIC_KEY,
@@ -36,7 +38,9 @@ func Load(ctx context.Context, client *http.Client) (Config, error) {
 	cfg := Config{
 		HTTPAddr:    env("HTTP_ADDR", ":8090"),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
+		Broker:      env("BROKER", "redis"),
 		RedisURL:    os.Getenv("REDIS_URL"),
+		AMQPURL:     os.Getenv("AMQP_URL"),
 		Stream:      env("EVENTS_STREAM", "ticketat.events"),
 		Group:       env("EVENTS_GROUP", "checkin"),
 		Consumer:    env("EVENTS_CONSUMER", host),
@@ -48,8 +52,16 @@ func Load(ctx context.Context, client *http.Client) (Config, error) {
 			cfg.AllowedOrigins = append(cfg.AllowedOrigins, strings.TrimRight(origin, "/"))
 		}
 	}
-	if cfg.DatabaseURL == "" || cfg.RedisURL == "" {
-		return Config{}, errors.New("set DATABASE_URL (this service's PostgreSQL) and REDIS_URL (the API's event stream)")
+	if cfg.DatabaseURL == "" {
+		return Config{}, errors.New("set DATABASE_URL (this service's PostgreSQL)")
+	}
+	switch {
+	case cfg.Broker == "redis" && cfg.RedisURL == "":
+		return Config{}, errors.New("set REDIS_URL (the API's event stream), or BROKER=rabbitmq and AMQP_URL")
+	case cfg.Broker == "rabbitmq" && cfg.AMQPURL == "":
+		return Config{}, errors.New("BROKER=rabbitmq needs AMQP_URL (amqp://user:password@host:5672/vhost)")
+	case cfg.Broker != "redis" && cfg.Broker != "rabbitmq":
+		return Config{}, fmt.Errorf("BROKER must be redis or rabbitmq, not %q", cfg.Broker)
 	}
 
 	if err := cfg.LogLevel.UnmarshalText([]byte(env("LOG_LEVEL", "info"))); err != nil {

@@ -28,16 +28,18 @@ go run ./cmd/checkin
 | Variable | Default | Meaning |
 |---|---|---|
 | `DATABASE_URL` | | This service's PostgreSQL. Migrations run at start-up. |
-| `REDIS_URL` | | Where the API publishes events. |
+| `BROKER` | `redis` | `redis` or `rabbitmq` ([ADR 0008](../docs/decisions/0008-rabbitmq-as-a-second-broker.md)); the same as the API's `INTEGRATION_BUS`. |
+| `REDIS_URL` | | Where the API publishes events (`BROKER=redis`). |
+| `AMQP_URL` | | RabbitMQ (`BROKER=rabbitmq`), e.g. `amqp://guest:guest@localhost:5672/`, or `amqps://` for TLS. |
 | `BADGE_PUBLIC_KEY` | | The badge public key (base64), as in `api/.env`. |
 | `BADGE_PUBLIC_KEY_URL` | | Used when `BADGE_PUBLIC_KEY` is empty: fetched once at start-up, retried for about a minute while the API starts. |
 | `GATE_PASS_PUBLIC_KEY` | | The gate pass public key (base64), as in `api/.env`. |
 | `GATE_PASS_PUBLIC_KEY_URL` | | Used when `GATE_PASS_PUBLIC_KEY` is empty, like the badge key. |
 | `ALLOWED_ORIGINS` | | Comma-separated origins allowed to call from a browser (the web app), or `*`. |
-| `EVENTS_STREAM` | `ticketat.events` | The API's stream. |
-| `EVENTS_GROUP` | `checkin` | Consumer group: all instances share it, so each event is handled once. A new group name replays the whole stream. |
-| `EVENTS_CONSUMER` | host name | This instance's name in the group. |
-| `PUBLISH_STREAM` | `ticketat.checkin.events` | Where this service publishes `attendee.checked_in`. |
+| `EVENTS_STREAM` | `ticketat.events` | The API's stream (RabbitMQ: exchange). |
+| `EVENTS_GROUP` | `checkin` | Consumer group (RabbitMQ: queue): all instances share it, so each event is handled once. On Redis, a new group name replays the whole stream. |
+| `EVENTS_CONSUMER` | host name | This instance's name in the group (Redis only). |
+| `PUBLISH_STREAM` | `ticketat.checkin.events` | Where this service publishes `attendee.checked_in` (RabbitMQ: exchange). |
 | `HTTP_ADDR` | `:8090` | Listen address. |
 | `LOG_LEVEL` | `info` | JSON logs; QR codes and contact details are never logged. |
 
@@ -91,9 +93,11 @@ Only "is this a real badge?": `200 {"data": {"reference", "eventId"}}` or `422`.
 
 ## Events
 
+Redis Streams by default, or RabbitMQ with `BROKER=rabbitmq` (`internal/events/rabbitmq`): same guarantees, built with the broker's own tools (a retry queue with TTL and a dead letter exchange, `checkin.dead`, publisher confirms). See [Brokers](../docs/api/integration-events.md#brokers).
+
 ### Received
 
-The service reads `ticketat.events` with the consumer group `checkin` (`internal/events/redisstream`):
+On Redis, the service reads `ticketat.events` with the consumer group `checkin` (`internal/events/redisstream`):
 
 - An event is **acknowledged only after** it was stored. One that fails stays pending and is **retried** after 30 seconds, by this or another instance (an instance that crashed mid-event loses nothing).
 - After **5 failed deliveries**, or when it can never succeed (unknown version, unreadable), it goes to **`ticketat.events.dead`** with the reason, and the events behind it continue.
@@ -111,7 +115,7 @@ Look at dead letters with `redis-cli XRANGE ticketat.events.dead - +`.
 - woken by each check-in (no waiting for the next poll), polled every second otherwise, flushed on shutdown;
 - published rows are deleted after 7 days.
 
-The API reads it with `php artisan integration:consume`. The brokers are behind `events.Subscriber` and `events.Publisher`: moving to RabbitMQ means two adapters and two lines in `main.go`.
+The API reads it with `php artisan integration:consume`. The brokers are behind `events.Subscriber` and `events.Publisher`; `connectBroker` in `main.go` is the only place that knows which one runs.
 
 ## Contracts
 
@@ -135,7 +139,8 @@ On a laptop (8 cores), everything on the same machine:
 | Check-in | about 15 to 30 ms per scan over HTTP; 500 people through 20 gates in 1.3 s, all `201` |
 | Check-in → dashboard | the live dashboard (API consumer + Reverb) received it **58 to 81 ms** after the service answered the scanner |
 | Same badge at 10 gates at once | 1 × `201`, 9 × `409` |
-| Memory, image | about 11 MB; 17.1 MB image (static binary on distroless, non-root, time zones included) |
+| Memory, image | about 11 MB; 17.6 MB image (static binary on distroless, non-root, time zones included) |
+| On RabbitMQ | the same end-to-end run: dashboard 71–75 ms after the scan, 10 gates → 1 × `201`, 9 × `409`, 500 people through 20 gates in 1.4 s, all 505 check-ins and broadcasts at the API |
 
 Verified: the service stopped while someone registered and caught up when it restarted; a new consumer group rebuilt the database from the stream; a re-sent snapshot of 1,002 registrations left exactly 1,002 rows. With the API (server and consumer) stopped, check-ins kept working, from curl and from the web scanner in a browser; the dashboard had them all once the API was back.
 
@@ -149,6 +154,7 @@ internal/gatepass/           gate pass (EdDSA JWT) verification (standard librar
 internal/config/             environment variables, fetching the public keys
 internal/events/             the envelope, the Subscriber and Publisher ports, attendee.checked_in
 internal/events/redisstream/ Redis Streams adapters: consumer group, retries, dead letters, lag; publisher
+internal/events/rabbitmq/    RabbitMQ adapters: topology, retry queue (TTL), dead letters, confirms, lag
 internal/httpapi/            routes, JSON, messages (en, ar), CORS
 internal/outbox/             relay: publishes the outbox, woken by check-ins
 internal/projection/         applies events to the store
@@ -160,7 +166,8 @@ internal/store/              PostgreSQL: embedded migrations, upserts by sequenc
 ```bash
 gofmt -l . && go vet ./... && go test -race ./...
 
-# Also against a real PostgreSQL and Redis (skipped when not set; CI sets them)
+# Also against a real PostgreSQL, Redis and RabbitMQ (skipped when not set; CI sets them)
 TEST_DATABASE_URL=postgres://checkin:secret@localhost:5433/checkin?sslmode=disable \
-TEST_REDIS_URL=redis://localhost:6379/15 go test -race ./...
+TEST_REDIS_URL=redis://localhost:6379/15 \
+TEST_AMQP_URL=amqp://guest:guest@localhost:5672/ go test -race ./...
 ```

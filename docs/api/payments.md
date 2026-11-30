@@ -17,9 +17,12 @@ Paid registrations (`awaiting_payment`) are paid on the **provider's hosted chec
 |---|---|---|
 | `fake` | Local development and tests (default) | Nothing |
 | `stripe` | Real card payments (test mode while developing) | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` |
-| `paymob` | Card and wallet payments in Egypt | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_IDS` |
+| `paymob` | Card and wallet payments in Egypt | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_IDS` (`PAYMOB_API_KEY` for status checks) |
+| `kashier` | Card and wallet payments in Egypt | `KASHIER_MERCHANT_ID`, `KASHIER_SECRET_KEY`, `KASHIER_API_KEY`, `KASHIER_MODE` |
 
-Every gateway implements the same `PaymentGateway` interface (Strategy pattern), and `PaymentManager` picks one by name. Checkout, webhook and refund code never mention a specific provider: Paymob was added as one new class. See [ADR 0003](../decisions/0003-payments-through-a-gateway-interface.md).
+Paymob, Kashier and the fake gateway come from Ticketat's open-source package [`workytip/laravel-egypt-payments`](https://github.com/workytip/laravel-egypt-payments) ([ADR 0009](../decisions/0009-payment-gateways-as-a-package.md)); Stripe is Ticketat's own adapter, registered on the same manager. Every gateway implements the package's `Gateway` interface (Strategy pattern), and `App\Services\Payments\PaymentGateways` picks one by name. Checkout, webhook and refund code never mention a specific provider. See [ADR 0003](../decisions/0003-payments-through-a-gateway-interface.md).
+
+Every checkout is sent with our reference, `ticketat-payment-{id}`; every gateway sends it back in its webhooks, and that is how a webhook finds its payment.
 
 ## Flow
 
@@ -62,7 +65,8 @@ The payment becomes `partially_refunded` or `refunded` accordingly.
 
 `POST /api/v1/webhooks/{gateway}`
 
-- **Authenticity:** the provider's signature is verified (Stripe: `Stripe-Signature`; fake: HMAC with `APP_KEY`). Invalid → `400`.
+- **Authenticity:** the provider's signature is verified (Stripe: `Stripe-Signature`; Paymob: `hmac`; Kashier: `x-kashier-signature`; fake: HMAC with `APP_KEY`). Invalid → `400`.
+- **Amount:** a correctly signed success for another amount than the payment's is ignored (and logged): the signature proves who sent it, not that it pays for this checkout.
 - **Idempotency:** every event is stored in `payment_events` with a unique `(gateway, gateway_event_id)`. Providers retry deliveries; a retried event returns `200` with `"result": "duplicate"` and does nothing.
 - A succeeded payment receiving another success returns `"result": "ignored"`.
 - Gateways that are not configured return `404`.
@@ -84,11 +88,16 @@ The payment becomes `partially_refunded` or `refunded` accordingly.
 
 Paymob calls `POST /api/v1/webhooks/paymob?hmac=...` (set this URL as the transaction processed callback, or it is sent per checkout as `notification_url`).
 
-- **HMAC:** SHA-512 with the account **HMAC secret** over these fields of `obj`, concatenated in this exact order (Paymob docs, *HMAC Transaction Callback*, checked 2026-11-29): `amount_cents, created_at, currency, error_occured, has_parent_transaction, id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success`. Booleans are `true`/`false`. A test checks the concatenation against the documentation's own sample.
+- **HMAC:** SHA-512 with the account **HMAC secret** over fields of `obj` in a fixed order (the package's `PaymobSignature`). A Ticketat test still checks the string against the sample of Paymob's docs, as a guard on the package.
+- The payment is found by `obj.order.merchant_order_id` (the reference we sent as `special_reference`).
 - `success: true` and not pending → succeeded; `success: false` → failed; pending, refund and void notifications → ignored.
 - Paymob sends no event id, so the idempotency key is the transaction id plus its state.
 
-> **Verify in the Paymob sandbox before going live.** The intention endpoint (`POST /v1/intention/`), the unified checkout URL and the refund endpoint (`POST /api/acceptance/void_refund/refund`) could not be checked against the official reference (the pages did not load); they follow Paymob's published examples. `PAYMOB_BASE_URL` is configurable. Paymob refunds have no idempotency key: `ProcessRefund` only calls the provider for a `pending` refund and marks it done right after.
+> **Verify in the Paymob sandbox before going live.** The requests follow Paymob's official Postman collections, but the HMAC page was unreachable when the package was written. Paymob refunds have no idempotency key: see the note in `ProcessRefund`.
+
+### Kashier webhooks
+
+Kashier calls `POST /api/v1/webhooks/kashier` (sent per checkout as `serverWebhook`). The signature (`x-kashier-signature`, HMAC-SHA256 with the Payment API key over the sorted `signatureKeys`) is checked by the package. `pay`/`capture` with `SUCCESS` → succeeded, `FAILURE` → failed, others ignored. Refunds use Kashier's order id, stored on the payment when it succeeds.
 
 ### Testing with real Stripe (test mode, free)
 
@@ -224,9 +233,9 @@ Enabled when `APP_ENV` is not `production` (or `PAYMENT_FAKE_ENABLED=true`). Its
 
 | Request | Effect |
 |---|---|
-| `GET /api/v1/fake-gateway/{reference}` | Shows amount, status, and the pay/fail URLs |
-| `POST /api/v1/fake-gateway/{reference}/pay` | Sends a signed `payment.succeeded` webhook through the real webhook pipeline |
-| `POST /api/v1/fake-gateway/{reference}/fail` | Sends a signed `payment.failed` webhook |
+| `GET /api/v1/fake-gateway/{reference}` | Shows amount, status, and the pay/fail URLs (`{reference}` is `ticketat-payment-{id}`) |
+| `POST /api/v1/fake-gateway/{reference}/pay` | Sends a signed "succeeded" webhook through the real webhook pipeline |
+| `POST /api/v1/fake-gateway/{reference}/fail` | Sends a signed "failed" webhook |
 
 The frontend can use it to build and demo the whole flow without any provider account.
 
@@ -236,9 +245,9 @@ The frontend can use it to build and demo the whole flow without any provider ac
 
 | Concern | File |
 |---|---|
-| Gateway interface and DTOs | `app/Services/Payments/PaymentGateway.php`, `CheckoutLine.php`, `CheckoutSession.php`, `WebhookEvent.php` |
-| Choosing a gateway | `app/Services/Payments/PaymentManager.php`, `config/payments.php` |
-| Providers | `app/Services/Payments/Gateways/StripeGateway.php`, `PaymobGateway.php`, `FakeGateway.php` |
+| Gateway interface, data, Paymob, Kashier, fake | the package [`workytip/laravel-egypt-payments`](https://github.com/workytip/laravel-egypt-payments), configured in `config/egypt-payments.php` |
+| Choosing a gateway | `app/Services/Payments/PaymentGateways.php`, `config/payments.php` |
+| Stripe (Ticketat's own adapter) | `app/Services/Payments/StripeGateway.php`, registered in `AppServiceProvider` |
 | Refunds | `app/Services/RefundService.php`, `app/Jobs/ProcessRefund.php`, `app/Actions/Payment/RefundRegistration.php` |
 | Start a checkout | `app/Actions/Payment/StartCheckout.php` |
 | Webhooks: dedupe, confirm, late payments, refunds | `app/Actions/Payment/HandlePaymentWebhook.php` |

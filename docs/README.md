@@ -38,6 +38,7 @@ Architecture Decision Records: why things are built the way they are.
 | [0006](decisions/0006-check-in-as-a-go-service.md) | Check-in as a separate Go service, events between services |
 | [0007](decisions/0007-gate-passes-for-the-check-in-service.md) | Gate passes: how scanners prove who they are to the check-in service |
 | [0008](decisions/0008-rabbitmq-as-a-second-broker.md) | RabbitMQ as a second broker, next to Redis Streams |
+| [0009](decisions/0009-payment-gateways-as-a-package.md) | Payment gateways as an open-source package (workytip/laravel-egypt-payments) |
 
 ## Postman
 

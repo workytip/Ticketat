@@ -4,6 +4,7 @@ import { changeLanguage } from '@/i18n'
 
 beforeEach(async () => {
   localStorage.clear()
+  sessionStorage.clear()
   await changeLanguage('en')
 })
 

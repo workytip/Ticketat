@@ -59,6 +59,10 @@ npm install
 npm run dev
 ```
 
+## Deploy
+
+One Ubuntu server, no Docker: Nginx, PHP-FPM, Supervisor, MySQL, PostgreSQL, Redis, and two scripts. See [deploy/README.md](deploy/README.md).
+
 ## Tests
 
 ```bash

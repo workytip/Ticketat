@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\Integration\Buses\InMemoryBus;
+use App\Services\Integration\Buses\RedisStreamsBus;
+use App\Services\Integration\EventBus;
 use App\Support\CurrentOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -24,6 +27,16 @@ class AppServiceProvider extends ServiceProvider
         // Only the token endpoint is exposed (routes/api.php): no authorization-code or
         // device-code screens until a feature needs them.
         Passport::ignoreRoutes();
+
+        // Integration events (ADR 0006): one adapter per broker behind one interface
+        $this->app->singleton(EventBus::class, fn ($app) => match (config('integration.bus')) {
+            'memory' => new InMemoryBus,
+            default => new RedisStreamsBus(
+                $app['redis']->connection(config('integration.redis.connection')),
+                config('integration.redis.stream'),
+                config('integration.redis.max_length'),
+            ),
+        });
     }
 
     /**

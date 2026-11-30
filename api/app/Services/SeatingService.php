@@ -12,6 +12,7 @@ use App\Models\Seat;
 use App\Models\SeatAssignment;
 use App\Models\Section;
 use App\Models\User;
+use App\Services\Integration\Outbox;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class SeatingService
 {
+    public function __construct(private readonly Outbox $outbox) {}
+
     /**
      * Sections with every seat and whether it is taken.
      *
@@ -90,6 +93,11 @@ final class SeatingService
                         'assigned_by' => $organizer?->id,
                     ]);
                     $taken[] = $assignment['seat_id'];
+                }
+
+                // The door shows the seat: tell other services, in the same transaction
+                foreach ($assignments as $assignment) {
+                    $this->outbox->registrationChanged($assignment['registration']->unsetRelation('seatAssignment'));
                 }
             });
         } catch (UniqueConstraintViolationException) {

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 /**
  * One attendee's registration for an event.
@@ -133,7 +134,8 @@ class Registration extends Model
             throw new InvalidRegistrationTransitionException($this->status, $next);
         }
 
-        $this->forceFill(['status' => $next, ...$attributes])->save();
+        // The observer writes the outbox row (and releases seats): all of it commits together
+        DB::transaction(fn () => $this->forceFill(['status' => $next, ...$attributes])->save());
 
         return $this;
     }

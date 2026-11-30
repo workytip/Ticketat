@@ -6,6 +6,7 @@ use App\Actions\Event\CreateEvent;
 use App\Exceptions\Event\EventAlreadyPublishedException;
 use App\Models\Event;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Events of the current organization (tenant-scoped by OrganizationScope).
@@ -46,7 +47,8 @@ final class EventService
             $data['currency'] = strtoupper($data['currency']);
         }
 
-        $event->update($data);
+        // With its outbox row (EventObserver), or not at all
+        DB::transaction(fn () => $event->update($data));
 
         return $this->load($event);
     }

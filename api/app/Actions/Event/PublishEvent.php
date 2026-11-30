@@ -5,6 +5,7 @@ namespace App\Actions\Event;
 use App\Enums\EventStatus;
 use App\Exceptions\Event\EventNotPublishableException;
 use App\Models\Event;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Publishes an event once it can take registrations.
@@ -27,7 +28,7 @@ final class PublishEvent
             throw new EventNotPublishableException($reasons);
         }
 
-        $event->update(['status' => EventStatus::Published, 'published_at' => now()]);
+        DB::transaction(fn () => $event->update(['status' => EventStatus::Published, 'published_at' => now()]));
 
         return $event;
     }

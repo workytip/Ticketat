@@ -22,7 +22,7 @@ Paid registrations (`awaiting_payment`) are paid on the **provider's hosted chec
 
 Paymob, Kashier and the fake gateway come from Ticketat's open-source package [`workytip/laravel-egypt-payments`](https://github.com/workytip/laravel-egypt-payments) ([ADR 0009](../decisions/0009-payment-gateways-as-a-package.md)); Stripe is Ticketat's own adapter, registered on the same manager. Every gateway implements the package's `Gateway` interface (Strategy pattern), and `App\Services\Payments\PaymentGateways` picks one by name. Checkout, webhook and refund code never mention a specific provider. See [ADR 0003](../decisions/0003-payments-through-a-gateway-interface.md).
 
-Every checkout is sent with our reference, `ticketat-payment-{id}`; every gateway sends it back in its webhooks, and that is how a webhook finds its payment.
+Every checkout is sent with our reference, `ticketat-payment-{id}`; every gateway sends it back in its webhooks, and that is how a webhook finds its payment, when the gateway signs it. When it does not (Paymob), the payment is found by the gateway's own signed id instead (`WebhookEvent::isSigned()`).
 
 ## Flow
 
@@ -89,7 +89,7 @@ The payment becomes `partially_refunded` or `refunded` accordingly.
 Paymob calls `POST /api/v1/webhooks/paymob?hmac=...` (set this URL as the transaction processed callback, or it is sent per checkout as `notification_url`).
 
 - **HMAC:** SHA-512 with the account **HMAC secret** over fields of `obj` in a fixed order (the package's `PaymobSignature`). A Ticketat test still checks the string against the sample of Paymob's docs, as a guard on the package.
-- The payment is found by `obj.order.merchant_order_id` (the reference we sent as `special_reference`).
+- The payment is found by `obj.order.id`, Paymob's order id, stored when the checkout opened. Not by `obj.order.merchant_order_id` (our reference): the HMAC does not cover it, so a real callback with a changed reference could otherwise confirm someone else's payment (a test reproduces it).
 - `success: true` and not pending → succeeded; `success: false` → failed; pending, refund and void notifications → ignored.
 - Paymob sends no event id, so the idempotency key is the transaction id plus its state.
 

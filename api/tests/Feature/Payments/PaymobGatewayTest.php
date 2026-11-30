@@ -82,7 +82,7 @@ it('confirms the registration from a real callback request, once', function () {
 
 it('rejects a forged callback and ignores one for another amount', function () {
     $registration = Registration::factory()->status(RegistrationStatus::AwaitingPayment)->create();
-    $payment = Payment::factory()->for($registration)->create(['gateway' => 'paymob', 'amount' => 100000, 'currency' => 'EGP']);
+    $payment = Payment::factory()->for($registration)->create(['gateway' => 'paymob', 'gateway_reference' => '217503754', 'amount' => 100000, 'currency' => 'EGP']);
     $payment->items()->create(['registration_id' => $registration->id, 'amount' => 100000]);
     $obj = paymobSampleTransaction(['order' => ['merchant_order_id' => $payment->checkoutReference()]]);
     $send = fn (array $obj, string $hmac) => $this->call('POST', "/api/v1/webhooks/paymob?hmac={$hmac}", server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], content: json_encode(['type' => 'TRANSACTION', 'obj' => $obj]));
@@ -93,4 +93,23 @@ it('rejects a forged callback and ignores one for another amount', function () {
     $send($cheap, PaymobSignature::sign($cheap, 'hmac_secret'))->assertOk()->assertJsonPath('result', 'ignored');
 
     expect($registration->fresh()->status)->toBe(RegistrationStatus::AwaitingPayment);
+});
+
+it('finds the payment by the signed Paymob order id, so a changed reference cannot confirm another payment', function () {
+    // The victim: a payment awaiting confirmation
+    $victim = Registration::factory()->status(RegistrationStatus::AwaitingPayment)->create();
+    $victimPayment = Payment::factory()->for($victim)->create(['gateway' => 'paymob', 'gateway_reference' => '999999', 'amount' => 100000, 'currency' => 'EGP']);
+    $victimPayment->items()->create(['registration_id' => $victim->id, 'amount' => 100000]);
+    // The attacker's own real callback, for their own Paymob order 217503754 (same amount),
+    // with merchant_order_id changed to the victim's reference: the HMAC stays valid
+    $obj = paymobSampleTransaction(['order' => ['merchant_order_id' => $victimPayment->checkoutReference()]]);
+
+    $this->call('POST', '/api/v1/webhooks/paymob?hmac='.PaymobSignature::sign($obj, 'hmac_secret'), server: [
+        'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+    ], content: json_encode(['type' => 'TRANSACTION', 'obj' => $obj]))
+        ->assertOk()
+        ->assertJsonPath('result', 'ignored');
+
+    expect($victimPayment->fresh()->status)->toBe(PaymentStatus::Pending)
+        ->and($victim->fresh()->status)->toBe(RegistrationStatus::AwaitingPayment);
 });

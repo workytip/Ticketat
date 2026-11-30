@@ -7,11 +7,14 @@ use App\Enums\RegistrationStatus;
 use App\Exceptions\Payment\NothingToPayException;
 use App\Models\Payment;
 use App\Models\Registration;
-use App\Services\Payments\CheckoutLine;
-use App\Services\Payments\PaymentManager;
+use App\Services\Payments\PaymentGateways;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
+use Workytip\EgyptPayments\Data\CheckoutRequest;
+use Workytip\EgyptPayments\Data\Customer;
+use Workytip\EgyptPayments\Data\Item;
+use Workytip\EgyptPayments\Data\Money;
 
 /**
  * Starts paying for a registration and its guests that are awaiting payment
@@ -29,7 +32,7 @@ use Throwable;
  */
 final class StartCheckout
 {
-    public function __construct(private readonly PaymentManager $gateways) {}
+    public function __construct(private readonly PaymentGateways $gateways) {}
 
     /**
      * @param  string  $gatewayName  the provider the attendee chose (stripe, paymob, fake)
@@ -48,7 +51,7 @@ final class StartCheckout
             return $open;
         }
 
-        $gateway = $this->gateways->driver($gatewayName);
+        $gateway = $this->gateways->gateway($gatewayName);
 
         // The payment and its items are saved before calling the provider, so the webhook
         // that comes back can always find them
@@ -75,12 +78,23 @@ final class StartCheckout
         });
 
         // The HTTP call to the provider happens outside the transaction: a slow provider
-        // must not keep database rows locked
+        // must not keep database rows locked. One request shape for every gateway
+        // (workytip/laravel-egypt-payments); the reference ("ticketat-payment-42") comes back
+        // in the webhook and finds this payment again.
         try {
-            $session = $gateway->createCheckout($payment->load('registration'), $unpaid->map(fn (Registration $r) => new CheckoutLine(
-                "{$registration->event->title} · {$r->ticketType->name} · {$r->name}",
-                $r->ticketType->price,
-            ))->values()->all());
+            $checkout = $gateway->createCheckout(new CheckoutRequest(
+                reference: $payment->checkoutReference(),
+                money: new Money($payment->amount, $payment->currency),
+                customer: Customer::fromFullName($registration->name, $registration->email, $registration->phone),
+                items: $unpaid->map(fn (Registration $r) => new Item(
+                    "{$registration->event->title} · {$r->ticketType->name} · {$r->name}",
+                    $r->ticketType->price,
+                ))->values()->all(),
+                returnUrl: config('payments.success_url').'?payment='.$payment->id,
+                webhookUrl: route('v1.webhooks.payments', $gateway->name()),
+                expiresInMinutes: (int) config('payments.checkout_minutes'),
+                description: $registration->event->title,
+            ));
         } catch (Throwable $e) {
             $payment->update(['status' => PaymentStatus::Failed, 'failure_reason' => 'checkout_error']);
 
@@ -88,17 +102,17 @@ final class StartCheckout
         }
 
         $payment->update([
-            'gateway_reference' => $session->reference,
-            'checkout_url' => $session->url,
-            'checkout_expires_at' => $session->expiresAt,
+            'gateway_reference' => $checkout->gatewayReference,
+            'checkout_url' => $checkout->url,
+            'checkout_expires_at' => $checkout->expiresAt,
         ]);
 
         // Keep the spots for as long as the checkout page is open (only ever extended,
         // never shortened)
         Registration::withoutGlobalScopes()
             ->whereKey($unpaid->modelKeys())
-            ->where('expires_at', '<', $session->expiresAt)
-            ->update(['expires_at' => $session->expiresAt]);
+            ->where('expires_at', '<', $checkout->expiresAt)
+            ->update(['expires_at' => $checkout->expiresAt]);
 
         return $payment;
     }

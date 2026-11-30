@@ -1,6 +1,6 @@
 # 0003. Payments through a gateway interface, confirmed only by webhooks
 
-- **Status:** Accepted
+- **Status:** Accepted. The gateways themselves moved to a package in [ADR 0009](0009-payment-gateways-as-a-package.md); the decisions below still hold.
 - **Date:** 2026-11-29
 
 ## Context

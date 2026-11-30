@@ -8,9 +8,9 @@ use App\Models\PaymentEvent;
 use App\Models\Registration;
 use App\Models\TicketType;
 use App\Notifications\RegistrationUpdated;
-use App\Services\Payments\Gateways\FakeGateway;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
+use Workytip\EgyptPayments\Facades\EgyptPayments;
 
 beforeEach(function () {
     Notification::fake();
@@ -37,7 +37,7 @@ describe('checkout', function () {
             ->assertJsonPath('data.refundedAmount', 0)
             ->assertJsonPath('data.currency', 'EGP')
             ->assertJsonCount(2, 'data.items')
-            ->assertJsonPath('data.checkoutUrl', fn ($url) => str_contains($url, '/api/v1/fake-gateway/fake_'));
+            ->assertJsonPath('data.checkoutUrl', fn ($url) => str_contains($url, '/api/v1/fake-gateway/ticketat-payment-'));
     });
 
     it('extends the hold until the checkout page expires', function () {
@@ -97,10 +97,10 @@ describe('webhooks', function () {
     });
 
     it('processes the same webhook only once', function () {
-        $webhook = FakeGateway::webhook($this->reference, 'payment.succeeded');
+        $webhook = EgyptPayments::gateway('fake')->webhook($this->reference);
         $send = fn () => $this->call('POST', '/api/v1/webhooks/fake', server: [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_FAKE_SIGNATURE' => $webhook['signature'],
-        ], content: $webhook['body']);
+            ...$webhook->server->all(), 'HTTP_ACCEPT' => 'application/json',
+        ], content: $webhook->getContent());
 
         $send()->assertOk()->assertJsonPath('result', 'processed');
         $send()->assertOk()->assertJsonPath('result', 'duplicate');
@@ -110,11 +110,11 @@ describe('webhooks', function () {
     });
 
     it('rejects a webhook with a bad signature', function () {
-        $webhook = FakeGateway::webhook($this->reference, 'payment.succeeded');
+        $webhook = EgyptPayments::gateway('fake')->webhook($this->reference);
 
         $this->call('POST', '/api/v1/webhooks/fake', server: [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_FAKE_SIGNATURE' => 'forged',
-        ], content: $webhook['body'])->assertStatus(400);
+            ...$webhook->server->all(), 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_FAKE_SIGNATURE' => 'forged',
+        ], content: $webhook->getContent())->assertStatus(400);
 
         expect($this->host->fresh()->status)->toBe(RegistrationStatus::AwaitingPayment);
     });

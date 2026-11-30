@@ -13,9 +13,14 @@ use App\Models\Registration;
 use App\Models\TicketType;
 use App\Models\Venue;
 use App\Notifications\RegistrationUpdated;
-use App\Services\Payments\PaymentGateway;
-use App\Services\Payments\PaymentManager;
+use App\Services\Payments\PaymentGateways;
 use Illuminate\Support\Facades\Notification;
+use Workytip\EgyptPayments\Contracts\Gateway;
+use Workytip\EgyptPayments\Data\CheckoutRequest;
+use Workytip\EgyptPayments\Data\Customer;
+use Workytip\EgyptPayments\Data\Money;
+use Workytip\EgyptPayments\Facades\EgyptPayments;
+use Workytip\EgyptPayments\PaymentsManager;
 
 beforeEach(function () {
     Notification::fake();
@@ -24,7 +29,13 @@ beforeEach(function () {
     $this->vip = TicketType::factory()->for($this->event)->create(['price' => 500000]);
     $this->host = Registration::factory()->for($this->vip)->create(['access_token' => 'tok']);
     $this->guest = Registration::factory()->for($this->vip)->create(['host_registration_id' => $this->host->id]);
-    $this->payment = Payment::factory()->for($this->host)->create(['status' => PaymentStatus::Succeeded, 'amount' => 1000000, 'gateway_payment_id' => 'fakepay_1']);
+    $this->payment = Payment::factory()->for($this->host)->create(['status' => PaymentStatus::Succeeded, 'amount' => 1000000, 'currency' => 'EGP']);
+    // Paid through the package's fake gateway, so it knows the payment and can refund it
+    // (it refuses refunds of unknown payments, or of more than was paid)
+    $fake = EgyptPayments::gateway('fake');
+    $fake->createCheckout(new CheckoutRequest($this->payment->checkoutReference(), new Money(1000000), new Customer('Host')));
+    $paid = $fake->parseWebhook($fake->webhook($this->payment->checkoutReference()));
+    $this->payment->update(['gateway_payment_id' => $paid->transactionId]);
     $this->payment->items()->createMany([
         ['registration_id' => $this->host->id, 'amount' => 500000],
         ['registration_id' => $this->guest->id, 'amount' => 500000],
@@ -122,12 +133,12 @@ describe('provider errors', function () {
         $this->payment->items()->where('registration_id', $this->host->id)->update(['refund_id' => $refund->id]);
 
         $this->payment->update(['gateway' => 'broken']);
-        $failing = Mockery::mock(PaymentGateway::class);
+        $failing = Mockery::mock(Gateway::class);
         $failing->shouldReceive('refund')->andThrow(new RuntimeException('Provider down'));
-        $manager = app(PaymentManager::class)->extend('broken', fn () => $failing);
+        app(PaymentsManager::class)->extend('broken', fn () => $failing);
 
         $job = new ProcessRefund($refund);
-        expect(fn () => $job->handle($manager))->toThrow(RuntimeException::class);
+        expect(fn () => $job->handle(app(PaymentGateways::class)))->toThrow(RuntimeException::class);
         $job->failed(new RuntimeException('Provider down'));
 
         expect($refund->fresh()->status)->toBe(RefundStatus::Failed)
@@ -140,10 +151,11 @@ describe('provider errors', function () {
     it('does nothing when the refund is no longer pending', function () {
         $refund = Refund::create(['payment_id' => $this->payment->id, 'amount' => 500000, 'reason' => 'organizer', 'status' => RefundStatus::Succeeded]);
         $this->payment->update(['gateway' => 'broken']);
-        $untouched = Mockery::mock(PaymentGateway::class);
+        $untouched = Mockery::mock(Gateway::class);
         $untouched->shouldNotReceive('refund');
+        app(PaymentsManager::class)->extend('broken', fn () => $untouched);
 
-        (new ProcessRefund($refund))->handle(app(PaymentManager::class)->extend('broken', fn () => $untouched));
+        (new ProcessRefund($refund))->handle(app(PaymentGateways::class));
     });
 });
 

@@ -10,12 +10,15 @@ use App\Models\PaymentEvent;
 use App\Models\Refund;
 use App\Models\Registration;
 use App\Notifications\RegistrationUpdated;
-use App\Services\Payments\WebhookEvent;
 use App\Services\RefundService;
 use App\Services\RegistrationWriter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Workytip\EgyptPayments\Data\Money;
+use Workytip\EgyptPayments\Data\WebhookEvent;
+use Workytip\EgyptPayments\Enums\PaymentStatus as GatewayStatus;
 
 /**
  * Applies a verified provider webhook (docs/api/payments.md).
@@ -54,9 +57,12 @@ final class HandlePaymentWebhook
 
     public function handle(string $gateway, WebhookEvent $event): string
     {
-        $payment = $event->checkoutReference
-            ? Payment::withoutGlobalScopes()->where('gateway', $gateway)->where('gateway_reference', $event->checkoutReference)->first()
-            : null;
+        // Found by the reference we sent with the checkout ("ticketat-payment-42"), the same
+        // way for every gateway; a payment of another gateway is not ours to change
+        $payment = Payment::findByCheckoutReference($event->reference);
+        if ($payment?->gateway !== $gateway) {
+            $payment = null;
+        }
 
         // Recording the event first is the duplicate check (unique index), and keeps the
         // raw payload for debugging
@@ -64,20 +70,29 @@ final class HandlePaymentWebhook
             PaymentEvent::create([
                 'gateway' => $gateway,
                 'gateway_event_id' => $event->id,
-                'type' => $event->type,
+                'type' => $event->status->value,
                 'payment_id' => $payment?->id,
-                'payload' => $event->payload,
+                'payload' => $event->raw,
             ]);
         } catch (UniqueConstraintViolationException) {
             return self::DUPLICATE;
         }
 
-        // Not ours (no payment with this reference), or an event type we do not act on
-        if ($payment === null || $event->outcome === WebhookEvent::IGNORED) {
+        // Not ours (no payment with this reference), or not a result to act on (pending,
+        // refunded, voided: Ticketat records refunds itself, from its own requests)
+        if ($payment === null || ! in_array($event->status, [GatewayStatus::Succeeded, GatewayStatus::Failed], true)) {
             return self::IGNORED;
         }
 
-        return $event->outcome === WebhookEvent::SUCCEEDED
+        // A success for another amount than the one we asked for is never applied: the
+        // signature proves who sent it, not that it pays for this exact checkout
+        if ($event->status === GatewayStatus::Succeeded && $event->money !== null && ! $event->money->equals(new Money($payment->amount, $payment->currency))) {
+            Log::error('Payment webhook amount does not match the payment', ['payment' => $payment->id, 'gateway' => $gateway, 'amount' => $event->money->amount, 'currency' => $event->money->currency]);
+
+            return self::IGNORED;
+        }
+
+        return $event->status === GatewayStatus::Succeeded
             ? $this->succeeded($payment, $event)
             : $this->failed($payment, $event);
     }
@@ -105,7 +120,10 @@ final class HandlePaymentWebhook
             $payment->update([
                 'status' => PaymentStatus::Succeeded,
                 'paid_at' => $event->occurredAt,
-                'gateway_payment_id' => $event->gatewayPaymentId,
+                'gateway_payment_id' => $event->transactionId,
+                // The gateway's id of the paid order, which refunds need (Kashier's order id
+                // differs from the session id stored when the checkout was opened)
+                'gateway_reference' => $event->gatewayReference ?? $payment->gateway_reference,
                 'failure_reason' => null,
             ]);
 

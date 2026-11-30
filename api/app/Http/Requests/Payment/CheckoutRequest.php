@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Payment;
 
 use App\Http\Requests\ApiRequest;
-use App\Services\Payments\PaymentManager;
+use App\Services\Payments\PaymentGateways;
 use Illuminate\Validation\Rule;
 
 final class CheckoutRequest extends ApiRequest
@@ -20,7 +20,7 @@ final class CheckoutRequest extends ApiRequest
     {
         return [
             // Optional: the server default (PAYMENT_GATEWAY) is used when missing
-            'gateway' => ['nullable', 'string', Rule::in(app(PaymentManager::class)->available())],
+            'gateway' => ['nullable', 'string', Rule::in(app(PaymentGateways::class)->available())],
         ];
     }
 

@@ -13,8 +13,8 @@ Badges are already designed for this: they are Ed25519-signed ([ADR 0004](0004-e
 
 Check-in becomes a separate service, written in Go, that **owns check-in**:
 
-1. **Verify badges offline** with the public key (this pull request).
-2. **Keep its own list of who may enter.** The API publishes events (`registration.confirmed`, `registration.cancelled`...) and the service builds its own copy in **its own PostgreSQL database**. It never reads the API's MySQL.
+1. **Verify badges offline** with the public key.
+2. **Keep its own list of who may enter** ([integration events](../api/integration-events.md)). The API publishes events (`registration.confirmed`, `registration.cancelled`...) and the service builds its own copy in **its own PostgreSQL database**. It never reads the API's MySQL.
 3. **Record check-ins itself**, with a unique constraint deciding double scans (as the API does today, [ADR 0002](0002-seat-uniqueness-in-the-database.md)), and publish `attendee.checked_in` events back. The API consumes them for the dashboard and Reverb.
 
 Messaging between the services:
@@ -24,9 +24,10 @@ Messaging between the services:
   - Both services talk to an **event bus interface** (ports and adapters). Redis is one adapter.
   - Events use one **envelope**, independent of the broker: `id`, `type`, `version`, `occurredAt`, `payload`.
   - The API writes events to an **outbox table** in the same transaction as the change, and a relay publishes them. An event is never lost after a commit, and never sent for a rolled-back change.
-  - Consumers are **idempotent**: they record processed event ids, because every broker can deliver twice.
+  - Consumers are **idempotent**, because every broker can deliver twice: events carry the whole current state and a `sequence`, and a consumer keeps the highest sequence per entity, so duplicates and out-of-order events change nothing (no table of processed ids needed).
+  - Events a consumer cannot process (unknown version, unreadable, failing again and again) go to a **dead letter** stream with the reason, so they never block the events behind them.
 
-Why Go: a small static binary (9 MB image, about 11 MB of memory), fast cryptography in the standard library, and simple concurrency for many scanners at once.
+Why Go: a small static binary (an image under 20 MB, about 11 MB of memory), fast cryptography in the standard library, and simple concurrency for many scanners at once.
 
 ## Consequences
 

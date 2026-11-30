@@ -9028,6 +9028,106 @@
           ]
         },
         {
+          "name": "Ready",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/ready",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "Can the service do its job? 503 when PostgreSQL or Redis is down. lag: events not read yet."
+          },
+          "response": [
+            {
+              "name": "200 Ready",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/ready",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "ready"
+                  ]
+                },
+                "description": "Can the service do its job? 503 when PostgreSQL or Redis is down. lag: events not read yet."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"ready\",\n  \"checks\": {\n    \"database\": \"ok\",\n    \"events\": \"ok\"\n  },\n  \"lag\": 0\n}"
+            },
+            {
+              "name": "503 Not ready",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/ready",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "ready"
+                  ]
+                },
+                "description": "Can the service do its job? 503 when PostgreSQL or Redis is down. lag: events not read yet."
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"not ready\",\n  \"checks\": {\n    \"database\": \"connection refused\",\n    \"events\": \"ok\"\n  }\n}"
+            }
+          ]
+        },
+        {
           "name": "Verify a badge",
           "request": {
             "method": "POST",
@@ -9157,6 +9257,186 @@
                 }
               ],
               "body": "{\n  \"message\": \"This is not a valid badge. It may be damaged or forged.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check admission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/v1/admissions/check",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "v1",
+                "admissions",
+                "check"
+              ]
+            },
+            "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 May enter",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/admissions/check",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "admissions",
+                    "check"
+                  ]
+                },
+                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"eventId\": 42,\n    \"name\": \"Ahmed Ali\",\n    \"company\": \"Faculty of Engineering\",\n    \"ticketType\": \"Graduate\",\n    \"seat\": \"Graduates · A1\",\n    \"guestOf\": null,\n    \"status\": \"confirmed\",\n    \"mayEnter\": true\n  }\n}"
+            },
+            {
+              "name": "422 Cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/admissions/check",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "admissions",
+                    "check"
+                  ]
+                },
+                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This registration is cancelled and cannot enter.\",\n  \"code\": \"not_confirmed\",\n  \"data\": {\n    \"reference\": \"TK-7Q2M9XKA\",\n    \"status\": \"cancelled\"\n  }\n}"
+            },
+            {
+              "name": "404 Not known yet",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/admissions/check",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "admissions",
+                    "check"
+                  ]
+                },
+                "description": "May the holder of this badge enter now? Decided from the service's own copy of registrations (fed by the API's events), so it works while the API is down. Records nothing yet.\n\nDocs: checkin/README.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This registration is not known to the check-in service yet.\"\n}"
             }
           ]
         }

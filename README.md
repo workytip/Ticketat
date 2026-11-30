@@ -45,6 +45,7 @@ php artisan serve
 php artisan queue:work        # emails and broadcasts
 php artisan reverb:start      # WebSocket server, live seat map
 php artisan schedule:work     # expires unpaid registrations
+php artisan outbox:relay      # integration events for the check-in service (Redis)
 
 # Web (another terminal)
 cd web
@@ -59,6 +60,8 @@ npm run dev
 cd api && vendor/bin/pest
 cd web && npm test && npm run lint && npm run build
 cd checkin && go vet ./... && go test -race ./...
+# Go integration tests use a real PostgreSQL and Redis when these are set (CI sets them):
+#   TEST_DATABASE_URL=postgres://checkin:secret@localhost:5433/checkin?sslmode=disable TEST_REDIS_URL=redis://localhost:6379/15
 ```
 
 ## License

@@ -15,13 +15,14 @@
 | [Payments](api/payments.md) | Checkout, Stripe, Paymob and fake gateways, webhooks, idempotency, refunds, organizer summary |
 | [Badges and check-in](api/check-in.md) | Signed QR badges, check-in at the door, dashboard, live presence channel |
 | [Scanner devices](api/scanner-devices.md) | OAuth2 client credentials devices (Passport), tokens, device check-in, revoking |
+| [Integration events](api/integration-events.md) | Events for other services: outbox, relay, envelope, types, duplicates and order, operating it |
 
 ## Services
 
 | Service | Docs |
 |---|---|
-| Check-in (Go): offline badge verification | [checkin/README.md](../checkin/README.md) |
-| Shared contracts between services | [contracts/](../contracts/) (badge format, run by both CI pipelines) |
+| Check-in (Go): offline badge verification, its own copy of who may enter | [checkin/README.md](../checkin/README.md) |
+| Shared contracts between services | [contracts/](../contracts/) (badge format, integration events; run by both CI pipelines) |
 
 ## Decisions
 

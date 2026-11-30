@@ -41,6 +41,9 @@ func New(store Store, publisher events.Publisher, logger *slog.Logger) *Relay {
 // Notify says an event was just committed, so it is published now rather than at the
 // next poll: the dashboard sees a check-in within milliseconds. It never blocks.
 func (r *Relay) Notify() {
+	// wake has room for one signal. select with a default case is a non-blocking send:
+	// if a signal is already waiting, this one is dropped (one is enough to wake the
+	// relay), and the HTTP handler never waits on the relay.
 	select {
 	case r.wake <- struct{}{}:
 	default:
@@ -54,6 +57,8 @@ func (r *Relay) Run(ctx context.Context) {
 	poll := time.NewTicker(r.Poll)
 	defer poll.Stop()
 
+	// The loop: publish what is waiting, then sleep until something wakes it (a check-in,
+	// the poll ticker, the hourly prune, or shutdown via ctx)
 	for {
 		published, err := r.store.PublishPending(ctx, r.Batch, r.publisher.Publish)
 		wait := time.Duration(0)

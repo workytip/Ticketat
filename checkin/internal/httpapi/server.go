@@ -64,6 +64,9 @@ func New(deps Deps) http.Handler {
 	mux.HandleFunc("POST /v1/admissions/check", withPass(deps, check(deps)))
 	mux.HandleFunc("POST /v1/check-ins", withPass(deps, checkIn(deps)))
 
+	// Middleware are functions that wrap a handler with another handler. Read from the
+	// inside out: the router, wrapped by CORS, wrapped by the request log, wrapped by
+	// panic recovery (outermost, so it catches a panic anywhere inside)
 	return recoverPanics(logRequests(cors(mux, deps.AllowedOrigins), deps.Logger), deps.Logger)
 }
 
@@ -368,7 +371,12 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	_ = json.NewEncoder(w).Encode(body)
 }
 
-// cors lets the web app's scanner page call this service from the browser. Passes are
+// cors lets the web app's scanner page call this service from the browser.
+//
+// The browser blocks a page from reading responses from another origin (localhost:5173 →
+// localhost:8090) unless the server allows it with Access-Control-Allow-Origin. For a
+// request with an Authorization header it first sends a "preflight" OPTIONS request to
+// ask; it is answered here with 204 and the allowed methods and headers. Passes are
 // sent as a header, never as cookies, so no credentials mode is needed.
 func cors(next http.Handler, allowed []string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

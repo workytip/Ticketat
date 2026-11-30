@@ -124,14 +124,42 @@ services:
     depends_on:
       - api
 
-  # Go check-in service (checkin/README.md): verifies badges without the API and keeps its
-  # own copy of who may enter, from the API's events, in its own PostgreSQL.
+  # Receives integration events from other services: check-ins from the Go service, for
+  # the dashboard and the live channel (ADR 0006)
+  integration:
+    build:
+      context: ./api
+      dockerfile: docker/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    command: php artisan integration:consume
+    volumes:
+      - ./api:/var/www/api
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ticketat
+      DB_USERNAME: ticketat
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      HOME: /tmp
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+    depends_on:
+      - api
+
+  # Go check-in service (checkin/README.md): verifies badges and gate passes without the
+  # API, keeps its own copy of who may enter, records check-ins in its own PostgreSQL and
+  # publishes them back. Scanners in the browser call it directly (http://localhost:8090).
   checkin:
     build: ./checkin
     ports:
       - "8090:8090"
     environment:
       BADGE_PUBLIC_KEY_URL: http://api:8000/api/v1/badges/public-key
+      GATE_PASS_PUBLIC_KEY_URL: http://api:8000/api/v1/gate-passes/public-key
+      ALLOWED_ORIGINS: http://localhost:5173
       DATABASE_URL: postgres://checkin:secret@checkin-db:5432/checkin?sslmode=disable
       REDIS_URL: redis://redis:6379/0
     depends_on:

@@ -46,7 +46,7 @@ describe('event tabs', () => {
     const tabs = within(await screen.findByRole('navigation', { name: 'Event sections' }))
     // The count comes from a second, cheap request (perPage=1)
     expect(await tabs.findByLabelText('3 registrations waiting for approval')).toBeInTheDocument()
-    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Setup', 'Attendees3', 'Invitations', 'Seating', 'Payments'])
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Setup', 'Attendees3', 'Invitations', 'Seating', 'Payments', 'Check-in'])
   })
 
   it('show staff only what the API lets them see', async () => {
@@ -54,7 +54,7 @@ describe('event tabs', () => {
     renderRoute('/dashboard/cairo-university/events/7')
 
     const tabs = within(await screen.findByRole('navigation', { name: 'Event sections' }))
-    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Setup', 'Attendees', 'Seating'])
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual(['Setup', 'Attendees', 'Seating', 'Check-in'])
   })
 })
 

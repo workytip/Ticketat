@@ -58,6 +58,7 @@ export function EventLayout() {
     { to: 'invitations', label: t('eventTabs.invitations'), show: published && manager },
     { to: 'seating', label: t('eventTabs.seating'), show: published && e.seatingMode !== 'open' },
     { to: 'payments', label: t('eventTabs.payments'), show: published && manager },
+    { to: 'check-in', label: t('eventTabs.checkIn'), show: published },
   ].filter((item) => item.show)
 
   return (

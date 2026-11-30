@@ -333,7 +333,8 @@
     "seating": "Seating",
     "payments": "Payments",
     "pending_one": "{{count}} registration waiting for approval",
-    "pending_other": "{{count}} registrations waiting for approval"
+    "pending_other": "{{count}} registrations waiting for approval",
+    "checkIn": "Check-in"
   },
   "attendees": {
     "search": "Name, email, company or reference",
@@ -459,5 +460,41 @@
       "succeeded": "done",
       "failed": "failed, needs attention"
     }
+  },
+  "checkIn": {
+    "open": "Check-in open",
+    "closed": "Check-in closed",
+    "refreshing": "Refreshing every 10 seconds",
+    "openScanner": "Open scanner",
+    "arrived": "Arrived",
+    "byTicketType": "By ticket type",
+    "byGate": "By gate",
+    "noGates": "No gate names yet.",
+    "staffOnline_one": "{{count}} person at the gates",
+    "staffOnline_other": "{{count}} people at the gates",
+    "recent": "Latest arrivals",
+    "nobodyYet": "Nobody has checked in yet."
+  },
+  "scanner": {
+    "back": "Back to the dashboard",
+    "gate": "Gate",
+    "gatePlaceholder": "Gate 1",
+    "totals": "{{checkedIn}} of {{expected}} arrived",
+    "camera": {
+      "starting": "Starting the camera…",
+      "denied": "Camera access was refused. Allow it in the browser settings, or type references below.",
+      "unavailable": "No camera found. Type references below.",
+      "insecure": "The camera needs a secure connection (https). Type references below."
+    },
+    "point": "Point the camera at a badge",
+    "checking": "Checking…",
+    "welcome": "Welcome",
+    "seat": "Seat {{seat}}",
+    "guestOf": "Guest of {{reference}}",
+    "alreadyIn": "Already checked in",
+    "refused": "Cannot enter",
+    "reference": "Reference (when a badge cannot be read)",
+    "checkIn": "Check in",
+    "unknownReference": "No registration with this reference for this event. Check the letters on the badge."
   }
 }

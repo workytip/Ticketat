@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "38d05269fe7778453513dc684547085e",
+    "content-hash": "3dcd7488ca6e2a5540caa179be104c89",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -8716,6 +8716,80 @@
                 }
             ],
             "time": "2026-04-26T05:33:54+00:00"
+        },
+        {
+            "name": "workytip/laravel-egypt-payments",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/workytip/laravel-egypt-payments.git",
+                "reference": "64c2b0c9eecab1b037782499f1a0eec19b753a7a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/workytip/laravel-egypt-payments/zipball/64c2b0c9eecab1b037782499f1a0eec19b753a7a",
+                "reference": "64c2b0c9eecab1b037782499f1a0eec19b753a7a",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.18",
+                "orchestra/testbench": "^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0"
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Workytip\\EgyptPayments\\EgyptPaymentsServiceProvider"
+                    ],
+                    "aliases": {
+                        "EgyptPayments": "Workytip\\EgyptPayments\\Facades\\EgyptPayments"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Workytip\\EgyptPayments\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Workytip\\EgyptPayments\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ],
+                "format": [
+                    "pint"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Accept payments in Egypt from Laravel: Paymob and Kashier hosted checkout, verified webhooks, refunds and status checks behind one interface.",
+            "homepage": "https://github.com/workytip/laravel-egypt-payments",
+            "keywords": [
+                "egypt",
+                "kashier",
+                "laravel",
+                "payment-gateway",
+                "payments",
+                "paymob",
+                "webhooks"
+            ],
+            "support": {
+                "source": "https://github.com/workytip/laravel-egypt-payments/tree/main",
+                "issues": "https://github.com/workytip/laravel-egypt-payments/issues"
+            },
+            "time": "2026-11-30T10:51:16+00:00"
         }
     ],
     "packages-dev": [
@@ -12623,7 +12697,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "workytip/laravel-egypt-payments": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

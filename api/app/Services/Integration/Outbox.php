@@ -8,10 +8,25 @@ use App\Models\Registration;
 use Illuminate\Support\Str;
 
 /**
- * Records integration events for other services (ADR 0006).
+ * Records integration events for other services (ADR 0006, docs/api/integration-events.md).
  *
- * Call it inside the transaction that makes the change: the event is committed with the
- * change or not at all, and `outbox:relay` publishes it afterwards.
+ * **The problem the outbox solves.** When a registration is cancelled, two things must
+ * happen: the database row changes, and the check-in service is told. Doing both directly
+ * ("save, then publish to Redis") can go wrong in two ways:
+ * - the save commits, then the process dies or Redis is down before publishing: the door
+ *   never learns about the cancellation;
+ * - publishing first, then the save fails (rolled back): the door refuses someone who is
+ *   in fact still registered.
+ * A database transaction cannot include Redis, so the two cannot be made atomic directly.
+ *
+ * **The fix (transactional outbox).** Write the event as a row in our own database
+ * (outbox_events), *in the same transaction* as the change. Either both are committed or
+ * neither is. A separate process (`php artisan outbox:relay`) then reads the rows and
+ * publishes them; if the broker is down, the rows wait and are published later. Nothing
+ * is lost and nothing is published for a change that did not happen.
+ *
+ * So: call it inside the transaction that makes the change (the observers and
+ * SeatingService do).
  *
  * Events carry the whole current state of what changed (event-carried state transfer),
  * not a diff: a consumer can apply the latest one it has seen and ignore older ones by

@@ -124,6 +124,11 @@ class Registration extends Model
     /**
      * Change status through the state machine.
      *
+     * Every status change in the app goes through here, never through a plain update:
+     * RegistrationStatus::allowedNext() lists the legal moves (pending_approval →
+     * awaiting_payment → confirmed → cancelled...), and anything else is refused. A
+     * cancelled registration can never become confirmed by a late webhook or a bug.
+     *
      * @param  array<string, mixed>  $attributes  Extra columns to save in the same update.
      *
      * @throws InvalidRegistrationTransitionException
@@ -140,6 +145,10 @@ class Registration extends Model
         return $this;
     }
 
+    /**
+     * hash_equals() compares in constant time: a plain === stops at the first different
+     * character, and measuring how long it takes could reveal the token letter by letter.
+     */
     public function tokenMatches(string $token): bool
     {
         return hash_equals($this->access_token, $token);

@@ -18,7 +18,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Applies a verified provider webhook. Safe to receive the same event many times.
+ * Applies a verified provider webhook (docs/api/payments.md).
+ *
+ * **What a webhook is.** The attendee pays on the provider's page (Stripe, Paymob), not
+ * on ours. When the payment succeeds or fails, the provider calls our URL
+ * (POST /webhooks/{gateway}) to tell us. The gateway class has already checked the
+ * request's signature before this runs (PaymentGateway::parseWebhook), so we know it
+ * really comes from the provider.
+ *
+ * **Providers send the same webhook more than once** (they retry when our answer is slow
+ * or lost), so this must be safe to receive many times (idempotent). Every event is
+ * stored in payment_events, whose (gateway, gateway_event_id) is unique: the second copy
+ * fails to insert and is answered "duplicate" without doing anything again.
+ *
+ * What it does:
  *
  * Succeeded: each covered registration still awaiting payment is confirmed. If its hold
  * already ran out, it is confirmed only when its spot is still free (checked under the
@@ -45,6 +58,8 @@ final class HandlePaymentWebhook
             ? Payment::withoutGlobalScopes()->where('gateway', $gateway)->where('gateway_reference', $event->checkoutReference)->first()
             : null;
 
+        // Recording the event first is the duplicate check (unique index), and keeps the
+        // raw payload for debugging
         try {
             PaymentEvent::create([
                 'gateway' => $gateway,
@@ -57,6 +72,7 @@ final class HandlePaymentWebhook
             return self::DUPLICATE;
         }
 
+        // Not ours (no payment with this reference), or an event type we do not act on
         if ($payment === null || $event->outcome === WebhookEvent::IGNORED) {
             return self::IGNORED;
         }
@@ -66,9 +82,19 @@ final class HandlePaymentWebhook
             : $this->failed($payment, $event);
     }
 
+    /**
+     * The money arrived: confirm the registrations it pays for.
+     *
+     * The hard case is a **late payment**. A registration awaiting payment holds its spot
+     * only until expires_at; the attendee may pay after that, while someone else has taken
+     * the last spot. Then we have their money but no spot to give: that part is refunded
+     * (REASON_LATE_PAYMENT) instead of overselling.
+     */
     private function succeeded(Payment $payment, WebhookEvent $event): string
     {
         $result = DB::transaction(function () use ($payment, $event): ?array {
+            // Lock the payment row: two copies of the webhook processed at the same moment
+            // (different event ids, same payment) are handled one after the other
             $payment = Payment::withoutGlobalScopes()->whereKey($payment->id)->lockForUpdate()->first();
 
             // A failed checkout can still succeed later (async methods), a succeeded one cannot twice.
@@ -83,6 +109,8 @@ final class HandlePaymentWebhook
                 'failure_reason' => null,
             ]);
 
+            // Lock the ticket types, as when registering: counting free spots for a late
+            // payment must not race with new registrations (see RegistrationWriter)
             $items = $payment->items()->with('registration.ticketType')->get();
             $this->writer->lockTicketTypes($items->pluck('registration.ticket_type_id')->all());
 
@@ -110,6 +138,8 @@ final class HandlePaymentWebhook
 
         [$confirmed, $lost] = $result;
 
+        // After the transaction: refunds and emails are side effects that must only happen
+        // once the confirmations are committed
         if ($lost !== []) {
             // Paid for spots it could not get: give that part of the money back.
             $this->refunds->refundItems($lost, Refund::REASON_LATE_PAYMENT);
@@ -147,6 +177,11 @@ final class HandlePaymentWebhook
         }
     }
 
+    /**
+     * The payment failed (card declined). Only a pending payment becomes failed: a late
+     * "failed" event never overwrites a success. The registration keeps its spot until its
+     * own expires_at, so the attendee can try again with another card.
+     */
     private function failed(Payment $payment, WebhookEvent $event): string
     {
         Payment::withoutGlobalScopes()

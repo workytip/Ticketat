@@ -13,11 +13,22 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates refunds for paid registrations. The provider is called by the queued
- * ProcessRefund job (retried on errors), so cancelling never waits on a provider.
+ * Creates refunds for paid registrations (docs/api/payments.md).
  *
- * Items are linked to their refund here, before any provider call: an item already
- * linked is never refunded again, whatever happens later.
+ * The data: a Payment is one checkout (one card charge). It can pay for several
+ * registrations (an invitee and their guests); each one is a PaymentItem with its amount.
+ * A refund gives back the items of one payment, so cancelling one guest refunds only that
+ * guest's item.
+ *
+ * Two decisions make refunds safe:
+ *
+ * 1. **The provider is called later, by a queued job (ProcessRefund).** Calling Stripe or
+ *    Paymob inside the cancel request would make the attendee wait for it, and fail the
+ *    cancellation when the provider is down. Instead the refund is recorded as "pending"
+ *    and the job asks the provider, retrying with growing delays.
+ * 2. **Items are linked to their refund here, before any provider call.** An item with a
+ *    refund_id is never picked again (whereNull('refund_id') below), so cancelling twice,
+ *    or two requests at once, can never refund the same money twice.
  */
 final class RefundService
 {
@@ -59,8 +70,13 @@ final class RefundService
                         'requested_by' => $requestedBy?->id,
                     ]);
 
+                    // whereNull again in the UPDATE itself: if another request linked an item
+                    // a moment ago, it is not taken twice
                     PaymentItem::whereKey($paymentItems->pluck('id'))->whereNull('refund_id')->update(['refund_id' => $refund->id]);
 
+                    // afterCommit: the job is queued only once this transaction commits.
+                    // Queued earlier, a fast worker could run it before the refund row
+                    // exists for it to read (or for a refund that was rolled back).
                     ProcessRefund::dispatch($refund)->afterCommit();
 
                     return $refund;

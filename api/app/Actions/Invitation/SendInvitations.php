@@ -47,6 +47,10 @@ final class SendInvitations
                 }
                 $seen[$email] = true;
 
+                // The link token: the plain value goes only into the email; the database
+                // keeps its hash (like a password). Someone who reads the database, or a
+                // backup, cannot use the hashes to accept invitations. The link is checked
+                // by hashing the token it carries and looking for that hash.
                 $token = Str::random(40);
                 $invitation = $event->invitations()->create([
                     'ticket_type_id' => $data['ticket_type_id'],

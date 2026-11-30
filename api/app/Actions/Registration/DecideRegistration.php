@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Notification;
  */
 final class DecideRegistration
 {
+    /**
+     * moveTo() goes through the state machine (RegistrationStatus::allowedNext), so
+     * approving a registration that is no longer pending is refused (422).
+     */
     public function approve(Registration $registration, User $organizer): Registration
     {
         $paid = ! $registration->ticketType->isFree();
@@ -22,6 +26,8 @@ final class DecideRegistration
         $registration->moveTo($paid ? RegistrationStatus::AwaitingPayment : RegistrationStatus::Confirmed, [
             'decided_at' => now(),
             'decided_by' => $organizer->id,
+            // 48 hours by default (REGISTRATION_PAYMENT_WINDOW_AFTER_APPROVAL_HOURS), not the
+            // 15 minutes of a fresh registration: the attendee is not on the page right now
             'expires_at' => $paid ? now()->addHours(config('registrations.payment_window_after_approval_hours')) : null,
             'confirmed_at' => $paid ? null : now(),
         ]);

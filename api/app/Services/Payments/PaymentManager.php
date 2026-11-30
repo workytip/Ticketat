@@ -13,6 +13,11 @@ use Stripe\StripeClient;
  * Picks a gateway by name, the same way Laravel picks mail or cache drivers:
  * app(PaymentManager::class)->driver('stripe').
  *
+ * How Laravel's Manager works: driver('stripe') calls createStripeDriver() the first
+ * time, keeps the object, and returns the same one afterwards. driver() with no name
+ * uses getDefaultDriver() (PAYMENT_GATEWAY in .env). Adding a provider = one
+ * create{Name}Driver() method and one class implementing PaymentGateway.
+ *
  * @method PaymentGateway driver(string|null $driver = null)
  */
 final class PaymentManager extends Manager
@@ -23,7 +28,10 @@ final class PaymentManager extends Manager
     }
 
     /**
-     * @return list<string> gateways the API accepts right now
+     * Gateways the API accepts right now: those whose keys are in .env. The checkout form
+     * shows only these, so a missing key never produces a broken payment button.
+     *
+     * @return list<string>
      */
     public function available(): array
     {
@@ -55,6 +63,10 @@ final class PaymentManager extends Manager
         );
     }
 
+    /**
+     * A pretend provider for local development, tests and the demo (PAYMENT_FAKE_ENABLED).
+     * Refused when disabled, so it can never take "payments" in production.
+     */
     protected function createFakeDriver(): PaymentGateway
     {
         if (! $this->config->get('payments.gateways.fake.enabled')) {

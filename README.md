@@ -8,6 +8,8 @@ Open-source live event ticketing platform with a real-time seat map.
 
 - **api/**: Laravel 13 (API only), Pest
 - **web/**: React 19, TypeScript, Vite, TanStack Query, Tailwind, Arabic + English (RTL). See [web/README.md](web/README.md)
+- **checkin/**: Go check-in service, verifies badges offline. See [checkin/README.md](checkin/README.md) and [ADR 0006](docs/decisions/0006-check-in-as-a-go-service.md)
+- **contracts/**: formats shared between services, tested on both sides
 - MySQL 8.4, Redis 7
 
 ## Run with Docker
@@ -56,6 +58,7 @@ npm run dev
 ```bash
 cd api && vendor/bin/pest
 cd web && npm test && npm run lint && npm run build
+cd checkin && go vet ./... && go test -race ./...
 ```
 
 ## License

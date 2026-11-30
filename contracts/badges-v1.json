@@ -1,0 +1,79 @@
+{
+    "description": "Badge QR contract (format TK1). Every service that verifies badges must accept exactly the valid ones. Generated with the API BadgeSigner and a key made only for these tests: it signs nothing else.",
+    "publicKey": "2s5AtCeyvNACoJbg1k/zXkm17VapCqCV9qHonRoDH2w=",
+    "cases": [
+        {
+            "name": "valid badge",
+            "payload": "TK1.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": true,
+            "reference": "TK-7Q2M9XKA",
+            "eventId": 42
+        },
+        {
+            "name": "another valid badge",
+            "payload": "TK1.TK-Y625KY8N.7.79vOy7GnncfCo-VZg0Uu1ywNEKwGYoBrTZF8hD_27aT7TBpK-JsFVwcBIfkxhelJTaKtMe22Azu-n2lVaX5ECA",
+            "valid": true,
+            "reference": "TK-Y625KY8N",
+            "eventId": 7
+        },
+        {
+            "name": "spaces around (scanners add them)",
+            "payload": "  TK1.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw\n",
+            "valid": true,
+            "reference": "TK-7Q2M9XKA",
+            "eventId": 42
+        },
+        {
+            "name": "signature with base64 padding",
+            "payload": "TK1.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw==",
+            "valid": true,
+            "reference": "TK-7Q2M9XKA",
+            "eventId": 42
+        },
+        {
+            "name": "reference changed, signature kept",
+            "payload": "TK1.TK-AAAAAAAA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": false
+        },
+        {
+            "name": "event changed, signature kept",
+            "payload": "TK1.TK-7Q2M9XKA.43.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": false
+        },
+        {
+            "name": "signature cut short",
+            "payload": "TK1.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQ",
+            "valid": false
+        },
+        {
+            "name": "signed with another key",
+            "payload": "TK1.TK-7Q2M9XKA.42.LIR84l3o-fii-1w88Z_y7wGiXCWOXV5vn5VCM2RFHvr7gu9X5Yprsme2TwyRGIuHno5c3lOJTmNx0HR_dmBuCA",
+            "valid": false
+        },
+        {
+            "name": "unknown version",
+            "payload": "TK2.TK-7Q2M9XKA.42.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": false
+        },
+        {
+            "name": "event id not a number",
+            "payload": "TK1.TK-7Q2M9XKA.4x.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": false
+        },
+        {
+            "name": "missing part",
+            "payload": "TK1.TK-7Q2M9XKA.x1hJpr9lU02Uh3W82g7LZ49or8qkbOdZBcWuuxdF1azTZLs_GQMCBt6Cw5uAAslM9QWmQL85IMfKsVWQofu2Bw",
+            "valid": false
+        },
+        {
+            "name": "not a badge",
+            "payload": "https://example.com",
+            "valid": false
+        },
+        {
+            "name": "empty",
+            "payload": "",
+            "valid": false
+        }
+    ]
+}

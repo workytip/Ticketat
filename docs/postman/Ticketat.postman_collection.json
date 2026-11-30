@@ -8958,6 +8958,209 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Check-in service (Go)",
+      "description": "The Go check-in service (checkin/README.md), port 8090. Verifies badges offline with the API's public key.",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/health",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Liveness. Docker's healthcheck calls it."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/health",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "description": "Liveness. Docker's healthcheck calls it."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": \"ok\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Verify a badge",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{checkinUrl}}/v1/badges/verify",
+              "host": [
+                "{{checkinUrl}}"
+              ],
+              "path": [
+                "v1",
+                "badges",
+                "verify"
+              ]
+            },
+            "description": "Checks a scanned QR code offline: signature, version and format. Works while the API is down.\n\nUse {{badgeQr}} from Badges → List (API).\n\nDocs: checkin/README.md",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/badges/verify",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "badges",
+                    "verify"
+                  ]
+                },
+                "description": "Checks a scanned QR code offline: signature, version and format. Works while the API is down.\n\nUse {{badgeQr}} from Badges → List (API).\n\nDocs: checkin/README.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"eventId\": 42,\n    \"reference\": \"TK-7Q2M9XKA\"\n  }\n}"
+            },
+            {
+              "name": "422 Not a valid badge",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{checkinUrl}}/v1/badges/verify",
+                  "host": [
+                    "{{checkinUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "badges",
+                    "verify"
+                  ]
+                },
+                "description": "Checks a scanned QR code offline: signature, version and format. Works while the API is down.\n\nUse {{badgeQr}} from Badges → List (API).\n\nDocs: checkin/README.md",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr\": \"{{badgeQr}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This is not a valid badge. It may be damaged or forged.\"\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

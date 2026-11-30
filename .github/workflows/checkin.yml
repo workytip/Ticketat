@@ -1,0 +1,34 @@
+name: Check-in service
+
+on:
+  push:
+    branches: [main]
+    paths: ['checkin/**', 'contracts/**', '.github/workflows/checkin.yml']
+  pull_request:
+    paths: ['checkin/**', 'contracts/**', '.github/workflows/checkin.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: checkin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: checkin/go.mod
+          cache-dependency-path: checkin/go.mod
+
+      - name: Formatting (gofmt)
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Tests (race detector, shared badge contract)
+        run: go test -race ./...
+
+      - name: Docker image builds
+        run: docker build -t ticketat-checkin:ci .

@@ -16,6 +16,13 @@
 | [Badges and check-in](api/check-in.md) | Signed QR badges, check-in at the door, dashboard, live presence channel |
 | [Scanner devices](api/scanner-devices.md) | OAuth2 client credentials devices (Passport), tokens, device check-in, revoking |
 
+## Services
+
+| Service | Docs |
+|---|---|
+| Check-in (Go): offline badge verification | [checkin/README.md](../checkin/README.md) |
+| Shared contracts between services | [contracts/](../contracts/) (badge format, run by both CI pipelines) |
+
 ## Decisions
 
 Architecture Decision Records: why things are built the way they are.
@@ -27,6 +34,7 @@ Architecture Decision Records: why things are built the way they are.
 | [0003](decisions/0003-payments-through-a-gateway-interface.md) | Payments through a gateway interface, confirmed only by webhooks |
 | [0004](decisions/0004-ed25519-signed-badges.md) | Badges carry an Ed25519-signed QR code |
 | [0005](decisions/0005-sanctum-for-people-passport-for-devices.md) | Sanctum for people, Passport for devices |
+| [0006](decisions/0006-check-in-as-a-go-service.md) | Check-in as a separate Go service, events between services |
 
 ## Postman
 
@@ -38,4 +46,4 @@ The [`postman/`](postman/) folder has a collection with every endpoint and a loc
 4. **Organizations → Create** saves `orgSlug`, **Members → Add** saves `memberId`, **Venues → Create** saves `venueId`, **Events → Create** saves `eventId`, **Ticket types → Create** saves `ticketTypeId`, **Registrations → Register** saves `registrationReference`, `manageToken` and `registrationId`, and **Invitations → Send** saves `invitationId`, for the requests that need them.
 5. Invitation links are only in emails. Locally, set `MAIL_MAILER=log`, copy the token from the link in `storage/logs/laravel.log`, and paste it into the `invitationToken` variable.
 
-The collection is updated in the same pull request as the endpoints it describes.
+The collection is updated in the same pull request as the endpoints it describes. The **Check-in service (Go)** folder uses `checkinUrl` (default `http://localhost:8090`).

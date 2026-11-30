@@ -3,9 +3,9 @@ name: API
 on:
   push:
     branches: [main]
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'contracts/**', '.github/workflows/api.yml']
   pull_request:
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'contracts/**', '.github/workflows/api.yml']
 
 jobs:
   tests:

@@ -13,16 +13,16 @@
 | [Invitations](api/invitations.md) | Bulk invitations, secret links, accepting with guests, resend and revoke |
 | [Seating](api/seating.md) | Seat maps, attendees choosing seats, protocol seating, live WebSocket updates |
 | [Payments](api/payments.md) | Checkout, Stripe, Paymob and fake gateways, webhooks, idempotency, refunds, organizer summary |
-| [Badges and check-in](api/check-in.md) | Signed QR badges, check-in at the door, dashboard, live presence channel |
-| [Scanner devices](api/scanner-devices.md) | OAuth2 client credentials devices (Passport), tokens, device check-in, revoking |
-| [Integration events](api/integration-events.md) | Events for other services: outbox, relay, envelope, types, duplicates and order, operating it |
+| [Badges and check-in](api/check-in.md) | Signed QR badges, gate passes, check-in at the check-in service, dashboard, live presence channel |
+| [Scanner devices](api/scanner-devices.md) | OAuth2 client credentials devices (Passport), tokens, device gate passes, revoking |
+| [Integration events](api/integration-events.md) | Events between services, both ways: outbox, relay, envelope, types, consumers, duplicates and order, operating it |
 
 ## Services
 
 | Service | Docs |
 |---|---|
-| Check-in (Go): offline badge verification, its own copy of who may enter | [checkin/README.md](../checkin/README.md) |
-| Shared contracts between services | [contracts/](../contracts/) (badge format, integration events; run by both CI pipelines) |
+| Check-in (Go): offline badge and gate pass verification, its own copy of who may enter, records check-ins | [checkin/README.md](../checkin/README.md) |
+| Shared contracts between services | [contracts/](../contracts/) (badge format, gate passes, integration events both ways; run by both CI pipelines) |
 
 ## Decisions
 
@@ -36,6 +36,7 @@ Architecture Decision Records: why things are built the way they are.
 | [0004](decisions/0004-ed25519-signed-badges.md) | Badges carry an Ed25519-signed QR code |
 | [0005](decisions/0005-sanctum-for-people-passport-for-devices.md) | Sanctum for people, Passport for devices |
 | [0006](decisions/0006-check-in-as-a-go-service.md) | Check-in as a separate Go service, events between services |
+| [0007](decisions/0007-gate-passes-for-the-check-in-service.md) | Gate passes: how scanners prove who they are to the check-in service |
 
 ## Postman
 

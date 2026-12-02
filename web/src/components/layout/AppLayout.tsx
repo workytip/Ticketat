@@ -25,6 +25,7 @@ export function AppLayout() {
             <ul className="flex gap-4 sm:gap-6">
               <li><NavLink to="/events" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.events')}</NavLink></li>
               {user && <li><NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.dashboard')}</NavLink></li>}
+              {user?.isAdmin && <li><NavLink to="/admin" className={({ isActive }) => (isActive ? 'text-gold-400' : 'text-navy-100 hover:text-white')}>{t('nav.admin')}</NavLink></li>}
             </ul>
           </nav>
           <Button

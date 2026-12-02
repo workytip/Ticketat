@@ -9,7 +9,8 @@
     "register": "إنشاء حساب",
     "logout": "تسجيل الخروج",
     "language": "English",
-    "dashboard": "لوحة التحكم"
+    "dashboard": "لوحة التحكم",
+    "admin": "الإدارة"
   },
   "auth": {
     "loginTitle": "تسجيل الدخول",
@@ -511,7 +512,8 @@
     "gateways": {
       "fake": "بوابة تجريبية",
       "stripe": "Stripe",
-      "paymob": "Paymob"
+      "paymob": "Paymob",
+      "kashier": "Kashier"
     },
     "refund": "استرداد {{amount}} ({{reason}})",
     "refundReasons": {
@@ -565,5 +567,83 @@
     "checkIn": "تسجيل الدخول",
     "unknownReference": "لا يوجد تسجيل بهذا المرجع في هذه الفعالية. راجع الحروف على البطاقة.",
     "noPass": "لا يوجد تصريح بوابة لهذا الماسح. تأكد من الاتصال وافتح الماسح مرة أخرى."
+  },
+  "admin": {
+    "title": "إدارة المنصة",
+    "subtitle": "كل المؤسسات على تكتات، للاطلاع فقط.",
+    "notFound": "الصفحة غير موجودة.",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "organizations": "المؤسسات",
+      "users": "المستخدمون",
+      "events": "الفعاليات",
+      "payments": "المدفوعات"
+    },
+    "totals": {
+      "users": "المستخدمون",
+      "organizations": "المؤسسات",
+      "events": "الفعاليات",
+      "publishedEvents": "فعاليات منشورة",
+      "registrations": "التسجيلات",
+      "confirmedRegistrations": "مؤكدة",
+      "checkIns": "مرات الدخول"
+    },
+    "money": "الأموال حسب بوابة الدفع",
+    "noMoney": "لا توجد مدفوعات بعد.",
+    "healthTitle": "الحالة (كل سطر يجب أن يكون صفراً)",
+    "health": {
+      "failedRefunds": "استردادات فشلت (تحتاج متابعة)",
+      "stuckRefunds": "استردادات معلقة أكثر من ساعة",
+      "unpublishedEvents": "أحداث لم تُرسل لخدمة الدخول بعد",
+      "since": "الأقدم {{date}}",
+      "checkIn": "خدمة الدخول",
+      "lag_zero": "تأخير {{count}}",
+      "lag_one": "تأخير {{count}}",
+      "lag_two": "تأخير {{count}}",
+      "lag_few": "تأخير {{count}}",
+      "lag_many": "تأخير {{count}}",
+      "lag_other": "تأخير {{count}}"
+    },
+    "columns": {
+      "gateway": "البوابة",
+      "payments": "المدفوعات",
+      "collected": "المحصّل",
+      "refunded": "المسترد",
+      "net": "الصافي",
+      "name": "الاسم",
+      "members": "الأعضاء",
+      "events": "الفعاليات",
+      "venues": "الأماكن",
+      "createdAt": "التاريخ",
+      "organizations": "المؤسسات",
+      "title": "الفعالية",
+      "status": "الحالة",
+      "startsAt": "تبدأ",
+      "registrations": "التسجيلات",
+      "checkIns": "الدخول",
+      "event": "الفعالية",
+      "amount": "المبلغ"
+    },
+    "filters": {
+      "search": "بحث",
+      "all": "الكل",
+      "status": "الحالة",
+      "gateway": "البوابة"
+    },
+    "values": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "succeeded": "مدفوعة",
+      "pending": "جارية",
+      "failed": "فشلت",
+      "partially_refunded": "مستردة جزئياً",
+      "refunded": "مستردة",
+      "fake": "بوابة تجريبية",
+      "paymob": "Paymob",
+      "kashier": "Kashier",
+      "stripe": "Stripe"
+    },
+    "empty": "لا يوجد شيء هنا.",
+    "adminBadge": "أدمن"
   }
 }

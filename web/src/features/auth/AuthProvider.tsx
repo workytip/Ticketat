@@ -41,6 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The login response already contains the user: put it in the cache, so the app
       // does not wait for a GET /auth/me it does not need
       queryClient.setQueryData(['me', response.data.token], response.data.user)
+      // ...then refresh it in the background: only /auth/me says whether the user is a
+      // platform admin (the login response is built before Sanctum knows who is signed in)
+      void queryClient.invalidateQueries({ queryKey: ['me', response.data.token] })
 
       return response.data.user
     },

@@ -8723,12 +8723,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/workytip/laravel-egypt-payments.git",
-                "reference": "116f59d30281180eefb8dbf0760af290f37eaee0"
+                "reference": "9bbdc74cbe346fc4bb04997fcd39192da480cca1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/workytip/laravel-egypt-payments/zipball/116f59d30281180eefb8dbf0760af290f37eaee0",
-                "reference": "116f59d30281180eefb8dbf0760af290f37eaee0",
+                "url": "https://api.github.com/repos/workytip/laravel-egypt-payments/zipball/9bbdc74cbe346fc4bb04997fcd39192da480cca1",
+                "reference": "9bbdc74cbe346fc4bb04997fcd39192da480cca1",
                 "shasum": ""
             },
             "require": {
@@ -8789,7 +8789,7 @@
                 "source": "https://github.com/workytip/laravel-egypt-payments/tree/main",
                 "issues": "https://github.com/workytip/laravel-egypt-payments/issues"
             },
-            "time": "2026-11-30T11:22:04+00:00"
+            "time": "2026-11-30T21:07:14+00:00"
         }
     ],
     "packages-dev": [

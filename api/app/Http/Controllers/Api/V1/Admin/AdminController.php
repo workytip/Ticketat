@@ -72,7 +72,9 @@ final class AdminController extends Controller
                 'stuckRefunds' => Refund::query()->where('status', RefundStatus::Pending)->where('created_at', '<', now()->subHour())->count(),
                 // Integration events not yet sent to the check-in service (outbox:relay down, or the broker refusing)
                 'unpublishedEvents' => (clone $unpublished)->count(),
-                'oldestUnpublishedAt' => (clone $unpublished)->min('created_at'),
+                // The oldest waiting event's time (outbox rows have occurred_at, no created_at),
+                // as ISO 8601 like every date in the API
+                'oldestUnpublishedAt' => (clone $unpublished)->orderBy('id')->first()?->occurred_at->toIso8601String(),
                 'checkIn' => $this->checkInService(),
             ],
         ];

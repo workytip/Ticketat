@@ -65,6 +65,21 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      {
+        // Platform admins only: the API answers 404 to everyone else (EnsurePlatformAdmin)
+        path: 'admin',
+        element: <RequireAuth />,
+        children: [{
+          lazy: async () => ({ Component: (await import('@/features/admin/AdminLayout')).AdminLayout }),
+          children: [
+            { index: true, lazy: async () => ({ Component: (await import('@/features/admin/AdminOverviewPage')).AdminOverviewPage }) },
+            { path: 'organizations', lazy: async () => ({ Component: (await import('@/features/admin/AdminListPages')).AdminOrganizationsPage }) },
+            { path: 'users', lazy: async () => ({ Component: (await import('@/features/admin/AdminListPages')).AdminUsersPage }) },
+            { path: 'events', lazy: async () => ({ Component: (await import('@/features/admin/AdminListPages')).AdminEventsPage }) },
+            { path: 'payments', lazy: async () => ({ Component: (await import('@/features/admin/AdminListPages')).AdminPaymentsPage }) },
+          ],
+        }],
+      },
       { path: 'login', lazy: async () => ({ Component: (await import('@/features/auth/LoginPage')).LoginPage }) },
       { path: 'register', lazy: async () => ({ Component: (await import('@/features/auth/RegisterPage')).RegisterPage }) },
     ],

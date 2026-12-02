@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BadgeController;
 use App\Http\Controllers\Api\V1\CheckInController;
@@ -103,6 +104,16 @@ Route::prefix('v1')->name('v1.')->group(function () {
 
         Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
         Route::post('organizations', [OrganizationController::class, 'store'])->name('organizations.store');
+
+        // Platform admins only (EnsurePlatformAdmin: anyone else gets 404). Read-only, across
+        // every organization: docs/api/admin.md
+        Route::prefix('admin')->middleware('admin')->name('admin.')->group(function () {
+            Route::get('overview', [AdminController::class, 'overview'])->name('overview');
+            Route::get('organizations', [AdminController::class, 'organizations'])->name('organizations');
+            Route::get('users', [AdminController::class, 'users'])->name('users');
+            Route::get('events', [AdminController::class, 'events'])->name('events');
+            Route::get('payments', [AdminController::class, 'payments'])->name('payments');
+        });
 
         Route::prefix('organizations/{organization}')->middleware('organization')->name('organizations.')->group(function () {
             Route::get('/', [OrganizationController::class, 'show'])->name('show');

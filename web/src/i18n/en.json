@@ -9,7 +9,8 @@
     "register": "Create account",
     "logout": "Sign out",
     "language": "العربية",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "admin": "Admin"
   },
   "auth": {
     "loginTitle": "Sign in",
@@ -447,7 +448,8 @@
     "gateways": {
       "fake": "Test gateway",
       "stripe": "Stripe",
-      "paymob": "Paymob"
+      "paymob": "Paymob",
+      "kashier": "Kashier"
     },
     "refund": "Refund {{amount}} ({{reason}})",
     "refundReasons": {
@@ -497,5 +499,79 @@
     "checkIn": "Check in",
     "unknownReference": "No registration with this reference for this event. Check the letters on the badge.",
     "noPass": "This scanner has no gate pass. Check the connection and open the scanner again."
+  },
+  "admin": {
+    "title": "Platform admin",
+    "subtitle": "Every organization on Ticketat, read-only.",
+    "notFound": "Page not found.",
+    "tabs": {
+      "overview": "Overview",
+      "organizations": "Organizations",
+      "users": "Users",
+      "events": "Events",
+      "payments": "Payments"
+    },
+    "totals": {
+      "users": "Users",
+      "organizations": "Organizations",
+      "events": "Events",
+      "publishedEvents": "Published events",
+      "registrations": "Registrations",
+      "confirmedRegistrations": "Confirmed",
+      "checkIns": "Check-ins"
+    },
+    "money": "Money by gateway",
+    "noMoney": "No payments yet.",
+    "healthTitle": "Health (each line should be 0)",
+    "health": {
+      "failedRefunds": "Failed refunds (need a person)",
+      "stuckRefunds": "Refunds pending for over an hour",
+      "unpublishedEvents": "Events not yet sent to the check-in service",
+      "since": "oldest {{date}}",
+      "checkIn": "Check-in service",
+      "lag_one": "lag {{count}}",
+      "lag_other": "lag {{count}}"
+    },
+    "columns": {
+      "gateway": "Gateway",
+      "payments": "Payments",
+      "collected": "Collected",
+      "refunded": "Refunded",
+      "net": "Net",
+      "name": "Name",
+      "members": "Members",
+      "events": "Events",
+      "venues": "Venues",
+      "createdAt": "Date",
+      "organizations": "Organizations",
+      "title": "Event",
+      "status": "Status",
+      "startsAt": "Starts",
+      "registrations": "Registrations",
+      "checkIns": "Check-ins",
+      "event": "Event",
+      "amount": "Amount"
+    },
+    "filters": {
+      "search": "Search",
+      "all": "all",
+      "status": "Status",
+      "gateway": "Gateway"
+    },
+    "values": {
+      "draft": "Draft",
+      "published": "Published",
+      "succeeded": "Paid",
+      "pending": "In progress",
+      "failed": "Failed",
+      "partially_refunded": "Partly refunded",
+      "refunded": "Refunded",
+      "fake": "Test gateway",
+      "paymob": "Paymob",
+      "kashier": "Kashier",
+      "stripe": "Stripe"
+    },
+    "empty": "Nothing here.",
+    "adminBadge": "Admin"
   }
 }

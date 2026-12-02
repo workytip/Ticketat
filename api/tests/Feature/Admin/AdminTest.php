@@ -4,6 +4,7 @@ use App\Enums\OrganizationRole;
 use App\Enums\PaymentStatus;
 use App\Models\Event;
 use App\Models\Organization;
+use App\Models\OutboxEvent;
 use App\Models\Payment;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -52,6 +53,17 @@ it('still loads when the check-in service is down', function () {
     Sanctum::actingAs($this->admin);
 
     $this->getJson('/api/v1/admin/overview')->assertOk()->assertJsonPath('health.checkIn.status', 'unreachable');
+});
+
+it('reports integration events still waiting for the relay, with the oldest time', function () {
+    // Creating an event writes its outbox row (EventObserver); nothing has relayed it yet
+    $event = Event::factory()->create();
+    $oldest = OutboxEvent::query()->whereNull('published_at')->orderBy('id')->first();
+    Sanctum::actingAs($this->admin);
+
+    $this->getJson('/api/v1/admin/overview')->assertOk()
+        ->assertJsonPath('health.unpublishedEvents', OutboxEvent::query()->whereNull('published_at')->count())
+        ->assertJsonPath('health.oldestUnpublishedAt', $oldest->occurred_at->toIso8601String());
 });
 
 it('lists events of every organization, with search', function () {

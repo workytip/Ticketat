@@ -16,6 +16,7 @@
 | [Badges and check-in](api/check-in.md) | Signed QR badges, gate passes, check-in at the check-in service, dashboard, live presence channel |
 | [Scanner devices](api/scanner-devices.md) | OAuth2 client credentials devices (Passport), tokens, device gate passes, revoking |
 | [Integration events](api/integration-events.md) | Events between services, both ways: outbox, relay, envelope, types, consumers, duplicates and order, Redis Streams or RabbitMQ, operating it |
+| [Platform admin](api/admin.md) | Read-only view of every organization: totals, money per gateway, health of refunds, outbox and check-in, who is an admin |
 
 ## Services
 

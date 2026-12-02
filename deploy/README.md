@@ -52,6 +52,14 @@ ssh ticketat 'sudo -u ticketat php /srv/ticketat/app/api/artisan demo:seed --own
 
 Creates the organization "Ticketat Demo" owned by that account: two venues, five events (every combination of access and seating), and attendees in every status, paid through the fake gateway. If the account does not exist it is created with a random password, printed once. Add `--fresh` to rebuild it, for example before showing the demo: the "Live check-in demo" event then starts two hours from now again, so its badges scan at the gate.
 
+## Platform admin
+
+```bash
+ssh ticketat 'sudo -u ticketat php /srv/ticketat/app/api/artisan admin:grant you@example.com'
+```
+
+Gives that account the admin page (`/admin`): every organization, user, event and payment, read-only, plus the health of refunds, the outbox and the check-in service. `--revoke` removes it. See [docs/api/admin.md](../docs/api/admin.md).
+
 ## Where things are on the server
 
 | Path | What |

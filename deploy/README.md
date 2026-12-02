@@ -44,6 +44,14 @@ sudo bash /srv/ticketat/app/deploy/deploy.sh
 ssh ticketat 'sudo bash /srv/ticketat/app/deploy/deploy.sh'
 ```
 
+## Demo data
+
+```bash
+ssh ticketat 'sudo -u ticketat php /srv/ticketat/app/api/artisan demo:seed --owner=you@example.com'
+```
+
+Creates the organization "Ticketat Demo" owned by that account: two venues, five events (every combination of access and seating), and attendees in every status, paid through the fake gateway. If the account does not exist it is created with a random password, printed once. Add `--fresh` to rebuild it, for example before showing the demo: the "Live check-in demo" event then starts two hours from now again, so its badges scan at the gate.
+
 ## Where things are on the server
 
 | Path | What |

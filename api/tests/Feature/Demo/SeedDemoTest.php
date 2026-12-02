@@ -1,0 +1,54 @@
+<?php
+
+use App\Enums\PaymentStatus;
+use App\Enums\RegistrationStatus;
+use App\Models\Event;
+use App\Models\Organization;
+use App\Models\Payment;
+use App\Models\Registration;
+use App\Models\SeatAssignment;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+
+beforeEach(function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+});
+
+it('builds the demo through the real actions', function () {
+    User::factory()->create(['email' => 'owner@example.com']);
+
+    $this->artisan('demo:seed', ['--owner' => 'owner@example.com'])->assertSuccessful();
+
+    $organization = Organization::query()->where('slug', 'ticketat-demo')->firstOrFail();
+    $events = Event::withoutGlobalScopes()->where('organization_id', $organization->id)->get();
+    $registrations = Registration::withoutGlobalScopes()->whereIn('event_id', $events->pluck('id'));
+
+    expect($events)->toHaveCount(5)
+        ->and($events->every(fn (Event $event) => $event->status->value === 'published'))->toBeTrue()
+        // Every status shows up somewhere in the demo
+        ->and((clone $registrations)->distinct()->pluck('status')->map->value->sort()->values()->all())
+        ->toEqual(collect(RegistrationStatus::cases())->map->value->reject(fn ($s) => $s === 'expired')->sort()->values()->all())
+        // Paid through the fake gateway's signed webhook, one of them refunded after cancelling
+        ->and(Payment::withoutGlobalScopes()->where('status', PaymentStatus::Succeeded)->count())->toBeGreaterThan(10)
+        ->and(Payment::withoutGlobalScopes()->where('status', PaymentStatus::Refunded)->count())->toBe(1)
+        ->and(SeatAssignment::query()->count())->toBeGreaterThan(5);
+});
+
+it('creates the owner with a random password when the account does not exist', function () {
+    $this->artisan('demo:seed', ['--owner' => 'new-owner@example.com'])
+        ->expectsOutputToContain('Created new-owner@example.com with the password')
+        ->assertSuccessful();
+
+    expect(User::query()->where('email', 'new-owner@example.com')->exists())->toBeTrue();
+});
+
+it('refuses to run twice unless asked to rebuild', function () {
+    User::factory()->create(['email' => 'owner@example.com']);
+    $this->artisan('demo:seed', ['--owner' => 'owner@example.com'])->assertSuccessful();
+
+    $this->artisan('demo:seed', ['--owner' => 'owner@example.com'])->assertFailed();
+    $this->artisan('demo:seed', ['--owner' => 'owner@example.com', '--fresh' => true])->assertSuccessful();
+
+    expect(Organization::query()->where('slug', 'ticketat-demo')->count())->toBe(1)
+        ->and(Event::withoutGlobalScopes()->count())->toBe(5);
+});

@@ -65,6 +65,7 @@ Changing a setting: edit `api.env`, then run `deploy.sh` (it rebuilds the config
 - **No demo account:** the deploy seeds roles and permissions only, never the test user.
 - **Reverb accepts WebSocket connections from the Ticketat site only** (`REVERB_ALLOWED_ORIGINS`).
 - **Demo mode:** test payment keys only, and the fake gateway is on. With live payment keys, this server must not run anyone else's code.
+- **Going live with Paymob:** the API key and the HMAC secret are the same in test and live mode (only the public/secret keys and integration IDs differ). Recreate both in the Paymob dashboard before going live, so the copies that sat on the demo server stop working.
 - **No credentials on the server** for GitHub (public repo over HTTPS), AWS or Cloudflare.
 
 ## Moving to another server

@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\DomainException;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\ResolveOrganization;
 use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'organization' => ResolveOrganization::class,
+            'admin' => EnsurePlatformAdmin::class,
         ]);
 
         // Resolve the tenant before route model binding, so nested models ({venue})

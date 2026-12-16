@@ -2,7 +2,21 @@
 
 Open-source live event ticketing platform with a real-time seat map.
 
-> 🚧 Work in progress.
+**Live:** https://ticketat.elawady.site · **Docs:** [API reference](docs/api) · [Decisions (ADRs)](docs/decisions) · [Postman collection](docs/postman)
+
+| Choose your seat, live | Organizer dashboard | Door scanner |
+|---|---|---|
+| ![Seat map](docs/screenshots/seats-live-taken-en.png) | ![Seating](docs/screenshots/dashboard-seating-en.png) | ![Scanner](docs/screenshots/scanner-welcome.png) |
+
+## Highlights
+
+- **Real-time seat map:** when someone takes a seat, every open map updates instantly (Laravel Reverb, WebSockets); seat uniqueness is enforced in the database, not just the UI
+- **Check-in that survives outages:** a separate Go service verifies Ed25519-signed QR badges offline, so the doors keep working while the API is down
+- **Reliable events between services:** transactional outbox, Redis Streams by default or RabbitMQ as a second broker, with shared contracts tested on both sides
+- **Payments behind an interface:** Paymob and Kashier through [laravel-egypt-payments](https://github.com/workytip/laravel-egypt-payments), a package extracted from this project
+- **Multi-tenant organizations** with roles, Sanctum for people and Passport for scanner devices
+- **Arabic and English** with full RTL support
+- **Deployed without Docker** on one Ubuntu server by two scripts: Nginx, PHP-FPM, Supervisor, Let's Encrypt
 
 ## Stack
 

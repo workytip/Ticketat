@@ -24,6 +24,9 @@ final class TicketTypeResource extends JsonResource
             'isFree' => $this->isFree(),
             'capacity' => $this->capacity,
             'requiresApproval' => $this->requires_approval,
+            // Only on the public pages, which count the taken spots (PublicEventService): lets
+            // the event card skip sold-out tickets when it shows the cheapest price
+            'soldOut' => $this->when(isset($this->taken_count), fn () => $this->taken_count >= $this->capacity),
             'sectionIds' => $this->whenLoaded('sections', fn () => $this->sections->pluck('id')->all()),
         ];
     }

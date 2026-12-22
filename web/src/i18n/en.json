@@ -573,5 +573,9 @@
     },
     "empty": "Nothing here.",
     "adminBadge": "Admin"
+  },
+  "demo": {
+    "title": "Demo only.",
+    "body": "Ticketat is not open for real events yet: payments are simulated with a test gateway, no card is charged, and the events and attendees are sample data."
   }
 }

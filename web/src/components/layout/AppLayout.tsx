@@ -1,6 +1,7 @@
 import { Languages, LogOut, Ticket } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router'
+import { DemoBanner } from '@/components/demo-banner'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { changeLanguage, currentLanguage } from '@/i18n'
@@ -14,6 +15,7 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-navy-900">
         Skip to content
       </a>
+      <DemoBanner />
       <header className="bg-navy-900 text-white print:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-6">
           <Link to="/" className="flex items-center gap-2 font-serif text-2xl" aria-label={t('app.name')}>

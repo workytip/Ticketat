@@ -23,7 +23,7 @@ it('builds the demo through the real actions', function () {
     $events = Event::withoutGlobalScopes()->where('organization_id', $organization->id)->get();
     $registrations = Registration::withoutGlobalScopes()->whereIn('event_id', $events->pluck('id'));
 
-    expect($events)->toHaveCount(5)
+    expect($events)->toHaveCount(13)
         ->and($events->every(fn (Event $event) => $event->status->value === 'published'))->toBeTrue()
         // Every status shows up somewhere in the demo
         ->and((clone $registrations)->distinct()->pluck('status')->map->value->sort()->values()->all())
@@ -31,7 +31,11 @@ it('builds the demo through the real actions', function () {
         // Paid through the fake gateway's signed webhook, one of them refunded after cancelling
         ->and(Payment::withoutGlobalScopes()->where('status', PaymentStatus::Succeeded)->count())->toBeGreaterThan(10)
         ->and(Payment::withoutGlobalScopes()->where('status', PaymentStatus::Refunded)->count())->toBe(1)
-        ->and(SeatAssignment::query()->count())->toBeGreaterThan(5);
+        ->and(SeatAssignment::query()->count())->toBeGreaterThan(80)
+        // A full public calendar with crowds, a sold-out workshop and a priced-in-dollars event
+        ->and((clone $registrations)->count())->toBeGreaterThan(400)
+        ->and(Registration::withoutGlobalScopes()->whereHas('event', fn ($q) => $q->withoutGlobalScopes()->where('title', 'Arabic Calligraphy Workshop'))->count())->toBe(18)
+        ->and(Payment::withoutGlobalScopes()->where('currency', 'USD')->where('status', PaymentStatus::Succeeded)->count())->toBe(26);
 });
 
 it('creates the owner with a random password when the account does not exist', function () {
@@ -50,5 +54,5 @@ it('refuses to run twice unless asked to rebuild', function () {
     $this->artisan('demo:seed', ['--owner' => 'owner@example.com', '--fresh' => true])->assertSuccessful();
 
     expect(Organization::query()->where('slug', 'ticketat-demo')->count())->toBe(1)
-        ->and(Event::withoutGlobalScopes()->count())->toBe(5);
+        ->and(Event::withoutGlobalScopes()->count())->toBe(13);
 });

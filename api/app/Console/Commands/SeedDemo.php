@@ -97,13 +97,16 @@ final class SeedDemo extends Command
         // /organizations/ticketat-demo: tenant scopes and permissions use it
         $memberships->inOrganization($organization, function () use ($memberships, $organization): void {
             $this->team($memberships, $organization);
-            [$cairo, $alex] = $this->venues();
+            [$cairo, $alex, $theatre, $hub] = $this->venues();
 
             $this->conference($cairo);
             $this->concert($cairo);
             $this->graduation($alex);
             $this->gala($cairo);
             $this->liveCheckIn($alex);
+
+            // A fuller public calendar: more cities, prices and kinds of events
+            $this->moreEvents($cairo, $alex, $theatre, $hub);
         });
 
         $this->newLine();
@@ -143,7 +146,7 @@ final class SeedDemo extends Command
     }
 
     /**
-     * @return array{0: Venue, 1: Venue}
+     * @return array{0: Venue, 1: Venue, 2: Venue, 3: Venue}
      */
     private function venues(): array
     {
@@ -158,6 +161,13 @@ final class SeedDemo extends Command
             $venues->handle(['name' => 'Bibliotheca Alexandrina Great Hall', 'address' => 'El Shatby', 'city' => 'Alexandria', 'sections' => [
                 ['name' => 'Graduates', 'rows' => 4, 'seats_per_row' => 15],
                 ['name' => 'Guests', 'rows' => 5, 'seats_per_row' => 20],
+            ]]),
+            $venues->handle(['name' => 'Cairo Opera House Small Hall', 'address' => 'Gezira, Zamalek', 'city' => 'Cairo', 'sections' => [
+                ['name' => 'Orchestra', 'rows' => 8, 'seats_per_row' => 18],
+                ['name' => 'Box', 'rows' => 2, 'seats_per_row' => 8],
+            ]]),
+            $venues->handle(['name' => 'GrEEK Campus Hub', 'address' => 'Downtown', 'city' => 'Giza', 'sections' => [
+                ['name' => 'Main', 'rows' => 10, 'seats_per_row' => 20],
             ]]),
         ];
     }
@@ -293,6 +303,134 @@ final class SeedDemo extends Command
         }
     }
 
+    /**
+     * Eight more public events with crowds of attendees, so the listing, the attendee
+     * lists, the payments page and the admin overview look like a real platform.
+     */
+    private function moreEvents(Venue $cairo, Venue $alex, Venue $theatre, Venue $hub): void
+    {
+        // A free meetup: many confirmed attendees at once
+        $event = $this->event($hub, 'Laravel Egypt Meetup #24', 'Talks on queues, Octane and testing, then networking. Free, seats are limited.',
+            'public', 'open', days: 6, hours: 18, length: 3);
+        $attendee = $this->ticketType($event, 'Attendee', 0, 120);
+        $this->publish($event);
+        $this->crowd($event, $attendee, 64);
+
+        // Paid, with an early-bird type already sold out
+        $event = $this->event($alex, 'Alexandria Startup Weekend', '54 hours to pitch, build and launch a startup with mentors from the region.',
+            'public', 'open', days: 16, hours: 10, length: 54, refundDays: 9);
+        $early = $this->ticketType($event, 'Early bird', 20000, 15);
+        $regular = $this->ticketType($event, 'Regular', 35000, 80);
+        $this->publish($event);
+        $this->crowd($event, $early, 15, paid: 15);
+        $this->crowd($event, $regular, 28, paid: 22);
+
+        // A small workshop that is completely sold out
+        $event = $this->event($hub, 'Arabic Calligraphy Workshop', 'A hands-on introduction to the Ruq\'ah and Naskh scripts. Materials included.',
+            'public', 'open', days: 9, hours: 11, length: 4, refundDays: 5);
+        $participant = $this->ticketType($event, 'Participant', 45000, 18);
+        $this->publish($event);
+        $this->crowd($event, $participant, 18, paid: 18);
+
+        // A seated concert with most of the hall taken
+        $event = $this->event($theatre, 'Cairo Symphony: Beethoven 9', 'The Cairo Symphony Orchestra and the Opera Choir perform the Ninth Symphony.',
+            'public', 'attendee_choice', days: 13, hours: 20, length: 2, refundDays: 10);
+        $orchestra = $this->ticketType($event, 'Orchestra', 40000, 144, sections: ['Orchestra']);
+        $box = $this->ticketType($event, 'Box', 120000, 16, sections: ['Box']);
+        $this->publish($event);
+        $this->crowdSeated($event, $orchestra, 70, 'Orchestra');
+        $this->crowdSeated($event, $box, 10, 'Box');
+
+        // Free with approval: the organizer has a queue to review
+        $event = $this->event($cairo, 'Women in Tech Cairo 2027', 'Keynotes, mentoring circles and a career fair. Registration is reviewed.',
+            'public', 'open', days: 25, hours: 9, length: 9);
+        $delegate = $this->ticketType($event, 'Delegate', 0, 250, approval: true);
+        $this->publish($event);
+        foreach ($this->crowd($event, $delegate, 40) as $i => $registration) {
+            // Two thirds reviewed (mostly approved), the rest still waiting
+            if ($i % 3 !== 2) {
+                $this->decide($registration, approve: $i % 7 !== 0, reason: 'The event is for women in tech careers.');
+            }
+        }
+
+        // Priced in US dollars: the money summaries keep currencies apart
+        $event = $this->event($alex, 'MENA AI Summit', 'Applied AI in the Middle East and North Africa: research, products and policy.',
+            'public', 'open', days: 35, hours: 9, length: 18, refundDays: 21);
+        $event->update(['currency' => 'USD']);
+        $pass = $this->ticketType($event, 'Conference pass', 9900, 200);
+        $this->publish($event);
+        $this->crowd($event, $pass, 30, paid: 26);
+
+        // Free family event
+        $event = $this->event($cairo, 'Ramadan Charity Iftar', 'A community iftar supporting children\'s hospitals. Free, donations welcome.',
+            'public', 'open', days: 55, hours: 18, length: 3);
+        $guest = $this->ticketType($event, 'Guest', 0, 300);
+        $this->publish($event);
+        $this->crowd($event, $guest, 85);
+
+        // A product meetup in a week
+        $event = $this->event($hub, 'Product Management Cairo', 'Product leaders from Swvl, Breadfast and Paymob on discovery and pricing.',
+            'public', 'open', days: 4, hours: 19, length: 3);
+        $attendee = $this->ticketType($event, 'Attendee', 15000, 90);
+        $this->publish($event);
+        $this->crowd($event, $attendee, 36, paid: 30);
+    }
+
+    /**
+     * Registers many generated attendees for one ticket type; the first $paid pay.
+     *
+     * @return list<Registration>
+     */
+    private function crowd(Event $event, TicketType $type, int $count, int $paid = 0): array
+    {
+        $registrations = [];
+        foreach ($this->people($count, $event->id * 1000 + $type->id) as $i => [$name, $company]) {
+            $registration = $this->register($event, $type, $name, $company, tag: "{$event->id}{$i}");
+            if ($i < $paid) {
+                $this->pay($registration);
+            }
+            $registrations[] = $registration;
+        }
+
+        return $registrations;
+    }
+
+    /**
+     * Like crowd(), everyone pays, and each one takes the next free seat of the section.
+     */
+    private function crowdSeated(Event $event, TicketType $type, int $count, string $section): void
+    {
+        $seats = array_values(array_filter($this->seatsOf($event->venue), fn ($label) => str_starts_with($label, "{$section} · "), ARRAY_FILTER_USE_KEY));
+        foreach ($this->crowd($event, $type, $count, paid: $count) as $i => $registration) {
+            $this->seat($event, $registration, $seats[$i]);
+        }
+    }
+
+    /**
+     * Plausible Egyptian names and employers, the same ones for the same seed, so every run
+     * builds the same demo.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private function people(int $count, int $seed): array
+    {
+        $first = ['Ahmed', 'Mohamed', 'Mahmoud', 'Omar', 'Youssef', 'Mostafa', 'Karim', 'Hassan', 'Amr', 'Tarek', 'Sherif', 'Hany', 'Ziad', 'Adham', 'Seif',
+            'Mariam', 'Nour', 'Salma', 'Farida', 'Habiba', 'Laila', 'Yasmin', 'Nada', 'Dina', 'Rana', 'Aya', 'Malak', 'Jana', 'Hana', 'Reem', 'Menna', 'Shahd'];
+        $last = ['Hassan', 'Ibrahim', 'Mostafa', 'Khaled', 'Samir', 'Fawzy', 'Nabil', 'Adel', 'Saad', 'Ragab', 'Mansour', 'Galal', 'Yehia', 'Atef', 'Shawky',
+            'El Sayed', 'Abdelaziz', 'Fouad', 'Hamdy', 'Lotfy', 'Zaki', 'Kamal', 'Raouf', 'Hesham', 'Ashraf', 'Wael', 'Magdy', 'Emad', 'Tamer', 'Reda'];
+        $companies = ['Vodafone Egypt', 'Instabug', 'Fawry', 'Valeo', 'Swvl', 'Paymob', 'Breadfast', 'IBM Egypt', 'Microsoft', 'Orange', 'Etisalat by e&',
+            'Cairo University', 'AUC', 'GUC', 'Ain Shams University', 'Banque Misr', 'CIB', 'Elmenus', 'Halan', 'MaxAB', null, null];
+
+        mt_srand($seed);
+        $people = [];
+        for ($i = 0; $i < $count; $i++) {
+            $people[] = [$first[mt_rand(0, count($first) - 1)].' '.$last[mt_rand(0, count($last) - 1)], $companies[mt_rand(0, count($companies) - 1)]];
+        }
+        mt_srand();
+
+        return $people;
+    }
+
     // ---------------------------------------------------------------------------------------
 
     private function event(Venue $venue, string $title, string $description, string $access, string $seating,
@@ -327,9 +465,13 @@ final class SeedDemo extends Command
         $this->line("  {$event->title}");
     }
 
-    private function register(Event $event, TicketType $type, string $name, ?string $company = null): Registration
+    /**
+     * @param  string  $tag  added to the email when one name can appear twice in an event
+     *                       (generated crowds); example.com is reserved, so nobody gets mail
+     */
+    private function register(Event $event, TicketType $type, string $name, ?string $company = null, string $tag = ''): Registration
     {
-        $email = Str::slug($name, '.').'@example.com';
+        $email = Str::slug($name, '.').($tag !== '' ? ".{$tag}" : '').'@example.com';
 
         return app(RegisterForEvent::class)->handle($event->refresh(), array_filter([
             'ticket_type_id' => $type->id, 'name' => $name, 'email' => $email, 'company' => $company,

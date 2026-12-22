@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\RegistrationStatus;
 use App\Models\Event;
+use App\Models\Registration;
 use App\Models\TicketType;
 use App\Models\Venue;
 
@@ -57,3 +59,20 @@ it('hides drafts and invite-only events', function (string $state) {
 
     $this->getJson("/api/v1/events/{$event->slug}")->assertNotFound()->assertExactJson(['message' => 'Not found.']);
 })->with(['inviteOnly', 'draft']);
+
+it('says which ticket types are sold out, counting only spots still held', function () {
+    $full = TicketType::factory()->for($this->listed)->create(['name' => 'Workshop', 'capacity' => 2]);
+    Registration::factory()->count(2)->for($full)->create();
+    $freed = TicketType::factory()->for($this->listed)->create(['name' => 'Dinner', 'capacity' => 1]);
+    // A cancelled registration no longer holds its spot
+    Registration::factory()->for($freed)->status(RegistrationStatus::Cancelled)->create();
+
+    $types = collect($this->getJson('/api/v1/events')->assertOk()->json('data.0.ticketTypes'))->keyBy('name');
+
+    expect($types['Workshop']['soldOut'])->toBeTrue()
+        ->and($types['Dinner']['soldOut'])->toBeFalse()
+        ->and($types['Attendee']['soldOut'])->toBeFalse();
+    // The event page says it too
+    $page = collect($this->getJson("/api/v1/events/{$this->listed->slug}")->assertOk()->json('data.ticketTypes'))->keyBy('name');
+    expect($page['Workshop']['soldOut'])->toBeTrue();
+});

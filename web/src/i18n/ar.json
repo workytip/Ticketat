@@ -37,7 +37,8 @@
     "previous": "السابق",
     "next": "التالي",
     "page": "صفحة {{page}} من {{pages}}",
-    "pagination": "الصفحات"
+    "pagination": "الصفحات",
+    "soldOut": "نفدت التذاكر"
   },
   "seating": {
     "attendee_choice": "اختر مقعدك",

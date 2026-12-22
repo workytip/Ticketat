@@ -277,6 +277,8 @@ Same fields, all optional. The capacity check uses the saved sections when `sect
 
 Internal fields (`id`, `status`, `publishedAt`) are not exposed.
 
+Each ticket type also has `soldOut` (public pages only): `true` when the registrations holding a spot (pending approval, confirmed, or awaiting payment within their window) reach its capacity, counted the same way registering counts them. The web app's event card uses it to show the cheapest ticket a visitor can actually get: not sold out, and not needing approval.
+
 ## Public event page
 
 `GET /api/v1/events/{eventSlug}`

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { changeLanguage } from '@/i18n'
 import { mockApi, renderRoute } from '@/test/render'
 import type { PublicEvent } from './types'
+import { cardPrice } from './card-price'
+import type { TicketType } from './types'
 
 const event: PublicEvent = {
   title: 'Cairo Tech Summit',
@@ -27,12 +29,13 @@ const page = (events: PublicEvent[], meta = {}) => ({
 })
 
 describe('events page', () => {
-  it('lists events with the lowest price and local time', async () => {
+  it('lists events with the lowest price you can buy, and local time', async () => {
     mockApi({ 'GET /events': page([event]) })
     renderRoute('/events')
 
     const card = (await screen.findByRole('link', { name: 'Cairo Tech Summit' })).closest('li')!
-    expect(within(card).getByText('From EGP 400')).toBeInTheDocument()
+    // Student (EGP 400) needs approval, so the card shows VIP, the cheapest open ticket
+    expect(within(card).getByText(/^From EGP 5,000/)).toBeInTheDocument()
     expect(within(card).getByText(/09:00/)).toBeInTheDocument()
     expect(within(card).getByText('Open seating')).toBeInTheDocument()
   })
@@ -66,5 +69,27 @@ describe('events page', () => {
 
     expect(await screen.findByRole('heading', { name: 'الفعاليات القادمة' })).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
+  })
+})
+
+describe('the price on an event card', () => {
+  const type = (price: number, extra: Partial<TicketType> = {}): TicketType =>
+    ({ id: price, name: `T${price}`, price, isFree: price === 0, capacity: 10, requiresApproval: false, soldOut: false, ...extra })
+
+  it('skips a free ticket that needs approval, so a paid conference does not look free', () => {
+    expect(cardPrice([type(0, { requiresApproval: true }), type(75000), type(25000, { requiresApproval: true })])).toBe(75000)
+  })
+
+  it('skips sold-out tickets', () => {
+    expect(cardPrice([type(20000, { soldOut: true }), type(35000)])).toBe(35000)
+  })
+
+  it('shows the cheapest approval ticket when only those are left', () => {
+    expect(cardPrice([type(0, { requiresApproval: true }), type(50000, { soldOut: true })])).toBe(0)
+  })
+
+  it('says sold out when every ticket is', () => {
+    expect(cardPrice([type(45000, { soldOut: true })])).toBe('soldOut')
+    expect(cardPrice([])).toBeNull()
   })
 })

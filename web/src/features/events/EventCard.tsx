@@ -5,13 +5,14 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { currentLanguage } from '@/i18n'
 import { formatEventDate, formatMoney, formatShortDate } from '@/lib/format'
+import { cardPrice } from './card-price'
 import type { PublicEvent } from './types'
 
 export function EventCard({ event }: { event: PublicEvent }) {
   const { t } = useTranslation()
   const language = currentLanguage()
   const date = formatShortDate(event.startsAt, event.timezone, language)
-  const cheapest = Math.min(...event.ticketTypes.map((type) => type.price))
+  const price = cardPrice(event.ticketTypes)
 
   return (
     <Card className="group flex overflow-hidden transition-shadow hover:shadow-lg">
@@ -31,9 +32,9 @@ export function EventCard({ event }: { event: PublicEvent }) {
           <li className="flex items-center gap-2"><CalendarDays className="size-4 shrink-0" aria-hidden />{formatEventDate(event.startsAt, event.timezone, language)}</li>
           <li className="flex items-center gap-2"><MapPin className="size-4 shrink-0" aria-hidden />{event.venue.name} · {event.venue.city}</li>
         </ul>
-        {event.ticketTypes.length > 0 && (
+        {price !== null && (
           <p className="text-sm font-medium text-gold-700 dark:text-gold-400">
-            {cheapest === 0 ? t('events.free') : t('events.from', { price: formatMoney(cheapest, event.currency, language) })}
+            {price === 'soldOut' ? t('events.soldOut') : price === 0 ? t('events.free') : t('events.from', { price: formatMoney(price, event.currency, language) })}
           </p>
         )}
       </div>

@@ -7,6 +7,8 @@ export type TicketType = {
   isFree: boolean
   capacity: number
   requiresApproval: boolean
+  /** Sent by the public pages only: every spot is taken */
+  soldOut?: boolean
   sectionIds?: number[]
 }
 

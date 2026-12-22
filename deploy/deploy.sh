@@ -39,13 +39,15 @@ as_app "$APP_DIR/api" "php artisan db:seed --class=RolesAndPermissionsSeeder --f
 as_app "$APP_DIR/api" "php artisan optimize"
 
 step "Web: build"
-# Vite puts these values into the JavaScript at build time, so they are set here
+# Vite puts these values into the JavaScript at build time, so they are set here.
+# VITE_DEMO_MODE: while the fake payment gateway is on, every page says this is a demo
 (umask 022; cat > "$APP_DIR/web/.env.production" <<ENV
 VITE_API_URL=https://${API_DOMAIN}/api/v1
 VITE_REVERB_APP_KEY=$(env_value REVERB_APP_KEY)
 VITE_REVERB_HOST=${WS_DOMAIN}
 VITE_REVERB_PORT=443
 VITE_REVERB_SCHEME=https
+VITE_DEMO_MODE=$([[ "$(env_value PAYMENT_FAKE_ENABLED)" == "true" ]] && echo true || echo false)
 ENV
 )
 chown "$APP_USER:$APP_USER" "$APP_DIR/web/.env.production"

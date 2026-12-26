@@ -33,8 +33,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Fills the demo with realistic data: one organizer ("Ticketat Demo") with two venues,
- * five events that cover every combination of settings, and attendees in every status.
+ * Fills the demo with realistic data: one organizer ("Ticketat Demo") with four venues,
+ * thirteen events that cover every combination of settings, and attendees in every status.
  *
  *   php artisan demo:seed --owner=you@example.com   (add --fresh to rebuild it)
  *
@@ -49,9 +49,12 @@ use Illuminate\Support\Str;
  * not exist it is created with a random password, printed once: no known password is
  * ever committed (DatabaseSeeder's test user must never exist on a public server).
  *
- * Dates are relative to now, so the demo always looks current. "Live check-in demo" starts
- * two hours from now: check-in opens 3 hours before a start, so its badges scan at once.
- * Run it again with --fresh before showing the demo to move that event to today again.
+ * **It stays valid for a month.** Dates are relative to now, and every event starts at least
+ * DAYS_VALID days ahead, so none of them ends (and drops off the public list) before the next
+ * monthly rebuild. "Live check-in demo" starts two hours from now and lasts DAYS_VALID days:
+ * check-in is open from 3 hours before the start to the end, so its badges scan at the gate
+ * all month. routes/console.php rebuilds the demo on the 1st of each month when
+ * DEMO_OWNER_EMAIL is set (config/demo.php).
  */
 final class SeedDemo extends Command
 {
@@ -62,6 +65,9 @@ final class SeedDemo extends Command
     protected $description = 'Create a demo organization with venues, events and attendees';
 
     private const SLUG = 'ticketat-demo';
+
+    /** Days the demo stays valid: more than a month, the time between two monthly rebuilds. */
+    private const DAYS_VALID = 32;
 
     private User $owner;
 
@@ -285,15 +291,16 @@ final class SeedDemo extends Command
     }
 
     /**
-     * Public + open, free, starting in two hours: its badges scan at the gate right now.
+     * Public + open, free, starting in two hours and lasting DAYS_VALID days: check-in stays
+     * open the whole time, so its badges scan at the gate any day until the next rebuild.
      */
     private function liveCheckIn(Venue $venue): void
     {
         $start = $this->now->addHours(2);
         $event = app(CreateEvent::class)->handle([
             'venue_id' => $venue->id, 'title' => 'Live Check-in Demo', 'access_mode' => 'public', 'seating_mode' => 'open',
-            'description' => 'Starts soon: open the scanner from the dashboard and scan these badges.',
-            'starts_at' => $start->toIso8601String(), 'ends_at' => $start->addHours(4)->toIso8601String(),
+            'description' => 'Check-in is open all month: open the scanner from the dashboard and scan these badges.',
+            'starts_at' => $start->toIso8601String(), 'ends_at' => $start->addDays(self::DAYS_VALID)->toIso8601String(),
         ]);
         $ticket = $this->ticketType($event, 'Visitor', 0, 100);
         $this->publish($event);
@@ -433,10 +440,15 @@ final class SeedDemo extends Command
 
     // ---------------------------------------------------------------------------------------
 
+    /**
+     * $days counts from the end of the validity window, not from today: an event "in 4 days"
+     * starts DAYS_VALID + 4 days from now, so it is still upcoming when the next rebuild runs.
+     * The refund deadline keeps the same distance before the start.
+     */
     private function event(Venue $venue, string $title, string $description, string $access, string $seating,
         int $days, int $hours, int $length, ?int $refundDays = null): Event
     {
-        $start = $this->now->setTimezone('Africa/Cairo')->startOfDay()->addDays($days)->addHours($hours);
+        $start = $this->now->setTimezone('Africa/Cairo')->startOfDay()->addDays(self::DAYS_VALID + $days)->addHours($hours);
 
         return app(CreateEvent::class)->handle(array_filter([
             'venue_id' => $venue->id, 'title' => $title, 'description' => $description,

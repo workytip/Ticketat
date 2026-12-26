@@ -56,3 +56,18 @@ it('refuses to run twice unless asked to rebuild', function () {
     expect(Organization::query()->where('slug', 'ticketat-demo')->count())->toBe(1)
         ->and(Event::withoutGlobalScopes()->count())->toBe(13);
 });
+
+it('stays valid for a month: every event starts after it, and check-in is open all along', function () {
+    User::factory()->create(['email' => 'owner@example.com']);
+
+    $this->artisan('demo:seed', ['--owner' => 'owner@example.com'])->assertSuccessful();
+
+    $events = Event::withoutGlobalScopes()->get()->keyBy('title');
+    $live = $events->pull('Live Check-in Demo');
+
+    // Nothing ends, or drops off the public list, before the next monthly rebuild
+    expect($events->every(fn (Event $event) => $event->starts_at->isAfter(now()->addDays(31))))->toBeTrue()
+        // Its badges scan at the gate from now (opens 3 hours before the start) for a month
+        ->and($live->starts_at->isBefore(now()->addHours(3)))->toBeTrue()
+        ->and($live->ends_at->isAfter(now()->addDays(31)))->toBeTrue();
+});
